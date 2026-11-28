@@ -744,6 +744,139 @@ QVariantList QmlCutlab::musicFolders() const {
 }
 
 // Cutlab 1.32.0: see the header
+namespace {
+
+/// Lowercase, without accents, every run of anything but letters and
+/// digits a single space
+QString foldForSearch(const QString& text) {
+    const QString decomposed = text.normalized(QString::NormalizationForm_D);
+    QString out;
+    out.reserve(decomposed.size());
+    bool space = true;
+    for (const QChar c : decomposed) {
+        if (c.category() == QChar::Mark_NonSpacing) {
+            continue;
+        }
+        if (c.isLetterOrNumber()) {
+            out.append(c.toLower());
+            space = false;
+        } else if (!space) {
+            out.append(QChar(' '));
+            space = true;
+        }
+    }
+    return out.trimmed();
+}
+
+/// Optimal string alignment distance, stopping early beyond `max`
+int typoDistance(const QString& a, const QString& b, int max) {
+    const int n = static_cast<int>(a.size());
+    const int m = static_cast<int>(b.size());
+    if (std::abs(n - m) > max) {
+        return max + 1;
+    }
+    std::vector<int> prev2(m + 1), prev(m + 1), cur(m + 1);
+    for (int j = 0; j <= m; ++j) {
+        prev[j] = j;
+    }
+    for (int i = 1; i <= n; ++i) {
+        cur[0] = i;
+        int rowBest = cur[0];
+        for (int j = 1; j <= m; ++j) {
+            const int cost = a[i - 1] == b[j - 1] ? 0 : 1;
+            cur[j] = std::min({prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost});
+            if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1]) {
+                cur[j] = std::min(cur[j], prev2[j - 2] + 1);
+            }
+            rowBest = std::min(rowBest, cur[j]);
+        }
+        if (rowBest > max) {
+            return max + 1;
+        }
+        prev2.swap(prev);
+        prev.swap(cur);
+    }
+    return prev[m];
+}
+
+/// How well one word of the search fits the words of a track: 1 inside a
+/// word, 0.85 its start, 0.7 with a typo, 0 not at all
+double wordFit(const QString& word, const QStringList& words, const QString& joined) {
+    if (joined.contains(word)) {
+        for (const QString& w : words) {
+            if (w.startsWith(word)) {
+                return 1.0;
+            }
+        }
+        return 0.85;
+    }
+    const int allowed = word.size() >= 8 ? 2 : (word.size() >= 4 ? 1 : 0);
+    if (allowed == 0) {
+        return 0;
+    }
+    for (const QString& w : words) {
+        // Against the whole word and against its start (a typo while
+        // still typing)
+        if (typoDistance(word, w, allowed) <= allowed ||
+                (w.size() > word.size() && typoDistance(word, w.left(word.size()), allowed) <= allowed)) {
+            return 0.7;
+        }
+    }
+    return 0;
+}
+
+} // namespace
+
+QVariantList QmlCutlab::fuzzyTrackIds(const QString& text, int limit) const {
+    QVariantList result;
+    const QStringList query = foldForSearch(text).split(QChar(' '), Qt::SkipEmptyParts);
+    QSqlDatabase db = database();
+    if (query.isEmpty() || !db.isOpen()) {
+        return result;
+    }
+    QSqlQuery sql(db);
+    if (!sql.exec(QStringLiteral(
+                "SELECT library.id, library.artist, library.title, library.album, "
+                "track_locations.filename FROM library INNER JOIN track_locations "
+                "ON library.location = track_locations.id "
+                "WHERE library.mixxx_deleted = 0 AND track_locations.fs_deleted = 0"))) {
+        qWarning() << "Cutlab fuzzy search:" << sql.lastError();
+        return result;
+    }
+    std::vector<std::pair<double, int>> scored;
+    while (sql.next()) {
+        QString fileName = sql.value(4).toString();
+        fileName = fileName.left(fileName.lastIndexOf(QChar('.')));
+        const QString joined = foldForSearch(sql.value(1).toString() + QChar(' ') +
+                sql.value(2).toString() + QChar(' ') + sql.value(3).toString() +
+                QChar(' ') + fileName);
+        const QStringList words = joined.split(QChar(' '), Qt::SkipEmptyParts);
+        double total = 0;
+        bool all = true;
+        for (const QString& word : query) {
+            const double fit = wordFit(word, words, joined);
+            if (fit <= 0) {
+                all = false;
+                break;
+            }
+            total += fit;
+        }
+        if (all) {
+            scored.emplace_back(total / query.size(), sql.value(0).toInt());
+        }
+    }
+    std::stable_sort(scored.begin(), scored.end(), [](const auto& a, const auto& b) {
+        return a.first > b.first;
+    });
+    for (const auto& entry : scored) {
+        if (result.size() >= limit) {
+            break;
+        }
+        result.append(entry.second);
+    }
+    return result;
+}
+
 QVariantList QmlCutlab::subFolders(const QString& path) const {
     QVariantList result;
     QSqlDatabase db = database();

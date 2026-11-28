@@ -461,6 +461,15 @@ Rectangle {
                 parts.push("~key:" + root.compatKey);
             }
         }
+        // 1.32.8: in the whole library, by likeness: the tracks that look
+        // like the search, each one with the filters of «Compatibles»
+        if (root.searchingAll) {
+            const ids = Mixxx.Cutlab.fuzzyTrackIds(searchField.text.trim(), 400);
+            if (ids.length === 0) {
+                return "id:-1";
+            }
+            return ids.map(id => ["id:" + id].concat(parts).join(" ")).join(" | ");
+        }
         if (searchField.text.trim() !== "") {
             parts.push(searchField.text.trim());
         }
@@ -494,7 +503,8 @@ Rectangle {
         if (!root.tracklist) {
             return;
         }
-        if (!root.page || !root.page.showTracks) {
+        if (!root.page || !root.page.showTracks
+                || (root.searchingAll && root.page.node !== root.featureIndex("tracks"))) {
             root.pickSource(root.sourceRows[0]);
             return;
         }
@@ -1243,13 +1253,13 @@ Rectangle {
 
                     anchors.left: searchIcon.right
                     anchors.leftMargin: Math.round(8 * root.u)
-                    anchors.right: clearSearch.visible ? clearSearch.left : parent.right
+                    anchors.right: scopeChip.visible ? scopeChip.left : (clearSearch.visible ? clearSearch.left : parent.right)
                     anchors.rightMargin: Math.round(8 * root.u)
                     anchors.verticalCenter: parent.verticalCenter
                     color: Style.text
                     font.family: Style.font
                     font.pixelSize: root.fs(14)
-                    placeholderText: qsTr("Buscar en %1").arg(root.page ? root.page.title : qsTr("tu música"))
+                    placeholderText: root.searchAll ? qsTr("Buscar en toda tu música") : qsTr("Buscar en %1").arg(root.page ? root.page.title : qsTr("tu música"))
                     placeholderTextColor: Style.textSecondary
                     inputMethodHints: Qt.ImhNoPredictiveText
                     background: Item {
@@ -1261,6 +1271,37 @@ Rectangle {
 
                         interval: 300
                         onTriggered: root.applySearch()
+                    }
+                }
+                // 1.32.8: where the search looks; a tap switches
+                CLButton {
+                    id: scopeChip
+
+                    anchors.right: clearSearch.left
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: searchField.text !== ""
+                    width: scopeMetrics.advanceWidth + Math.round(20 * root.u)
+                    height: Math.round(26 * root.u)
+                    radius: height / 2
+                    bordered: true
+                    fillColor: root.searchAll ? Style.neutralDark : "transparent"
+                    onClicked: root.setSearchAll(!root.searchAll)
+
+                    TextMetrics {
+                        id: scopeMetrics
+
+                        font: scopeText.font
+                        text: scopeText.text
+                    }
+                    Text {
+                        id: scopeText
+
+                        anchors.centerIn: parent
+                        color: Style.text
+                        font.family: Style.font
+                        font.weight: Font.DemiBold
+                        font.pixelSize: root.fs(11)
+                        text: root.searchAll ? qsTr("Toda tu música") : qsTr("Esta carpeta")
                     }
                 }
                 // Clears what was typed
@@ -1939,6 +1980,16 @@ Rectangle {
     }
 
     property bool searchOpen: false
+    // 1.32.8: the search looks in the whole library and by likeness (typos,
+    // accents, any order); "Esta carpeta" keeps it to the folder or list on
+    // screen, the exact way
+    property bool searchAll: Mixxx.Application.configValue("[Cutlab]", "search_all", "1") === "1"
+    function setSearchAll(on) {
+        root.searchAll = on;
+        Mixxx.Application.setConfigValue("[Cutlab]", "search_all", on ? "1" : "0");
+        root.applySearch();
+    }
+    readonly property bool searchingAll: root.searchAll && searchField.text.trim() !== ""
 
     // 1.32.8: built only while streaming is shown (before, it was always
     // there, hidden, fetching covers from the internet)

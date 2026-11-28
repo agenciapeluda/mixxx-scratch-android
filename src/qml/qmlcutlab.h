@@ -140,6 +140,12 @@ class QmlCutlab : public QObject {
     /// Cutlab 1.32.0: the folders right inside `path` that hold tracks of
     /// the library (also deeper down), A-Z: {name, path, count}
     Q_INVOKABLE QVariantList subFolders(const QString& path) const;
+    /// Cutlab 1.32.8: the tracks of the whole library that look like `text`
+    /// (artist, title, album or file name), best first: accents and case
+    /// do not count, words can come in any order, be the start of a word,
+    /// or have a typo (one letter off from 4 letters on, two from 8). At
+    /// most `limit` track ids.
+    Q_INVOKABLE QVariantList fuzzyTrackIds(const QString& text, int limit) const;
     /// The genres of the library, most tracks first:
     /// {name, count, filter, subgenres: [{name, count, filter}]}; the
     /// tracks without a genre last, with an empty name. `filter` is the
