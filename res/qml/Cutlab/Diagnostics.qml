@@ -321,6 +321,32 @@ Rectangle {
                 onClicked: failed = !Mixxx.Cutlab.shareLog()
             }
         }
+        // 1.32.8: the logs of earlier runs and the crash reports out
+        Rectangle {
+            width: clearLabel.implicitWidth + 24
+            height: 32
+            radius: 8
+            color: clearMouse.pressed ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.08)
+
+            Text {
+                id: clearLabel
+
+                anchors.centerIn: parent
+                color: Style.text
+                font.family: Style.font
+                font.pixelSize: 13
+                font.weight: Font.DemiBold
+                text: clearMouse.cleared < 0 ? qsTr("Borrar logs") : qsTr("Borrados: %1").arg(clearMouse.cleared)
+            }
+            MouseArea {
+                id: clearMouse
+
+                property int cleared: -1
+
+                anchors.fill: parent
+                onClicked: cleared = Mixxx.Cutlab.clearLogs()
+            }
+        }
     }
 
     // Cutlab 1.32.0: close

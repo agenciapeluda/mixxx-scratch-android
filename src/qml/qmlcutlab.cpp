@@ -62,6 +62,7 @@
 #include "moc_qmlcutlab.cpp"
 #ifdef Q_OS_ANDROID
 #include "util/androidstorage.h"
+#include "util/androidcrashreport.h"
 #include "controllers/android.h"
 #endif
 #include "qml/qmllibraryproxy.h"
@@ -2953,6 +2954,14 @@ void QmlCutlab::markCrashSeen() const {
     if (pConfig) {
         pConfig->setValue(kCrashSeenKey, QString::number(newestCrashTime()));
     }
+}
+
+int QmlCutlab::clearLogs() const {
+#ifdef Q_OS_ANDROID
+    return mixxx::android::clearLogs(CmdlineArgs::Instance().getSettingsPath());
+#else
+    return 0;
+#endif
 }
 
 bool QmlCutlab::shareLog() const {

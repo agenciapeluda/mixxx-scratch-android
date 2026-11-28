@@ -104,6 +104,9 @@ class QmlCutlab : public QObject {
     /// Opens the share sheet with the log of this run, the one before and
     /// the crash reports
     Q_INVOKABLE bool shareLog() const;
+    /// Cutlab 1.32.8: removes the logs of earlier runs and the crash
+    /// reports; returns how many files went
+    Q_INVOKABLE int clearLogs() const;
     /// Cutlab 1.32.2: true when a crash report newer than the last one
     /// seen is there (the app closed by itself last time)
     Q_INVOKABLE bool hasNewCrash() const;

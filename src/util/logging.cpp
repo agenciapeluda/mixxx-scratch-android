@@ -237,14 +237,20 @@ QString rotateLogFilesAndGetFilePath(const QString& logDirPath) {
 
     QString logFilePath;
     // Rotate old logfiles.
-    for (int i = 9; i >= 0; --i) {
+    // Cutlab 1.32.8: on Android 3 runs are kept (mixxx.log, .1, .2), not 11
+#ifdef __ANDROID__
+    constexpr int kOldestLog = 1;
+#else
+    constexpr int kOldestLog = 9;
+#endif
+    for (int i = kOldestLog; i >= 0; --i) {
         const QString logFileName = (i == 0) ? QString("mixxx.log")
                                              : QString("mixxx.log.%1").arg(i);
         logFilePath = logDir.absoluteFilePath(logFileName);
         if (QFileInfo::exists(logFilePath)) {
             QString olderLogFilePath =
                     logDir.absoluteFilePath(QString("mixxx.log.%1").arg(i + 1));
-            // This should only happen with number 10
+            // This should only happen with the oldest number
             if (QFileInfo::exists(olderLogFilePath)) {
                 QFile::remove(olderLogFilePath);
             }

@@ -11,6 +11,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <cstdint>
 #include <cstring>
 
@@ -164,9 +165,33 @@ QString crashReportDirectory() {
     return logsDirectory();
 }
 
+// Cutlab 1.32.8: the reports of other builds (already fixed, or of an older
+// version) go on start, and never more than the 5 newest stay, so "Share
+// log" sends what matters and the folder does not keep growing
+void pruneCrashReports(const QString& directory, const QByteArray& build) {
+    QDir dir(directory);
+    const QFileInfoList reports = dir.entryInfoList(
+            {QStringLiteral("crash-*.txt")}, QDir::Files, QDir::Time);
+    int kept = 0;
+    for (const QFileInfo& info : reports) {
+        bool sameBuild = false;
+        QFile file(info.absoluteFilePath());
+        if (file.open(QIODevice::ReadOnly)) {
+            const QByteArray head = file.read(512);
+            sameBuild = head.contains(QByteArrayLiteral("build ") + build + '\n');
+        }
+        if (sameBuild && kept < 5) {
+            ++kept;
+        } else {
+            QFile::remove(info.absoluteFilePath());
+        }
+    }
+}
+
 void installCrashReporter() {
     const QString directory = crashReportDirectory();
     QDir().mkpath(directory);
+    pruneCrashReports(directory, VersionStore::gitDescribe().toUtf8().left(sizeof(s_build) - 1));
     const QByteArray path = QFile::encodeName(directory);
     if (path.size() >= static_cast<int>(sizeof(s_directory))) {
         return;
@@ -182,6 +207,21 @@ void installCrashReporter() {
     for (int i = 0; i < kSignalCount; ++i) {
         sigaction(kSignals[i], &action, &s_previousActions[i]);
     }
+}
+
+int clearLogs(const QString& logDirPath) {
+    int removed = 0;
+    // The logs of earlier runs (the current one stays: it is being written)
+    QDir logDir(logDirPath);
+    for (const QFileInfo& info : logDir.entryInfoList(
+                 {QStringLiteral("mixxx.log.*")}, QDir::Files)) {
+        removed += QFile::remove(info.absoluteFilePath()) ? 1 : 0;
+    }
+    QDir crashes(crashReportDirectory());
+    for (const QFileInfo& info : crashes.entryInfoList(QDir::Files)) {
+        removed += QFile::remove(info.absoluteFilePath()) ? 1 : 0;
+    }
+    return removed;
 }
 
 void exportPreviousLog(const QString& logDirPath) {

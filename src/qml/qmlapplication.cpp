@@ -460,6 +460,46 @@ QmlApplication::QmlApplication(
         // Cutlab folder, in the background
         QmlMobileLibraryProxy::autoBackup(false);
     });
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.32.8: the hot cues, loops and beatgrid of a track used to be
+    // written to the library only when it left the deck, when Cutlab went
+    // to the background or when it was closed. A hang, a crash or Android
+    // killing the app took the changes since the last of those with it.
+    // Now a track a deck lets go is saved right away, and the tracks on
+    // the decks every 5 s when they have changes.
+    // [AI-generated text, Claude (Anthropic) — end]
+    if (const auto pPlayerManager = m_pCoreServices->getPlayerManager()) {
+        const auto pTrackCollectionManager = m_pCoreServices->getTrackCollectionManager();
+        for (int i = 0; i < pPlayerManager->numberOfDecks(); ++i) {
+            BaseTrackPlayer* pDeck = pPlayerManager->getDeckBase(i);
+            if (!pDeck || !pTrackCollectionManager) {
+                continue;
+            }
+            connect(pDeck,
+                    &BaseTrackPlayer::loadingTrack,
+                    this,
+                    [pTrackCollectionManager](TrackPointer, TrackPointer pOldTrack) {
+                        if (pOldTrack && pOldTrack->isDirty()) {
+                            pTrackCollectionManager->saveTrack(pOldTrack);
+                        }
+                    });
+        }
+        connect(&m_trackSaveTimer, &QTimer::timeout, this, [this]() {
+            const auto pPlayerManager = m_pCoreServices->getPlayerManager();
+            const auto pTrackCollectionManager = m_pCoreServices->getTrackCollectionManager();
+            if (!pPlayerManager || !pTrackCollectionManager) {
+                return;
+            }
+            for (int i = 0; i < pPlayerManager->numberOfDecks(); ++i) {
+                BaseTrackPlayer* pDeck = pPlayerManager->getDeckBase(i);
+                const TrackPointer pTrack = pDeck ? pDeck->getLoadedTrack() : TrackPointer();
+                if (pTrack && pTrack->isDirty()) {
+                    pTrackCollectionManager->saveTrack(pTrack);
+                }
+            }
+        });
+        m_trackSaveTimer.start(std::chrono::seconds(5));
+    }
     mixxx::android::setSaveBeforeExit([this]() {
         qInfo() << "Saving settings and loaded tracks, Mixxx is closed";
         saveForAndroid(m_pCoreServices);

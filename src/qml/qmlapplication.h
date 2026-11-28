@@ -51,6 +51,8 @@ class QmlApplication : public QObject {
     std::unique_ptr<::VisualsManager> m_visualsManager;
     std::unique_ptr<GuiTick> m_pGuiTick;
     QTimer m_guiTickTimer;
+    // Cutlab 1.32.8: saves the changed tracks of the decks (Android)
+    QTimer m_trackSaveTimer;
 
     parented_ptr<ControlProxy> m_pShowSpinny;
     parented_ptr<ControlProxy> m_pShowCover;

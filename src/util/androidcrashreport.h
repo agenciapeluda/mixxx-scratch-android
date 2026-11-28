@@ -21,6 +21,9 @@ void installCrashReporter();
 
 /// Copies the log of the previous run (mixxx.log.1 after the rotation) to
 /// crashReportDirectory()/mixxx-previous.log
+/// Cutlab 1.32.8: removes the logs of earlier runs and every crash report;
+/// returns how many files went
+int clearLogs(const QString& logDirPath);
 void exportPreviousLog(const QString& logDirPath);
 
 } // namespace android
