@@ -101,7 +101,7 @@ Item {
                         id: cueColor
 
                         group: root.group
-                        key: `hotcue_${parent.index + 1}_color`
+                        key: `hotcue_${index + 1}_color`
                     }
                     Text {
                         anchors.centerIn: parent

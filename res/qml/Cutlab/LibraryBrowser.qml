@@ -1291,13 +1291,21 @@ Rectangle {
                 visible: root.wide || !root.searchOpen
                 x: 12
                 // Narrow, up to the order button
-                width: root.wide ? compatText.implicitWidth + Math.round(28 * root.u)
-                    : Math.max(Math.round(90 * root.u), Math.min(compatText.implicitWidth + Math.round(28 * root.u), orderButton.x - x - 8))
+                // 1.32.8: from the measured text, not from the label (whose
+                // width depends on this one: a binding loop)
+                width: root.wide ? compatMetrics.advanceWidth + Math.round(28 * root.u)
+                    : Math.max(Math.round(90 * root.u), Math.min(compatMetrics.advanceWidth + Math.round(28 * root.u), orderButton.x - x - 8))
                 height: Math.round((root.wide ? 40 : 32) * root.u)
                 radius: height / 2
                 fillColor: root.compatible ? Style.neutralDark : "transparent"
                 bordered: true
 
+                TextMetrics {
+                    id: compatMetrics
+
+                    font: compatText.font
+                    text: compatText.text
+                }
                 Text {
                     id: compatText
 
@@ -1307,7 +1315,7 @@ Rectangle {
                     font.weight: Font.DemiBold
                     font.pixelSize: root.fs(root.wide ? 13 : 12)
                     // Narrow it never runs under the order: it cuts the end
-                    width: Math.min(implicitWidth, parent.width - Math.round(20 * root.u))
+                    width: Math.min(compatMetrics.advanceWidth + 1, parent.width - Math.round(20 * root.u))
                     elide: Text.ElideRight
                     horizontalAlignment: Text.AlignHCenter
                     text: {
@@ -1932,13 +1940,18 @@ Rectangle {
 
     property bool searchOpen: false
 
-    StreamingComponent.StreamingHub {
+    // 1.32.8: built only while streaming is shown (before, it was always
+    // there, hidden, fetching covers from the internet)
+    Loader {
         anchors.top: topBar.bottom
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: hints.top
-        visible: root.source === 1
-        targetDeck: root.targetGroup.startsWith("[Channel") ? root.targetGroup : "[Channel1]"
+        active: root.source === 1
+        visible: active
+        sourceComponent: StreamingComponent.StreamingHub {
+            targetDeck: root.targetGroup.startsWith("[Channel") ? root.targetGroup : "[Channel1]"
+        }
     }
 
     // ===== Bottom: the controller (sideways) or LOAD A / B (upright) =====

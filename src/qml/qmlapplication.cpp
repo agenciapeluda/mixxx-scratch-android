@@ -17,6 +17,7 @@
 #include "control/controlpushbutton.h"
 #include "controllers/controllermanager.h"
 #include "controllers/keyboard/keyboardeventfilter.h"
+#include "control/controlobject.h"
 #include "mixer/playermanager.h"
 #include "moc_qmlapplication.cpp"
 #ifdef Q_OS_ANDROID
@@ -460,6 +461,14 @@ QmlApplication::QmlApplication(
         // Cutlab folder, in the background
         QmlMobileLibraryProxy::autoBackup(false);
     });
+    // Cutlab 1.32.8: the overview markers ask for this control of the
+    // desktop skins; without it every waveform logged a warning twice
+    if (!ControlObject::exists(ConfigKey(QStringLiteral("[Skin]"),
+                QStringLiteral("show_intro_outro_cues")))) {
+        auto* pShowIntroOutro = new ControlObject(
+                ConfigKey(QStringLiteral("[Skin]"), QStringLiteral("show_intro_outro_cues")));
+        pShowIntroOutro->setParent(this);
+    }
     // [AI-generated text, Claude (Anthropic) — start]
     // Cutlab 1.32.8: the hot cues, loops and beatgrid of a track used to be
     // written to the library only when it left the deck, when Cutlab went
