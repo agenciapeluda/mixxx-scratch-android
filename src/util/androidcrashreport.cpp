@@ -178,7 +178,10 @@ void pruneCrashReports(const QString& directory, const QByteArray& build) {
         QFile file(info.absoluteFilePath());
         if (file.open(QIODevice::ReadOnly)) {
             const QByteArray head = file.read(512);
-            sameBuild = head.contains(QByteArrayLiteral("build ") + build + '\n');
+            QByteArray line = QByteArrayLiteral("build ");
+            line.append(build);
+            line.append('\n');
+            sameBuild = head.contains(line);
         }
         if (sameBuild && kept < 5) {
             ++kept;
