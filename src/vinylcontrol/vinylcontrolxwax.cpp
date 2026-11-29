@@ -212,6 +212,7 @@ VinylControlXwax::VinylControlXwax(UserSettingsPointer pConfig, const QString& g
 
     m_pTcDef = tc_def;
     m_dTcSpeed = speed;
+    m_dNominalRpm = rpm;
     m_bTcLegacyFilter = use_legacy_pitch_filter;
     m_uiTcRate = sampleRate;
     timecoder_init(&timecoder,
@@ -347,8 +348,27 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
     // that started near a zero crossing (often in a flare) counted as no
     // signal and the deck kept its old speed for the whole buffer.
     const bool bSignalNow = peak > kMinSignal;
-    double dVinylPitch = timecoder_get_pitch(&timecoder);
+    const double measuredPitch = timecoder_get_pitch(&timecoder);
+    // Speed calibration of the turntable (Settings > Turntables)
+    const double rpmCal = std::clamp(m_pRpmCal->get(), 0.8, 1.2);
+    double dVinylPitch = measuredPitch * rpmCal;
     const double rawPitch = dVinylPitch;
+    if (bSignalNow && measuredPitch > 0.5) {
+        // RPM the decoder measures, before the calibration. Smoothed over
+        // about 1 s and shown about 4 times a second.
+        const double alpha = std::min(1.0, dt);
+        m_dRawRpmSmooth = m_dRawRpmSmooth <= 0.0
+                ? measuredPitch * m_dNominalRpm
+                : m_dRawRpmSmooth + alpha * (measuredPitch * m_dNominalRpm - m_dRawRpmSmooth);
+        m_dRawRpmTime += dt;
+        if (m_dRawRpmTime >= 0.25) {
+            m_dRawRpmTime = 0.0;
+            m_pRpmRaw->set(std::round(m_dRawRpmSmooth * 100.0) / 100.0);
+        }
+    } else if (!bSignalNow) {
+        m_dRawRpmSmooth = 0.0;
+        m_pRpmRaw->set(0.0);
+    }
     bool bHaveSignal = bSignalNow;
     bool bBridging = false;
     if (bSignalNow) {

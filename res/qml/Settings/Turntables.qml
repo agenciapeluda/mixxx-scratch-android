@@ -508,6 +508,69 @@ Category {
                             Layout.minimumWidth: 0
                             color: "#9ca1b8"
                             font.pixelSize: 11
+                            text: qsTr("Speed")
+                        }
+                        FormRow {
+                            id: speedRow
+
+                            // RPM the decoder measures from the timecode (before the
+                            // calibration) and the one the deck uses after it
+                            readonly property real nominal: root.cfg(deckRow.group, "vinylcontrol_speed_type", root.speeds[0]) === root.speeds[1] ? 45.0 : 100.0 / 3.0
+                            readonly property real raw: rpmRaw.value
+                            readonly property real cal: rpmCal.value > 0 ? rpmCal.value : 1.0
+
+                            Layout.columnSpan: 3
+                            spacing: 12
+
+                            Mixxx.ControlProxy {
+                                id: rpmRaw
+
+                                group: deckRow.group
+                                key: "vinylcontrol_rpm_raw"
+                            }
+                            Mixxx.ControlProxy {
+                                id: rpmCal
+
+                                group: deckRow.group
+                                key: "vinylcontrol_rpm_cal"
+                            }
+                            Text {
+                                Layout.minimumWidth: 110
+                                color: speedRow.raw > 0 ? "#ffffff" : "#9ca1b8"
+                                font.pixelSize: 16
+                                font.weight: Font.DemiBold
+                                text: speedRow.raw > 0 ? (speedRow.raw).toFixed(2) + " RPM" : qsTr("no signal")
+                            }
+                            Skin.Button {
+                                Layout.preferredHeight: 40
+                                Layout.preferredWidth: 130
+                                enabled: speedRow.raw > 0
+                                text: qsTr("Calibrate")
+                                onClicked: rpmCal.value = Math.max(0.8, Math.min(1.2, speedRow.nominal / speedRow.raw))
+                            }
+                            Skin.Button {
+                                Layout.preferredHeight: 40
+                                Layout.preferredWidth: 90
+                                enabled: Math.abs(speedRow.cal - 1.0) > 0.0005
+                                text: qsTr("Reset")
+                                onClicked: rpmCal.value = 1.0
+                            }
+                            Text {
+                                Layout.minimumWidth: 0
+                                Layout.fillWidth: true
+                                color: "#9ca1b8"
+                                font.pixelSize: 11
+                                text: Math.abs(speedRow.cal - 1.0) > 0.0005
+                                    ? qsTr("Calibrated: x%1 (the deck reads %2 RPM as %3).").arg(speedRow.cal.toFixed(4)).arg(speedRow.raw.toFixed(2)).arg(speedRow.nominal.toFixed(2))
+                                    : qsTr("Play the record with the turntable pitch at 0 and tap Calibrate: the deck then takes that speed as %1 RPM.").arg(speedRow.nominal.toFixed(2))
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+                        Text {
+                            elide: Text.ElideRight
+                            Layout.minimumWidth: 0
+                            color: "#9ca1b8"
+                            font.pixelSize: 11
                             text: qsTr("Signal")
                         }
                         FormRow {

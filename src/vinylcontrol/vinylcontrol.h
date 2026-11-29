@@ -75,6 +75,8 @@ class VinylControl : public QObject {
     // (dBFS) and the sync of the deck (the shown tempo is the synced one)
     ControlProxy* m_pDeckGainDb;
     ControlProxy* m_pInputLevel;
+    ControlProxy* m_pRpmRaw;
+    ControlProxy* m_pRpmCal;
     ControlProxy* m_pSyncEnabled;
     ControlProxy* m_pQuality;
     PollingControlProxy m_passthroughEnabled;

@@ -152,6 +152,9 @@ class VinylControlXwax : public VinylControl {
     // Hz (8.8% speed error). analyzeSamples() rebuilds it when the rate changes.
     struct timecode_def* m_pTcDef = nullptr;
     double m_dTcSpeed = 1.0;
+    double m_dNominalRpm = 100.0 / 3.0;
+    double m_dRawRpmSmooth = 0.0;
+    double m_dRawRpmTime = 0.0;
     bool m_bTcLegacyFilter = false;
     unsigned int m_uiTcRate = 0;
     void syncTimecoderRate();

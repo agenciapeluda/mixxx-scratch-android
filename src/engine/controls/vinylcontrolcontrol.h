@@ -41,6 +41,8 @@ class VinylControlControl : public EngineControl {
     // input after the gain, in dBFS (peak, -90 silence)
     std::unique_ptr<ControlObject> m_pControlVinylGainDb;
     std::unique_ptr<ControlObject> m_pControlVinylInputLevel;
+    std::unique_ptr<ControlObject> m_pControlVinylRpmRaw;
+    std::unique_ptr<ControlObject> m_pControlVinylRpmCal;
     // Cutlab: how well the timecode is read, 0 to 1, for the DVS badge
     std::unique_ptr<ControlObject> m_pControlVinylQuality;
     PollingControlProxy m_playEnabled;

@@ -85,6 +85,21 @@ VinylControlControl::VinylControlControl(const QString& group, UserSettingsPoint
             false,
             false,
             -90.0);
+    // Cutlab 1.32.9: speed calibration of the turntable. rpm_raw is what the
+    // decoder measures (RPM, smoothed); rpm_cal multiplies the measured speed
+    // (1 = off, saved in mixxx.cfg).
+    m_pControlVinylRpmRaw = std::make_unique<ControlObject>(
+            ConfigKey(group, QStringLiteral("vinylcontrol_rpm_raw")),
+            true,
+            false,
+            false,
+            0.0);
+    m_pControlVinylRpmCal = std::make_unique<ControlObject>(
+            ConfigKey(group, QStringLiteral("vinylcontrol_rpm_cal")),
+            true,
+            false,
+            true,
+            1.0);
     m_pControlVinylQuality = std::make_unique<ControlObject>(
             ConfigKey(group, QStringLiteral("vinylcontrol_quality")));
 }

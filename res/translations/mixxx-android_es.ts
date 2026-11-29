@@ -4156,6 +4156,26 @@ Aborting the operation to avoid library inconsistencies</source>
         <translation>Señal</translation>
     </message>
     <message>
+        <source>no signal</source>
+        <translation>sin señal</translation>
+    </message>
+    <message>
+        <source>Calibrate</source>
+        <translation>Calibrar</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Restablecer</translation>
+    </message>
+    <message>
+        <source>Calibrated: x%1 (the deck reads %2 RPM as %3).</source>
+        <translation>Calibrado: x%1 (el deck lee %2 RPM como %3).</translation>
+    </message>
+    <message>
+        <source>Play the record with the turntable pitch at 0 and tap Calibrate: the deck then takes that speed as %1 RPM.</source>
+        <translation>Poné el disco con el pitch del plato en 0 y tocá Calibrar: el deck toma esa velocidad como %1 RPM.</translation>
+    </message>
+    <message>
         <source>DVS is off on this deck: turn it on with the DVS button of the deck.</source>
         <translation>DVS apagado en este deck: prendelo con el botón DVS del deck.</translation>
     </message>

@@ -44,6 +44,8 @@ VinylControl::VinylControl(UserSettingsPointer pConfig, const QString& group)
     reverseButton = new ControlProxy(group, "reverse", this);
     m_pDeckGainDb = new ControlProxy(group, "vinylcontrol_gain_db", this);
     m_pInputLevel = new ControlProxy(group, "vinylcontrol_input_level", this);
+    m_pRpmRaw = new ControlProxy(group, "vinylcontrol_rpm_raw", this);
+    m_pRpmCal = new ControlProxy(group, "vinylcontrol_rpm_cal", this);
     m_pSyncEnabled = new ControlProxy(group, "sync_enabled", this);
     m_pQuality = new ControlProxy(group, "vinylcontrol_quality", this);
 
