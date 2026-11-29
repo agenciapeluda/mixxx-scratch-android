@@ -146,6 +146,15 @@ class VinylControlXwax : public VinylControl {
     double m_dLevelTime;
     double m_dShownRate;
     double m_dShownRatePublished;
+    // Cutlab 1.32.9: the timecoder keeps the rate it was built with. The vinyl
+    // input is set up before the output device opens and sets [App],samplerate,
+    // so the decoder could be built for 44100 Hz while the audio ran at 48000
+    // Hz (8.8% speed error). analyzeSamples() rebuilds it when the rate changes.
+    struct timecode_def* m_pTcDef = nullptr;
+    double m_dTcSpeed = 1.0;
+    bool m_bTcLegacyFilter = false;
+    unsigned int m_uiTcRate = 0;
+    void syncTimecoderRate();
 
     // Contains information that xwax's code needs internally about the timecode
     // and how to process it.

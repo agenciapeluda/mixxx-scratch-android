@@ -210,6 +210,10 @@ VinylControlXwax::VinylControlXwax(UserSettingsPointer pConfig, const QString& g
 
     const bool use_legacy_pitch_filter = strPitchEstimator == MIXXX_VINYL_PITCH_FILTER_LEGACY;
 
+    m_pTcDef = tc_def;
+    m_dTcSpeed = speed;
+    m_bTcLegacyFilter = use_legacy_pitch_filter;
+    m_uiTcRate = sampleRate;
     timecoder_init(&timecoder,
             tc_def,
             speed,
@@ -265,11 +269,33 @@ QString VinylControlXwax::getLutDir() {
     return lutPath.absolutePath();
 }
 
+void VinylControlXwax::syncTimecoderRate() {
+    const auto rate = static_cast<unsigned int>(ControlObject::get(
+            ConfigKey(QStringLiteral("[App]"), QStringLiteral("samplerate"))));
+    if (rate == 0 || rate == m_uiTcRate || m_pTcDef == nullptr) {
+        return;
+    }
+    qInfo() << "Vinyl control: audio rate is" << rate << "Hz, the timecode decoder was built for"
+            << m_uiTcRate << "Hz, rebuilding it";
+    s_xwaxLUTMutex.lock();
+    timecoder_monitor_clear(&timecoder);
+    timecoder_clear(&timecoder);
+    timecoder_init(&timecoder, m_pTcDef, m_dTcSpeed, rate, /* phono */ false, m_bTcLegacyFilter);
+    timecoder_monitor_init(&timecoder, MIXXX_VINYL_SCOPE_SIZE);
+    s_xwaxLUTMutex.unlock();
+    m_uiTcRate = rate;
+    m_dSampleRate = rate;
+    m_iPitchRingFilled = 0;
+    m_bHasLastPitch = false;
+}
+
 bool VinylControlXwax::writeQualityReport(VinylSignalQualityReport* pReport) {
     if (pReport) {
         pReport->timecode_quality = m_fTimecodeQuality;
         pReport->angle = getAngle();
-        memcpy(pReport->scope, timecoder.mon, sizeof(pReport->scope));
+        if (timecoder.mon != nullptr) {
+            memcpy(pReport->scope, timecoder.mon, sizeof(pReport->scope));
+        }
         return true;
     }
     return false;
@@ -280,6 +306,7 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
     ScopedTimer t(QStringLiteral("VinylControlXwax::analyzeSamples"));
     // Cutlab: the gain of the deck (Settings > Turntables) on top of the
     // global one. Below 1 too: a hot preamp can be turned down.
+    syncTimecoderRate();
     const double deckGainDb = m_pDeckGainDb->get();
     auto gain = static_cast<CSAMPLE_GAIN>(m_pVinylControlInputGain->get() *
             std::pow(10.0, deckGainDb / 20.0));
