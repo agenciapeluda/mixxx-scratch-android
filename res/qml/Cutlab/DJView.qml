@@ -598,10 +598,14 @@ Rectangle {
             Mixxx.ControlProxy {
                 group: "[Cutlab]"
                 key: `fx_on${fxControls.index + 1}`
-                // Plays at once in the FxEngine of the deck; the pad stays
-                // as it is (opening it is up to the screen)
+                // Plays at once in the FxEngine of the deck; 1.32.9: and
+                // opens the FX pad, so the effect that sounds is on screen
+                // (it closes by itself a while after, as with FX SLOT)
                 onValueChanged: {
                     const on = value > 0;
+                    if (on) {
+                        root.showFxPad(fxControls.group);
+                    }
                     if (fxControls.index === 0) {
                         Shots.engaged1 = on;
                     } else {

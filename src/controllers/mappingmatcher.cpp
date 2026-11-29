@@ -87,7 +87,31 @@ int mappingNameMatchScore(const QString& deviceName, const QString& mappingName)
             return 0;
         }
     }
-    // A model number alone is not enough ("DDJ-400" vs "Vestax VCI-400")
+    // A model number alone is not enough ("DDJ-400" vs "Vestax VCI-400").
+    // Cutlab 1.32.9: a device whose whole name is one model word without
+    // digits ("MIXTOUR" for "Reloop Mixtour") matches it, unless the word
+    // is only a brand
+    static const QSet<QString> kBrands = {QStringLiteral("pioneer"),
+            QStringLiteral("numark"),
+            QStringLiteral("reloop"),
+            QStringLiteral("hercules"),
+            QStringLiteral("denon"),
+            QStringLiteral("roland"),
+            QStringLiteral("akai"),
+            QStringLiteral("behringer"),
+            QStringLiteral("korg"),
+            QStringLiteral("novation"),
+            QStringLiteral("rane"),
+            QStringLiteral("vestax"),
+            QStringLiteral("stanton"),
+            QStringLiteral("gemini"),
+            QStringLiteral("traktor"),
+            QStringLiteral("native"),
+            QStringLiteral("instruments")};
+    if (matchedTokens == 1 && deviceTokens.size() == 1 &&
+            deviceTokens.first().size() >= 5 && !kBrands.contains(deviceTokens.first())) {
+        return score;
+    }
     if (matchedTokens < 2) {
         return 0;
     }

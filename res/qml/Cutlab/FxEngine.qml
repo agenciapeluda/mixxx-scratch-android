@@ -210,13 +210,34 @@ Item {
         root.stop();
     }
 
+    // 1.32.9: the lever (or FX button) back in the centre leaves nothing
+    // on, whatever effect was picked or played meanwhile (before, a change
+    // of effect with the lever up could leave the first one sounding until
+    // another press)
+    function stopAll() {
+        root.stop();
+        rollControl.value = 0;
+        root.rollKey = "";
+        if (root.shots) {
+            for (const rhythm of ["trans", "gater", "glitch"]) {
+                root.shots.rhythm(rhythm, false, 1);
+            }
+        }
+        if (root.filterTouched) {
+            quickFilter.reset();
+            root.filterTouched = false;
+        }
+        slotEnabled.value = 0;
+        unitSuper.parameter = 0;
+        root.playing = false;
+    }
     onEngagedChanged: {
         if (root.engaged) {
             root.engage();
         } else {
             root.engagedPlaying = false;
             root.hold = false;
-            root.stop();
+            root.stopAll();
         }
     }
     // The effect changed from a controller (FX SLOT, SHIFT + FX)
