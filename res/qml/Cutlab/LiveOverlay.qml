@@ -17,7 +17,7 @@ Rectangle {
     }
 
     visible: live
-    color: Qt.rgba(0.05, 0.02, 0.04, 0.9)
+    color: Qt.rgba(0.055, 0.051, 0.102, 0.92)
     z: 40
 
     // Nothing reaches the waveform below (scratch, zoom)
@@ -83,8 +83,8 @@ Rectangle {
                         required property int modelData
 
                         anchors.verticalCenter: parent.verticalCenter
-                        width: root.px(40)
-                        height: root.px(34)
+                        width: Math.max(48, root.px(40))
+                        height: Math.max(48, root.px(34))
                         radius: root.px(8)
                         fontSize: root.px(14)
                         text: String(modelData)
@@ -98,7 +98,7 @@ Rectangle {
                 id: captureButton
 
                 width: captureLabel.implicitWidth + root.px(32)
-                height: root.px(40)
+                height: Math.max(48, root.px(40))
                 radius: height / 2
                 color: captureMouse.pressed ? Style.danger : (root.engine && root.engine.busy ? Style.raised : Style.deckColor(root.group))
 
@@ -145,8 +145,8 @@ Rectangle {
             }
             // Out of EN VIVO (also where the screen has no EN VIVO button)
             CLButton {
-                width: root.px(64)
-                height: root.px(40)
+                width: Math.max(72, root.px(64))
+                height: Math.max(48, root.px(40))
                 radius: root.px(10)
                 fontSize: root.px(13)
                 text: qsTr("Salir")

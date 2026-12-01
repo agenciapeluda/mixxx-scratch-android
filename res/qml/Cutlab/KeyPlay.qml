@@ -24,15 +24,59 @@ QtObject {
     // 0 samples, 1 Key Shift, 2 Pitch Play
     readonly property int mode: Math.round(sampleMode.value)
     readonly property int baseCue: Math.max(1, Math.min(8, Math.round(baseCueControl.value)))
-    readonly property int semitones: Math.round(pitchAdjust.value)
+    // Cutlab 1.32.11: Pitch Play options of the Tono tool
+    // - holdKeys ("Mantener"): the note sounds while the pad is held and
+    //   stops when it is released; off ("Enganchar") it keeps playing
+    // - tempoChanges ("Tempo cambia"): the shift moves the speed too, like a
+    //   record, instead of only the key
+    property bool holdKeys: Mixxx.Application.configValue("[Cutlab]", "pitch_hold", "0") === "1"
+    property bool tempoChanges: Mixxx.Application.configValue("[Cutlab]", "pitch_tempo", "0") === "1"
+    // Semitones of the deck as shifted by the speed (tempoChanges)
+    property int rateSteps: 0
+    property real baseRatio: 1
+    readonly property int semitones: root.tempoChanges ? root.rateSteps : Math.round(pitchAdjust.value)
 
     readonly property var keyShiftSteps: [1, 2, 3, 4, -1, -2, -3, -4]
     readonly property var pitchPlaySteps: [1, 2, 3, 4, -3, -2, -1, 0]
 
+    function setHold(on) {
+        root.holdKeys = on;
+        Mixxx.Application.setConfigValue("[Cutlab]", "pitch_hold", on ? "1" : "0");
+    }
+    function setTempoChanges(on) {
+        if (on === root.tempoChanges) {
+            return;
+        }
+        root.setShift(0);
+        root.tempoChanges = on;
+        Mixxx.Application.setConfigValue("[Cutlab]", "pitch_tempo", on ? "1" : "0");
+    }
+    // The one place a shift is made: the key (pitch_adjust) or, with
+    // tempoChanges, the speed of the deck
+    function setShift(steps) {
+        if (!root.tempoChanges) {
+            pitchAdjust.value = steps;
+            return;
+        }
+        if (root.rateSteps === 0) {
+            root.baseRatio = rateRatio.value > 0 ? rateRatio.value : 1;
+        }
+        if (steps !== 0 && rateRange.value < 0.5) {
+            rateRange.value = 0.5;
+        }
+        root.rateSteps = steps;
+        rateRatio.value = steps === 0 ? root.baseRatio : root.baseRatio * Math.pow(2, steps / 12);
+    }
+    // The pad was let go (from the screen): Mantener stops the note
+    function release(pad) {
+        if (root.mode === 2 && root.holdKeys) {
+            deckPlay.value = 0;
+        }
+    }
     // pad 0-7, top row first
     function keyShift(pad) {
         const step = root.keyShiftSteps[pad];
-        pitchAdjust.value = root.semitones === step ? 0 : step;
+        root.setShift(root.semitones === step ? 0 : step);
     }
     function pitchPlay(pad) {
         const cue = root.baseCue;
@@ -40,7 +84,7 @@ QtObject {
             cueSet.value = 1;
             cueSet.value = 0;
         }
-        pitchAdjust.value = root.pitchPlaySteps[pad];
+        root.setShift(root.pitchPlaySteps[pad]);
         cuePlay.value = 1;
         cuePlay.value = 0;
     }
@@ -59,7 +103,7 @@ QtObject {
     // the track back
     onModeChanged: {
         if (root.mode === 0 && root.semitones !== 0) {
-            pitchAdjust.value = 0;
+            root.setShift(0);
         }
     }
 
@@ -113,5 +157,17 @@ QtObject {
     property Mixxx.ControlProxy cuePlay: Mixxx.ControlProxy {
         group: root.group
         key: `hotcue_${root.baseCue}_gotoandplay`
+    }
+    property Mixxx.ControlProxy rateRatio: Mixxx.ControlProxy {
+        group: root.group
+        key: "rate_ratio"
+    }
+    property Mixxx.ControlProxy rateRange: Mixxx.ControlProxy {
+        group: root.group
+        key: "rateRange"
+    }
+    property Mixxx.ControlProxy deckPlay: Mixxx.ControlProxy {
+        group: root.group
+        key: "play"
     }
 }

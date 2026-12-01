@@ -118,9 +118,8 @@ ReloopMixtour.init = function() {
 
     this.backBtn = new ReloopMixtour.Button({
         midi: [0x90, 0x08],
-        group: "[Skin]",
-        key: "show_maximized_library",
-        type: components.Button.prototype.types.toggle,
+        group: "[Cutlab]",
+        key: "back_press",
     });
 
     // the rotarySelector only works if mixxx windows is focused, don't be surprised :)

@@ -156,6 +156,7 @@ Item {
                     padColor: root.deckColor
                     active: !!root.engine && root.engine.semitones === step && (root.mode === 2 || step !== 0)
                     onPressedDown: if (root.engine) root.engine.press(index, false)
+                    onReleased: if (root.engine) root.engine.release(index)
                 }
             }
         }

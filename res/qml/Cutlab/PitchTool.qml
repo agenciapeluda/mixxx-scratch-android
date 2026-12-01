@@ -23,22 +23,83 @@ Item {
         key: "sync_key"
     }
     Mixxx.ControlProxy {
-        id: shiftControl
+        id: quantizeControl
 
         group: root.group
-        key: "pitch_adjust"
+        key: "quantize"
     }
 
     SampleModePads {
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.bottom: strip.top
+        anchors.bottom: options.top
         anchors.margins: 8
         anchors.bottomMargin: 6
         group: root.group
         spacing: 6
         onLoadRequested: group => root.loadRequested(group)
+    }
+
+    // Mantener / Enganchar, Tempo fijo / cambia, Cuantizar
+    Row {
+        id: options
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: strip.top
+        anchors.leftMargin: 8
+        anchors.rightMargin: 8
+        anchors.bottomMargin: 6
+        height: 48
+        spacing: 6
+
+        Repeater {
+            model: [
+                {label: root.engine && root.engine.holdKeys ? qsTr("Mantener") : qsTr("Enganchar"), on: !!root.engine && root.engine.holdKeys, kind: 0},
+                {label: root.engine && root.engine.tempoChanges ? qsTr("Tempo cambia") : qsTr("Tempo fijo"), on: !!root.engine && root.engine.tempoChanges, kind: 1},
+                {label: qsTr("Cuantizar"), on: quantizeControl.value > 0, kind: 2}
+            ]
+
+            Rectangle {
+                required property var modelData
+
+                width: (options.width - 2 * options.spacing) / 3
+                height: 48
+                radius: 10
+                color: modelData.on ? Qt.darker(root.deckColor, 1.5) : Style.raised
+                border.width: modelData.on ? 2 : 1
+                border.color: modelData.on ? root.deckColor : Style.buttonBorder
+
+                Text {
+                    anchors.centerIn: parent
+                    width: parent.width - 8
+                    horizontalAlignment: Text.AlignHCenter
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 9
+                    color: modelData.on ? "#ffffff" : Style.text
+                    font.family: Style.font
+                    font.pixelSize: 13
+                    font.weight: Font.DemiBold
+                    text: modelData.label
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: {
+                        if (!root.engine) {
+                            return;
+                        }
+                        if (modelData.kind === 0) {
+                            root.engine.setHold(!root.engine.holdKeys);
+                        } else if (modelData.kind === 1) {
+                            root.engine.setTempoChanges(!root.engine.tempoChanges);
+                        } else {
+                            quantizeControl.value = quantizeControl.value > 0 ? 0 : 1;
+                        }
+                    }
+                }
+            }
+        }
     }
 
     Row {
@@ -58,7 +119,7 @@ Item {
             height: 48
             text: "−"
             fontSize: 20
-            onClicked: shiftControl.value = Math.max(-12, root.semitones - 1)
+            onClicked: root.engine.setShift(Math.max(-12, root.semitones - 1))
         }
         Rectangle {
             width: strip.cell * 1.25
@@ -86,7 +147,7 @@ Item {
             height: 48
             text: "+"
             fontSize: 20
-            onClicked: shiftControl.value = Math.min(12, root.semitones + 1)
+            onClicked: root.engine.setShift(Math.min(12, root.semitones + 1))
         }
         CLButton {
             width: strip.cell
@@ -94,7 +155,7 @@ Item {
             text: qsTr("Reset")
             fontSize: 13
             enabled: root.semitones !== 0
-            onClicked: shiftControl.value = 0
+            onClicked: root.engine.setShift(0)
         }
         CLButton {
             width: strip.cell

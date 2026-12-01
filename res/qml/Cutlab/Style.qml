@@ -180,7 +180,7 @@ QtObject {
             "5": "#f5b74a", "6": "#ff8f52", "7": "#ff6f6f", "8": "#ff6fb0",
             "9": "#e07ae6", "10": "#b48cff", "11": "#7aa4ff", "12": "#54c8f0"
         };
-        const match = (key || "").toString().match(/^(\d{1,2})[ABdm]$/);
+        const match = (key || "").toString().match(/^(\d{1,2})[ABdm]/);
         if (match && colors[match[1]]) {
             return colors[match[1]];
         }

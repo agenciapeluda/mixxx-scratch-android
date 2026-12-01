@@ -93,6 +93,18 @@ Item {
         onValueChanged: Mixxx.Application.setConfigValue("[Cutlab]", "smart_fader", value > 0 ? "1" : "0")
     }
 
+    // BACK of a controller: closes the tools of the decks
+    Mixxx.ControlProxy {
+        group: "[Cutlab]"
+        key: "back_press"
+        onValueChanged: {
+            if (value > 0) {
+                root.host.closeTools("[Channel1]");
+                root.host.closeTools("[Channel2]");
+            }
+        }
+    }
+
     Repeater {
         model: 2
 
@@ -129,7 +141,11 @@ Item {
                 key: `loop_open${deckBridge.deck}`
                 onValueChanged: {
                     if (value > 0) {
-                        root.host.openTool(deckBridge.group, 2);
+                        if (deckBridge.deck === 1) {
+                            root.host.padMode1 = 2;
+                        } else {
+                            root.host.padMode2 = 2;
+                        }
                     }
                 }
             }

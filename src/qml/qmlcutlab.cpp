@@ -558,6 +558,11 @@ void QmlCutlab::createControls() {
         // 1 while the settings or a dialog cover the screen: the browse knob
         // moves in them instead of opening the library
         new ControlObject(ConfigKey(kCutlabGroup, QStringLiteral("modal_open")));
+        // [AI-generated text, Claude (Anthropic) — start]
+        // Cutlab 1.32.11: 1 while a controller's BACK button is held; the
+        // app closes the tools of the decks
+        new ControlObject(ConfigKey(kCutlabGroup, QStringLiteral("back_press")));
+        // [AI-generated text, Claude (Anthropic) — end]
         // Count up on each press: the picked track of the library to the end
         // of the Auto DJ queue, and the menu of the picked track (queue,
         // playlists and crates)

@@ -75,6 +75,13 @@ Item {
         group: root.group
         key: "file_bpm"
     }
+    // Cutlab 1.32.11: the semitones the deck is shifted (Key Shift, Pitch Play)
+    Mixxx.ControlProxy {
+        id: shiftControl
+
+        group: root.group
+        key: "pitch_adjust"
+    }
     Mixxx.ControlProxy {
         id: keyControl
 
@@ -156,7 +163,7 @@ Item {
 
             // Key, on top
             Rectangle {
-                readonly property string keyText: root.loaded && Mixxx.KeyUtils.keyIsValid(keyControl.value) ? Mixxx.KeyUtils.keyToString(keyControl.value) : ""
+                readonly property string keyText: root.loaded && Mixxx.KeyUtils.keyIsValid(keyControl.value) ? Mixxx.KeyUtils.keyToString(keyControl.value) + (Math.round(shiftControl.value) !== 0 ? " " + (shiftControl.value > 0 ? "+" : "−") + Math.abs(Math.round(shiftControl.value)) : "") : ""
 
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: Math.round(face.unit * 17)

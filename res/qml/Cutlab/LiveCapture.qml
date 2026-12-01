@@ -114,6 +114,7 @@ Item {
     }
 
     onLiveChanged: {
+        console.log("Cutlab live:", root.group, root.live ? "on" : "off");
         if (root.live) {
             // The music record has no timecode: the DVS waits
             root.dvsBefore = vinylEnabled.value > 0;
