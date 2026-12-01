@@ -39,32 +39,102 @@ Item {
         key: "track_samplerate"
     }
 
-    // The bank: A and B
+    property bool editing: false
+    property string autoLabel: qsTr("AUTO")
+    onEditingChanged: root.picking = 0
+
+    Mixxx.ControlProxy {
+        id: duration
+
+        group: root.group
+        key: "duration"
+    }
+    Timer {
+        id: autoReset
+
+        interval: 1600
+        onTriggered: root.autoLabel = qsTr("AUTO")
+    }
+
+    // Cues from the structure of the track (intro, breaks, drops, outro),
+    // into the empty pads of this bank
+    function autoCues() {
+        const sections = Mixxx.Cutlab.sections(root.group);
+        const first = Mixxx.Cutlab.firstBeat(root.group);
+        const marks = [];
+        for (let i = 0; i < sections.length; ++i) {
+            const type = sections[i].type;
+            if (type === "pause") {
+                continue;
+            }
+            let seconds = sections[i].start * duration.value;
+            if (type === "intro" && first >= 0) {
+                seconds = first;
+            }
+            marks.push({seconds: seconds, color: type === "intro" ? "#00c2d8" : (type === "drop" ? "#ff4d5e" : (type === "outro" ? "#8b85ff" : "#ffe066"))});
+        }
+        marks.sort((a, b) => a.seconds - b.seconds);
+        if (marks.length === 0 || duration.value <= 0) {
+            root.autoLabel = qsTr("SIN DATOS");
+            autoReset.restart();
+            return;
+        }
+        let used = 0;
+        for (let k = 0; k < root.count && used < marks.length; ++k) {
+            const pad = repeater.itemAt(k);
+            if (pad && !pad.isSet) {
+                pad.assign(Math.round(marks[used].seconds * root.sampleRate * 2), marks[used].color);
+                used += 1;
+            }
+        }
+        root.autoLabel = used + " ✓";
+        autoReset.restart();
+    }
+
+    // Bank A / B, automatic cues and the edit mode (color, clear)
     Row {
         id: bankBar
+
+        readonly property real unit: (width - 3 * spacing) / 5
 
         width: parent.width
         height: root.barHeight - 4
         spacing: root.spacing
 
         Repeater {
-            model: [qsTr("BANCO A"), qsTr("BANCO B")]
+            model: ["A", "B"]
 
             CLButton {
                 required property int index
                 required property string modelData
 
-                width: (bankBar.width - bankBar.spacing) / 2
+                width: bankBar.unit
                 height: bankBar.height
                 radius: 8
                 text: modelData
-                fontSize: Math.max(10, Math.round(height * 0.38))
                 highlighted: root.bank === index
                 onClicked: {
                     root.bank = index;
                     root.picking = 0;
                 }
             }
+        }
+        CLButton {
+            width: bankBar.unit * 2
+            height: bankBar.height
+            radius: 8
+            text: root.autoLabel
+            fontSize: 12
+            onClicked: root.autoCues()
+        }
+        CLButton {
+            width: bankBar.unit
+            height: bankBar.height
+            radius: 8
+            text: "✎"
+            lit: root.editing
+            litColor: Style.neutral
+            onClicked: root.editing = !root.editing
         }
     }
 
@@ -79,6 +149,8 @@ Item {
         spacing: root.spacing
 
         Repeater {
+            id: repeater
+
             model: root.count
 
             Pad {
@@ -92,19 +164,35 @@ Item {
                 width: (grid.width - (root.columns - 1) * root.spacing) / root.columns
                 height: (grid.height - (root.rows - 1) * root.spacing) / root.rows
                 text: isSet ? root.timeText(position.value) : ""
-                tag: isSet ? "" : "+"
                 padColor: isSet ? cueColor : "transparent"
                 color: isSet ? (pressed ? Qt.lighter(cueColor, 1.25) : Qt.darker(cueColor, 1.35)) : (pressed ? Style.buttonPressed : "#1f1e36")
                 border.color: isSet ? cueColor : "#34344e"
                 border.width: isSet ? 2 : 1
 
-                onPressedDown: activate.value = 1
+                tag: isSet ? (root.editing ? "✎" : "") : "+"
+                // While editing a set pad does not jump: a tap opens its
+                // colors and the clear button
+                onPressedDown: {
+                    if (!(root.editing && isSet)) {
+                        activate.value = 1;
+                    }
+                }
                 onReleased: activate.value = 0
+                onClicked: {
+                    if (root.editing && isSet) {
+                        root.picking = number;
+                    }
+                }
                 onPressAndHold: {
                     activate.value = 0;
                     if (isSet) {
                         root.picking = number;
                     }
+                }
+
+                function assign(samples, hex) {
+                    position.value = samples;
+                    colorControl.value = Style.hexToRgb(hex);
                 }
 
                 Mixxx.ControlProxy {

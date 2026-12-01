@@ -122,7 +122,7 @@ Item {
 
             HotcuePads {
                 group: root.group
-                spacing: 4
+                spacing: 6
             }
         }
         Component {
@@ -130,7 +130,7 @@ Item {
 
             RollPads {
                 group: root.group
-                spacing: 4
+                spacing: 6
             }
         }
         Component {
@@ -138,7 +138,7 @@ Item {
 
             LoopPads {
                 group: root.group
-                spacing: 4
+                spacing: 6
             }
         }
         Component {
@@ -147,7 +147,7 @@ Item {
             ScratchPads {
                 group: root.group
                 engine: root.letsktch ? root.letsktch.deckOf(root.group) : null
-                spacing: 4
+                spacing: 6
             }
         }
         Component {
@@ -162,7 +162,7 @@ Item {
 
             LyricsPads {
                 group: root.group
-                spacing: 4
+                spacing: 6
             }
         }
         Component {
@@ -170,7 +170,7 @@ Item {
 
             DvsPads {
                 group: root.group
-                spacing: 4
+                spacing: 6
             }
         }
         Component {
@@ -178,7 +178,7 @@ Item {
 
             StemPads {
                 group: root.group
-                spacing: 4
+                spacing: 6
             }
         }
     }
