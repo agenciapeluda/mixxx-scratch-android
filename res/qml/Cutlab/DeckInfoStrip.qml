@@ -223,64 +223,118 @@ Rectangle {
             text: root.loaded ? "-" + Style.formatTime(root.remaining) : ""
         }
 
-        // The loop: size ‹4› and the toggle (the size picks the loop, the
-        // button turns it on and off)
-        Row {
+        // The loop, like djay: three buttons in one piece, ‹ size ›. The
+        // size toggles the loop (green when on); LOOP is the label below
+        Column {
             anchors.verticalCenter: parent.verticalCenter
-            layoutDirection: Qt.LeftToRight
-            spacing: 4
+            spacing: 1
             enabled: root.loaded && scratchActive.value <= 0
             opacity: enabled ? 1 : 0.4
 
-            CLButton {
-                width: Math.round(30 * root.u)
+            Rectangle {
+                id: loopBox
+
+                readonly property real cell: Math.round(36 * root.u)
+
+                width: cell * 2.4 + 2 * 1
                 height: Math.round(34 * root.u)
-                radius: 8
-                text: "‹"
-                fontSize: Math.round(16 * root.u)
-                onClicked: {
-                    loopHalve.value = 1;
-                    loopHalve.value = 0;
+                radius: 10
+                color: Style.raised
+                border.width: loopEnabled.value > 0 ? 2 : 1
+                border.color: loopEnabled.value > 0 ? Style.ok : Style.buttonBorder
+                clip: true
+
+                Row {
+                    anchors.fill: parent
+                    layoutDirection: Qt.LeftToRight
+
+                    Item {
+                        width: loopBox.cell * 0.8
+                        height: parent.height
+
+                        Text {
+                            anchors.centerIn: parent
+                            color: Style.text
+                            font.pixelSize: Math.round(18 * root.u)
+                            font.weight: Font.Bold
+                            text: "‹"
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                loopHalve.value = 1;
+                                loopHalve.value = 0;
+                            }
+                        }
+                    }
+                    Rectangle {
+                        width: 1
+                        height: parent.height
+                        color: Style.divider
+                    }
+                    Item {
+                        width: loopBox.cell * 0.8
+                        height: parent.height
+
+                        Rectangle {
+                            anchors.fill: parent
+                            color: Style.ok
+                            opacity: loopEnabled.value > 0 ? 0.22 : 0
+                        }
+                        Text {
+                            anchors.centerIn: parent
+                            color: loopEnabled.value > 0 ? Style.ok : Style.text
+                            font.family: Style.mono
+                            font.pixelSize: Math.round(16 * root.u)
+                            font.weight: Font.Bold
+                            text: Style.beatsText(loopSize.value)
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                if (loopEnabled.value > 0) {
+                                    reloop.value = 1;
+                                    reloop.value = 0;
+                                } else {
+                                    loopActivate.value = 1;
+                                    loopActivate.value = 0;
+                                }
+                            }
+                        }
+                    }
+                    Rectangle {
+                        width: 1
+                        height: parent.height
+                        color: Style.divider
+                    }
+                    Item {
+                        width: loopBox.cell * 0.8
+                        height: parent.height
+
+                        Text {
+                            anchors.centerIn: parent
+                            color: Style.text
+                            font.pixelSize: Math.round(18 * root.u)
+                            font.weight: Font.Bold
+                            text: "›"
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                loopDouble.value = 1;
+                                loopDouble.value = 0;
+                            }
+                        }
+                    }
                 }
             }
             Text {
-                anchors.verticalCenter: parent.verticalCenter
-                width: Math.round(30 * root.u)
-                horizontalAlignment: Text.AlignHCenter
-                color: Style.text
-                font.family: Style.mono
-                font.pixelSize: Math.round(16 * root.u)
-                font.weight: Font.Bold
-                text: Style.beatsText(loopSize.value)
-            }
-            CLButton {
-                width: Math.round(30 * root.u)
-                height: Math.round(34 * root.u)
-                radius: 8
-                text: "›"
-                fontSize: Math.round(16 * root.u)
-                onClicked: {
-                    loopDouble.value = 1;
-                    loopDouble.value = 0;
-                }
-            }
-            CLButton {
-                width: Math.round(62 * root.u)
-                height: Math.round(34 * root.u)
-                radius: 8
-                text: "LOOP"
-                fontSize: Math.round(12 * root.u)
-                lit: loopEnabled.value > 0
-                litColor: Style.ok
-                onClicked: {
-                    if (loopEnabled.value > 0) {
-                        reloop.value = 1;
-                        reloop.value = 0;
-                    } else {
-                        loopActivate.value = 1;
-                        loopActivate.value = 0;
-                    }
-                }
+                anchors.horizontalCenter: parent.horizontalCenter
+                color: loopEnabled.value > 0 ? Style.ok : Style.textDim
+                font.family: Style.font
+                font.pixelSize: Math.round(10 * root.u)
+                font.weight: Font.DemiBold
+                text: qsTr("LOOP")
             }
         }
         // Sync, only while on

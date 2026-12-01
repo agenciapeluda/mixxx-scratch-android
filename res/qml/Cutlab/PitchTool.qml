@@ -33,6 +33,7 @@ Item {
     // the capture bank. When the panel is short it scrolls, so the pads keep
     // a size to touch (1.33.0 squashed them to thin bars).
     property bool captureView: false
+    property bool showOptions: false
 
     Flickable {
         id: scroller
@@ -49,7 +50,7 @@ Item {
             id: page
 
             width: scroller.width
-            height: Math.max(root.height, root.captureView ? 0 : (root.engine && root.engine.mode !== 0 ? 330 : 260))
+            height: Math.max(root.height, root.captureView ? 0 : (root.engine && root.engine.mode !== 0 ? 300 : 250))
 
     // Cutlab 1.33: two pages, the tone (samples, Key Shift, Pitch Play) and
     // the capture bank
@@ -72,7 +73,7 @@ Item {
                 required property string modelData
                 readonly property bool on: root.captureView === (index === 1)
 
-                width: (pageSwitch.width - pageSwitch.spacing) / 2
+                width: (pageSwitch.width - 2 * pageSwitch.spacing - gear.width) / 2
                 height: 40
                 radius: 10
                 color: on ? Qt.darker(root.deckColor, 1.5) : Style.raised
@@ -93,6 +94,29 @@ Item {
                 }
             }
         }
+        // Mantener / Enganchar, Tempo fijo, Cuantizar: behind this button
+        Rectangle {
+            id: gear
+
+            width: 48
+            height: 40
+            radius: 10
+            visible: !root.captureView && !!root.engine && root.engine.mode !== 0
+            color: root.showOptions ? Qt.darker(root.deckColor, 1.5) : Style.raised
+            border.width: root.showOptions ? 2 : 1
+            border.color: root.showOptions ? root.deckColor : Style.buttonBorder
+
+            Text {
+                anchors.centerIn: parent
+                color: Style.text
+                font.pixelSize: 18
+                text: "⚙"
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: root.showOptions = !root.showOptions
+            }
+        }
     }
     CapturePads {
         anchors.top: pageSwitch.bottom
@@ -108,7 +132,7 @@ Item {
         anchors.top: pageSwitch.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.bottom: loopRow.top
+        anchors.bottom: bottomBlock.top
         anchors.margins: 8
         anchors.bottomMargin: 6
         visible: !root.captureView
@@ -117,16 +141,23 @@ Item {
         onLoadRequested: group => root.loadRequested(group)
     }
 
+    // The controls under the pads: the loop of the note, the options (behind
+    // the gear) and, for Key Shift and Pitch Play, the semitones
+    Column {
+        id: bottomBlock
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: 8
+        spacing: 6
+
     // Loop of the note: off, or 1, 2, 4, 8 beats
     Row {
         id: loopRow
 
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: options.top
-        anchors.leftMargin: 8
-        anchors.rightMargin: 8
-        anchors.bottomMargin: 6
+        width: bottomBlock.width
+
         height: 40
         spacing: 6
         visible: !root.captureView
@@ -173,15 +204,11 @@ Item {
     Row {
         id: options
 
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: strip.visible ? strip.top : parent.bottom
-        anchors.bottomMargin: strip.visible ? 6 : 8
-        anchors.leftMargin: 8
-        anchors.rightMargin: 8
+        width: bottomBlock.width
+
         height: 40
         spacing: 6
-        visible: !root.captureView
+        visible: !root.captureView && root.showOptions && !!root.engine && root.engine.mode !== 0
 
         Repeater {
             model: [
@@ -234,10 +261,8 @@ Item {
     Row {
         id: strip
 
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.margins: 8
+        width: bottomBlock.width
+
         height: 40
         spacing: 6
         visible: !root.captureView && !!root.engine && root.engine.mode !== 0
@@ -297,6 +322,7 @@ Item {
                 syncKey.value = 0;
             }
         }
+    }
     }
         }
     }

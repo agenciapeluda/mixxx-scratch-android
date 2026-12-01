@@ -337,9 +337,10 @@ Rectangle {
             // row of buttons (the crossfader is in that row now)
             y: root.padsHidden ? area.controlsY + area.deckRowHeight + root.gap + (area.infoHeight - height) / 2
                 : area.controlsY + area.deckRowHeight + root.gap + (area.controlsHeight - area.deckRowHeight - root.gap - height) / 2
-            width: Math.min(root.centerGap - 12, (root.padsHidden ? area.infoHeight : area.controlsHeight - area.deckRowHeight - root.gap) - 8)
-            height: width
-            round: true
+            // A tall handle, not a circle: 48 wide and up to 72 high
+            width: root.centerGap - 16
+            height: Math.min(72, (root.padsHidden ? area.infoHeight : area.controlsHeight - area.deckRowHeight - root.gap) - 8)
+            radius: 12
             text: root.extended ? (root.padsHidden ? "▲" : "▼") : (root.padsBig ? "▼" : "▲")
             fontSize: 16
             highlighted: root.padsBig

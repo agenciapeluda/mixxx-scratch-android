@@ -18,15 +18,21 @@ Rectangle {
     signal clicked
     signal pressAndHold
 
-    radius: 4
-    color: active ? Qt.darker(padColor.a > 0 ? padColor : Style.neutral, 1.6) : (touch.pressed ? Style.buttonPressed : "#454548")
-    border.color: active ? (padColor.a > 0 ? padColor : Style.neutral) : "#2c2c2e"
+    // Cutlab 1.33.1: rounded, with a soft edge (the flat square one looked
+    // blocky on the loop pads)
+    radius: Math.max(8, Math.min(14, Math.min(width, height) * 0.14))
+    antialiasing: true
+    color: active ? Qt.darker(padColor.a > 0 ? padColor : Style.neutral, 1.6) : (touch.pressed ? Style.buttonPressed : "#3a3a42")
+    border.color: active ? (padColor.a > 0 ? padColor : Style.neutral) : "#4b4b55"
     border.width: active ? 2 : 1
 
     Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
+        anchors.leftMargin: root.radius * 0.6
+        anchors.rightMargin: root.radius * 0.6
+        anchors.bottomMargin: 3
         height: 4
         radius: 2
         color: root.padColor
