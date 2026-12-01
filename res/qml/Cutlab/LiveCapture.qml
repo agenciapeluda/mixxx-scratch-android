@@ -50,8 +50,22 @@ Item {
         root.beats = n;
         Mixxx.Application.setConfigValue("[Cutlab]", "capture_beats", String(n));
     }
+    // 1.33.1: no input chosen in Ajustes > Hardware > Entrada: Mixxx would
+    // open its own (English) dialog, so say it here and do nothing
+    property bool needsInput: false
     function toggle() {
+        if (!root.live && inputConfigured.value <= 0) {
+            root.needsInput = true;
+            needsInputTimer.restart();
+            return;
+        }
         passthrough.value = root.live ? 0 : 1;
+    }
+    Timer {
+        id: needsInputTimer
+
+        interval: 6000
+        onTriggered: root.needsInput = false
     }
     function pressCapture() {
         root.pressedAt = Date.now();

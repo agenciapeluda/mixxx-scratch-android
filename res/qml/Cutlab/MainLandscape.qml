@@ -333,8 +333,11 @@ Rectangle {
         CLButton {
             visible: !root.portrait
             x: (area.width - width) / 2
-            y: area.controlsY + (area.controlsHeight - height) / 2
-            width: Math.min(root.centerGap - 12, area.controlsHeight - 8)
+            // 1.33.1: with the pads hidden it goes in the strip below the
+            // row of buttons (the crossfader is in that row now)
+            y: root.padsHidden ? area.controlsY + area.deckRowHeight + root.gap + (area.infoHeight - height) / 2
+                : area.controlsY + area.deckRowHeight + root.gap + (area.controlsHeight - area.deckRowHeight - root.gap - height) / 2
+            width: Math.min(root.centerGap - 12, (root.padsHidden ? area.infoHeight : area.controlsHeight - area.deckRowHeight - root.gap) - 8)
             height: width
             round: true
             text: root.extended ? (root.padsHidden ? "▲" : "▼") : (root.padsBig ? "▼" : "▲")

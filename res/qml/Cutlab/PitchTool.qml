@@ -29,9 +29,30 @@ Item {
         key: "quantize"
     }
 
+    // Cutlab 1.33.1: two pages, the tone (samples, Key Shift, Pitch Play) and
+    // the capture bank. When the panel is short it scrolls, so the pads keep
+    // a size to touch (1.33.0 squashed them to thin bars).
+    property bool captureView: false
+
+    Flickable {
+        id: scroller
+
+        anchors.fill: parent
+        contentWidth: width
+        contentHeight: page.height
+        clip: true
+        boundsBehavior: Flickable.StopAtBounds
+        flickableDirection: Flickable.VerticalFlick
+        interactive: contentHeight > height + 1
+
+        Item {
+            id: page
+
+            width: scroller.width
+            height: Math.max(root.height, root.captureView ? 0 : (root.engine && root.engine.mode !== 0 ? 330 : 260))
+
     // Cutlab 1.33: two pages, the tone (samples, Key Shift, Pitch Play) and
     // the capture bank
-    property bool captureView: false
 
     Row {
         id: pageSwitch
@@ -106,7 +127,7 @@ Item {
         anchors.leftMargin: 8
         anchors.rightMargin: 8
         anchors.bottomMargin: 6
-        height: 48
+        height: 40
         spacing: 6
         visible: !root.captureView
 
@@ -127,7 +148,7 @@ Item {
                 readonly property bool on: !!root.engine && root.engine.loopBeats === modelData
 
                 width: (loopRow.width - 52 - 4 * loopRow.spacing) / 4
-                height: 48
+                height: 40
                 radius: 10
                 color: on ? Qt.darker(root.deckColor, 1.5) : Style.raised
                 border.width: on ? 2 : 1
@@ -154,11 +175,11 @@ Item {
 
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.bottom: strip.top
+        anchors.bottom: strip.visible ? strip.top : parent.bottom
+        anchors.bottomMargin: strip.visible ? 6 : 8
         anchors.leftMargin: 8
         anchors.rightMargin: 8
-        anchors.bottomMargin: 6
-        height: 48
+        height: 40
         spacing: 6
         visible: !root.captureView
 
@@ -173,7 +194,7 @@ Item {
                 required property var modelData
 
                 width: (options.width - 2 * options.spacing) / 3
-                height: 48
+                height: 40
                 radius: 10
                 color: modelData.on ? Qt.darker(root.deckColor, 1.5) : Style.raised
                 border.width: modelData.on ? 2 : 1
@@ -217,22 +238,22 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: 8
-        height: 48
+        height: 40
         spacing: 6
-        visible: !root.captureView
+        visible: !root.captureView && !!root.engine && root.engine.mode !== 0
 
         readonly property real cell: (width - 4 * spacing) / 5.5
 
         CLButton {
             width: strip.cell * 0.75
-            height: 48
+            height: 40
             text: "−"
             fontSize: 20
             onClicked: root.engine.setShift(Math.max(-12, root.semitones - 1))
         }
         Rectangle {
             width: strip.cell * 1.25
-            height: 48
+            height: 40
             radius: 10
             color: Style.raised
             border.width: 1
@@ -253,14 +274,14 @@ Item {
         }
         CLButton {
             width: strip.cell * 0.75
-            height: 48
+            height: 40
             text: "+"
             fontSize: 20
             onClicked: root.engine.setShift(Math.min(12, root.semitones + 1))
         }
         CLButton {
             width: strip.cell
-            height: 48
+            height: 40
             text: qsTr("Reset")
             fontSize: 13
             enabled: root.semitones !== 0
@@ -268,13 +289,15 @@ Item {
         }
         CLButton {
             width: strip.cell
-            height: 48
+            height: 40
             text: qsTr("Igualar")
             fontSize: 13
             onClicked: {
                 syncKey.value = 1;
                 syncKey.value = 0;
             }
+        }
+    }
         }
     }
 }

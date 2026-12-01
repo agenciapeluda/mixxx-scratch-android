@@ -227,7 +227,7 @@ Rectangle {
         // button turns it on and off)
         Row {
             anchors.verticalCenter: parent.verticalCenter
-            layoutDirection: root.mirrored ? Qt.RightToLeft : Qt.LeftToRight
+            layoutDirection: Qt.LeftToRight
             spacing: 4
             enabled: root.loaded && scratchActive.value <= 0
             opacity: enabled ? 1 : 0.4

@@ -170,16 +170,30 @@ Item {
             }
         }
 
-        // Where they come from
-        Text {
+        // Where they come from: a small tag over the lyrics, with its own
+        // background so it never reads mixed with a line
+        Rectangle {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: 4
             visible: root.source !== ""
-            color: Style.textDim
-            font.family: Style.font
-            font.pixelSize: 9
-            text: root.source === "lrclib" ? "LRCLIB" : (root.source === "file" ? ".lrc" : qsTr("guardada"))
+            z: 2
+            width: sourceText.implicitWidth + 10
+            height: sourceText.implicitHeight + 4
+            radius: 4
+            color: Style.panelDark
+            border.width: 1
+            border.color: Style.divider
+
+            Text {
+                id: sourceText
+
+                anchors.centerIn: parent
+                color: Style.textDim
+                font.family: Style.font
+                font.pixelSize: 9
+                text: root.source === "lrclib" ? "LRCLIB" : (root.source === "file" ? ".lrc" : qsTr("guardada"))
+            }
         }
     }
 }

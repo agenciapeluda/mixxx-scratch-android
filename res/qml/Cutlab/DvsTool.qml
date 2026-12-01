@@ -158,10 +158,11 @@ Item {
         Text {
             width: parent.width
             wrapMode: Text.WordWrap
-            color: Style.textSecondary
             font.family: Style.font
             font.pixelSize: 12
-            text: root.thru ? qsTr("THRU: el plato suena directo por el canal (EN VIVO).")
+            color: root.live && root.live.needsInput ? Style.danger : Style.textSecondary
+            text: root.live && root.live.needsInput ? qsTr("No hay entrada de audio: elegila en Ajustes › Hardware › Entrada.")
+                : root.thru ? qsTr("THRU: el plato suena directo por el canal (EN VIVO).")
                 : root.mode === 0 ? qsTr("ABS: la aguja marca la posición del tema.")
                 : root.mode === 1 ? qsTr("REL: sigue el movimiento del disco, sin saltar.")
                 : qsTr("INT: el tema sigue solo, sin depender de la aguja.")
