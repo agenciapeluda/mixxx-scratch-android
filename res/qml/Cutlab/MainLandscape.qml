@@ -126,7 +126,7 @@ Rectangle {
         // Each half below the stage
         readonly property real halfWidth: (width - root.centerGap) / 2
         // The block of a deck on the stage: pitch strip and dial
-        readonly property real pitchWidth: root.portrait || root.padsBig ? 0 : Math.round(Math.max(30, Math.min(42, width * 0.04)))
+        readonly property real pitchWidth: root.portrait || root.padsBig ? 0 : Math.round(Math.max(46, Math.min(56, width * 0.05)))
         readonly property real dialSize: root.extended || root.padsBig ? 0 : Math.min(stageHeight, Math.round(width * (root.portrait ? 0.27 : 0.25)))
         readonly property real deckBlock: pitchWidth + (root.extended ? 0 : dialSize + root.gap)
         // Where the waveforms go, between what is on each side

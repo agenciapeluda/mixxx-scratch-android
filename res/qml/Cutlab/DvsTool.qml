@@ -55,12 +55,12 @@ Item {
     Column {
         anchors.fill: parent
         anchors.margins: 8
-        spacing: 8
+        spacing: 6
 
         // DVS on/off with the timecode quality
         Rectangle {
             width: parent.width
-            height: Math.max(56, Math.min(72, root.height * 0.2))
+            height: Math.max(40, Math.min(52, root.height * 0.15))
             radius: 12
             color: root.dvsOn ? Qt.darker(root.deckColor, 1.5) : Style.raised
             border.width: root.dvsOn ? 2 : 1
@@ -108,7 +108,7 @@ Item {
             id: modes
 
             width: parent.width
-            height: Math.max(56, Math.min(80, root.height * 0.2))
+            height: Math.max(40, Math.min(52, root.height * 0.15))
             spacing: 6
 
             Repeater {
@@ -171,12 +171,12 @@ Item {
         // Speed read from the timecode and its calibration
         Row {
             width: parent.width
-            height: 48
+            height: 40
             spacing: 6
 
             Rectangle {
                 width: parent.width * 0.38
-                height: 48
+                height: 40
                 radius: 10
                 color: Style.raised
                 border.width: 1
@@ -197,7 +197,7 @@ Item {
             }
             CLButton {
                 width: parent.width * 0.31 - 6
-                height: 48
+                height: 40
                 text: qsTr("Calibrar")
                 fontSize: 13
                 enabled: root.raw > 0
@@ -205,12 +205,30 @@ Item {
             }
             CLButton {
                 width: parent.width * 0.31 - 6
-                height: 48
+                height: 40
                 text: qsTr("Restablecer")
                 fontSize: 13
                 enabled: Math.abs(root.cal - 1.0) > 0.0005
                 onClicked: rpmCal.value = 1.0
             }
+        }
+
+        // Cutlab 1.33.1: the capture bank lives here, next to the input it
+        // records. Slots take the last beats of the turntable (THRU)
+        Text {
+            width: parent.width
+            color: Style.textDim
+            font.family: Style.font
+            font.pixelSize: 11
+            font.weight: Font.DemiBold
+            font.letterSpacing: 0.6
+            text: qsTr("CAPTURA · guarda lo último que entra y lo dispara como sampler")
+            elide: Text.ElideRight
+        }
+        CapturePads {
+            width: parent.width
+            height: Math.max(80, root.height - 16 - y)
+            group: root.group
         }
     }
 }

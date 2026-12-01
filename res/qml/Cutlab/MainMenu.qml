@@ -101,9 +101,10 @@ Popup {
         readonly property real textRoom: width - (icon !== "" ? 38 : 12)
 
         radius: 12
-        color: buttonMouse.pressed ? Style.buttonPressed : (on ? Qt.rgba(onColor.r, onColor.g, onColor.b, 0.22) : Style.raised)
-        border.width: root.currentKey === key ? 2 : 1
-        border.color: root.currentKey === key ? Style.text : (on ? onColor : Qt.rgba(1, 1, 1, 0.08))
+        readonly property bool plain: onColor === Style.neutral
+        color: buttonMouse.pressed ? Style.buttonPressed : (on ? (plain ? Style.activeFill : Qt.rgba(onColor.r, onColor.g, onColor.b, 0.22)) : Style.raised)
+        border.width: root.currentKey === key ? 2 : (on ? 2 : 1)
+        border.color: root.currentKey === key ? Style.text : (on ? (plain ? Style.activeBorder : onColor) : Style.buttonBorder)
 
         Row {
             anchors.centerIn: parent
