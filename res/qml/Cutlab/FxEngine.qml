@@ -70,6 +70,15 @@ Item {
         }
     }
 
+    // Quantize of the deck before a roll turned it on (-1: not touched)
+    property real quantizeBefore: -1
+    function restoreQuantize() {
+        if (root.quantizeBefore >= 0) {
+            quantizeControl.value = root.quantizeBefore;
+            root.quantizeBefore = -1;
+        }
+    }
+
     // x and y from 0 to 1; preset: played from a controller, with the
     // fraction buttons and no finger
     function start(x, y, preset) {
@@ -87,6 +96,12 @@ Item {
             if (key !== root.rollKey) {
                 if (root.rollKey !== "") {
                     rollControl.value = 0;
+                } else {
+                    // 1.32.10: the loop starts on the closest beat, not
+                    // where the finger landed (touch and audio latency
+                    // would put it between beats)
+                    root.quantizeBefore = quantizeControl.value;
+                    quantizeControl.value = 1;
                 }
                 root.rollKey = key;
                 rollControl.key = key;
@@ -142,6 +157,7 @@ Item {
         if (effect === "roll") {
             rollControl.value = 0;
             root.rollKey = "";
+            root.restoreQuantize();
         } else if (effect === "trans" || effect === "gater" || effect === "glitch") {
             if (root.shots) {
                 root.shots.rhythm(effect, false, 1);
@@ -218,6 +234,7 @@ Item {
         root.stop();
         rollControl.value = 0;
         root.rollKey = "";
+        root.restoreQuantize();
         if (root.shots) {
             for (const rhythm of ["trans", "gater", "glitch"]) {
                 root.shots.rhythm(rhythm, false, 1);
@@ -272,6 +289,12 @@ Item {
                 root.dose(value);
             }
         }
+    }
+    Mixxx.ControlProxy {
+        id: quantizeControl
+
+        group: root.group
+        key: "quantize"
     }
     Mixxx.ControlProxy {
         id: rollControl

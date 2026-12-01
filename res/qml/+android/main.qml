@@ -299,38 +299,35 @@ ApplicationWindow {
         SequentialAnimation {
             running: true
             ParallelAnimation {
-                NumberAnimation { target: square; property: "scale"; from: 0.4; to: 1; duration: 520; easing.type: Easing.OutBack; easing.overshoot: 1.8 }
-                NumberAnimation { target: square; property: "rotation"; from: -18; to: 0; duration: 520; easing.type: Easing.OutCubic }
-                NumberAnimation { target: square; property: "opacity"; from: 0; to: 1; duration: 220 }
+                // The mark settles in: fade and a little growth, no spin
+                NumberAnimation { target: square; property: "scale"; from: 0.9; to: 1; duration: 560; easing.type: Easing.OutCubic }
+                NumberAnimation { target: square; property: "opacity"; from: 0; to: 1; duration: 360; easing.type: Easing.OutQuad }
                 SequentialAnimation {
-                    PauseAnimation { duration: 140 }
+                    PauseAnimation { duration: 160 }
                     ParallelAnimation {
-                        NumberAnimation { target: rings; property: "rotation"; from: -300; to: 0; duration: 620; easing.type: Easing.OutQuart }
-                        NumberAnimation { target: rings; property: "scale"; from: 0.3; to: 1; duration: 520; easing.type: Easing.OutBack }
-                        NumberAnimation { target: rings; property: "opacity"; from: 0; to: 1; duration: 200 }
+                        NumberAnimation { target: rings; property: "scale"; from: 0.94; to: 1; duration: 520; easing.type: Easing.OutCubic }
+                        NumberAnimation { target: rings; property: "opacity"; from: 0; to: 1; duration: 360; easing.type: Easing.OutQuad }
                     }
                 }
+                // The cut: a clean slice and a soft light, not a flash
                 SequentialAnimation {
-                    PauseAnimation { duration: 480 }
+                    PauseAnimation { duration: 460 }
                     ParallelAnimation {
-                        NumberAnimation { target: slash; property: "scale"; from: 0; to: 1; duration: 260; easing.type: Easing.OutBack; easing.overshoot: 2.4 }
-                        NumberAnimation { target: slash; property: "opacity"; from: 0; to: 1; duration: 80 }
+                        NumberAnimation { target: slash; property: "scale"; from: 0.6; to: 1; duration: 300; easing.type: Easing.OutCubic }
+                        NumberAnimation { target: slash; property: "opacity"; from: 0; to: 1; duration: 200 }
                         SequentialAnimation {
-                            NumberAnimation { target: flash; property: "opacity"; from: 0; to: 0.55; duration: 70 }
-                            NumberAnimation { target: flash; property: "opacity"; to: 0; duration: 260; easing.type: Easing.OutQuad }
+                            NumberAnimation { target: flash; property: "opacity"; from: 0; to: 0.22; duration: 90 }
+                            NumberAnimation { target: flash; property: "opacity"; to: 0; duration: 380; easing.type: Easing.OutQuad }
                         }
                     }
                 }
                 SequentialAnimation {
-                    PauseAnimation { duration: 620 }
-                    NumberAnimation { target: wordmark; property: "reveal"; from: 0; to: 1; duration: 420; easing.type: Easing.Linear }
+                    PauseAnimation { duration: 560 }
+                    NumberAnimation { target: wordmark; property: "reveal"; from: 0; to: 1; duration: 520; easing.type: Easing.OutQuad }
                 }
                 SequentialAnimation {
-                    PauseAnimation { duration: 880 }
-                    ParallelAnimation {
-                        NumberAnimation { target: tagline; property: "opacity"; from: 0; to: 1; duration: 300 }
-                        NumberAnimation { target: tagline; property: "font.letterSpacing"; from: 7; to: 2.2; duration: 520; easing.type: Easing.OutCubic }
-                    }
+                    PauseAnimation { duration: 900 }
+                    NumberAnimation { target: tagline; property: "opacity"; from: 0; to: 1; duration: 260 }
                 }
             }
             ScriptAction { script: splash.introDone = true }
@@ -407,7 +404,7 @@ ApplicationWindow {
                         font.letterSpacing: -0.5
                         text: modelData
                         opacity: t
-                        transform: Translate { y: (1 - t) * (1 - t) * 18 }
+                        transform: Translate { y: (1 - t) * (1 - t) * 10 }
                     }
                 }
             }

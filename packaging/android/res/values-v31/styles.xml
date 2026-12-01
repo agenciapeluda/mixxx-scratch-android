@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+: the system splash used to paint the whole screen violet
+         (the background of the launcher icon) for a frame. Dark and without
+         icon: the splash of the app takes over without a jump. -->
+    <style name="CutlabTheme" parent="@android:style/Theme.NoTitleBar.Fullscreen">
+        <item name="android:windowBackground">@color/cutlab_bg</item>
+        <item name="android:colorBackground">@color/cutlab_bg</item>
+        <item name="android:statusBarColor">@color/cutlab_bg</item>
+        <item name="android:navigationBarColor">@color/cutlab_bg</item>
+        <item name="android:windowSplashScreenBackground">@color/cutlab_bg</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash_empty</item>
+    </style>
+</resources>

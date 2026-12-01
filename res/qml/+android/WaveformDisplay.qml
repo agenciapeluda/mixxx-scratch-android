@@ -105,6 +105,31 @@ Item {
     // control record) the waveform draws at most 60 frames a second. It goes back a moment
     // after the hand leaves, not on every stroke.
     readonly property bool scratchNow: scratchPositionEnableControl.value > 0 || scratch2EnableControl.value > 0 || vinylScratchingControl.value > 0
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.32.10: slip while the hand scratches by touch. The track keeps
+    // running underneath, so on letting go it falls where it would have been:
+    // on the beat. With DVS the record rules, so it isn't used. Off with
+    // [Cutlab] slip_scratch = 0.
+    readonly property bool touchScratch: scratchPositionEnableControl.value > 0 || scratch2EnableControl.value > 0
+    property bool slipByScratch: false
+    onTouchScratchChanged: {
+        if (touchScratch) {
+            if (slipControl.value <= 0 && vinylScratchingControl.value <= 0 && Mixxx.Application.configValue("[Cutlab]", "slip_scratch", "1") !== "0") {
+                slipControl.value = 1;
+                slipByScratch = true;
+            }
+        } else if (slipByScratch) {
+            slipControl.value = 0;
+            slipByScratch = false;
+        }
+    }
+    Mixxx.ControlProxy {
+        id: slipControl
+
+        group: root.group
+        key: "slip_enabled"
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
     property bool lowDetail: false
     readonly property int effectiveFrameRate: lowDetail ? Math.min(60, Mixxx.Config.waveformFrameRate) : Mixxx.Config.waveformFrameRate
     // The options stay the same while scratching: changing them rebuilds

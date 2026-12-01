@@ -149,11 +149,15 @@ Rectangle {
         id: fxEngine1
 
         group: "[Channel1]"
+        onPlayingChanged: fxIdle1.restart()
+        onEffectChanged: fxIdle1.restart()
     }
     FxEngine {
         id: fxEngine2
 
         group: "[Channel2]"
+        onPlayingChanged: fxIdle2.restart()
+        onEffectChanged: fxIdle2.restart()
     }
     // [AI-generated text, Claude (Anthropic) — start]
     // 1.31: what the controllers ask of Cutlab, Key Shift / Pitch Play,
@@ -308,6 +312,9 @@ Rectangle {
         } else {
             root.tool1 = tool;
         }
+        if (tool === 3) {
+            (group === "[Channel2]" ? fxIdle2 : fxIdle1).restart();
+        }
     }
     function closeTools(group) {
         if (group === "[Channel2]") {
@@ -400,10 +407,35 @@ Rectangle {
         const on = deck === 1
             ? [fxSlot11, fxSlot12, fxSlot13].some(c => c.value > 0)
             : [fxSlot21, fxSlot22, fxSlot23].some(c => c.value > 0);
+        (deck === 1 ? fxIdle1 : fxIdle2).restart();
         if (on) {
             (deck === 1 ? fxClose1 : fxClose2).stop();
         } else if (deck === 1 ? root.fxAuto1 : root.fxAuto2) {
             (deck === 1 ? fxClose1 : fxClose2).restart();
+        }
+    }
+    // 1.32.10: the FX panel opened by hand also closes itself when no
+    // effect is playing for a while (it used to stay open for good)
+    Timer {
+        id: fxIdle1
+
+        interval: 7000
+        onTriggered: {
+            if (root.tools1 && root.tool1 === 3 && !fxEngine1.playing && ![fxSlot11, fxSlot12, fxSlot13].some(c => c.value > 0)) {
+                root.tools1 = false;
+                root.fxAuto1 = false;
+            }
+        }
+    }
+    Timer {
+        id: fxIdle2
+
+        interval: 7000
+        onTriggered: {
+            if (root.tools2 && root.tool2 === 3 && !fxEngine2.playing && ![fxSlot21, fxSlot22, fxSlot23].some(c => c.value > 0)) {
+                root.tools2 = false;
+                root.fxAuto2 = false;
+            }
         }
     }
     Timer {
@@ -673,6 +705,9 @@ Rectangle {
         } else {
             root.tool2 = tool;
             root.tools2 = true;
+        }
+        if (tool === 3) {
+            (group === "[Channel1]" ? fxIdle1 : fxIdle2).restart();
         }
     }
 

@@ -44,7 +44,7 @@
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
         android:label="Cutlab"
-        android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
+        android:theme="@style/CutlabTheme"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:extractNativeLibs="false">
@@ -74,10 +74,6 @@
           <meta-data
                 android:name="android.app.background_running"
                 android:value="true" />
-
-          <meta-data
-                android:name="android.app.splash_screen_drawable"
-                android:value="@drawable/ic_launcher_foreground" />
 
           <meta-data
                 android:name="android.app.arguments"
