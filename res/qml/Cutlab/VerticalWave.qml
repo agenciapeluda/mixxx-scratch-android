@@ -22,11 +22,26 @@ Rectangle {
 
         anchors.centerIn: parent
         width: root.height
-        height: root.width
+        // Like djay: a narrow band of wave in a tall lane, so the track
+        // shows a long stretch instead of a flattened wide one
+        height: Math.min(root.width, Math.max(Math.round(150 * root.u), Math.round(root.width * 0.5)))
         rotation: 90
         group: root.group
         isTouchMode: true
         showHud: false
+    }
+
+    Mixxx.ControlProxy {
+        id: zoomUp
+
+        group: root.group
+        key: "waveform_zoom_up"
+    }
+    Mixxx.ControlProxy {
+        id: zoomDown
+
+        group: root.group
+        key: "waveform_zoom_down"
     }
 
     // The playhead
@@ -60,6 +75,41 @@ Rectangle {
             font.weight: Font.Bold
             font.pixelSize: Math.max(9, Math.round(11 * root.u))
             text: Style.deckLetter(root.group)
+        }
+    }
+
+    // Zoom, at the outer edge like djay: + above the line, - below
+    Repeater {
+        model: [{label: "+", up: true}, {label: "\u2212", up: false}]
+
+        Rectangle {
+            required property var modelData
+
+            x: root.mirrored ? Math.round(6 * root.u) : root.width - width - Math.round(6 * root.u)
+            y: modelData.up ? root.height / 2 - height - Math.round(14 * root.u) : root.height / 2 + Math.round(14 * root.u)
+            width: Math.round(34 * root.u)
+            height: width
+            radius: width / 2
+            color: zoomTouch.pressed ? Style.buttonPressed : Qt.rgba(0, 0, 0, 0.45)
+            border.width: 1
+            border.color: Style.buttonBorder
+
+            Text {
+                anchors.centerIn: parent
+                color: Style.text
+                font.family: Style.font
+                font.pixelSize: Math.round(20 * root.u)
+                text: parent.modelData.label
+            }
+            TapHandler {
+                id: zoomTouch
+
+                onTapped: {
+                    const proxy = parent.modelData.up ? zoomUp : zoomDown;
+                    proxy.value = 1;
+                    proxy.value = 0;
+                }
+            }
         }
     }
 }
