@@ -1,3 +1,4 @@
+import Mixxx 1.0 as Mixxx
 import QtQuick
 
 // Over the waveform of a deck while it plays its turntable live
@@ -143,6 +144,17 @@ Rectangle {
                     }
                 }
             }
+            // Capturar y tocar: the capture goes to the deck, looped, with
+            // its waveform
+            CLButton {
+                height: Math.max(48, root.px(40))
+                width: Math.max(150, root.px(150))
+                radius: root.px(10)
+                fontSize: root.px(13)
+                text: qsTr("Capturar y tocar ▶")
+                enabled: !!root.engine && !root.engine.busy
+                onClicked: root.engine.captureAndPlay()
+            }
             // Out of EN VIVO (also where the screen has no EN VIVO button)
             CLButton {
                 width: Math.max(72, root.px(64))
@@ -161,6 +173,26 @@ Rectangle {
                 fontSize: root.px(15)
                 text: "■"
                 onClicked: root.engine.stopSampler()
+            }
+        }
+        // Level of the input: low (no preamp) or hot before capturing
+        Rectangle {
+            width: parent.width
+            height: root.px(8)
+            radius: height / 2
+            color: Style.raised
+
+            Rectangle {
+                height: parent.height
+                radius: height / 2
+                width: parent.width * Math.max(0, Math.min(1, (levelControl.value + 60) / 60))
+                color: levelControl.value > -3 ? Style.danger : (levelControl.value < -30 ? Style.textDim : Style.deckColor(root.group))
+            }
+            Mixxx.ControlProxy {
+                id: levelControl
+
+                group: root.group
+                key: "vinylcontrol_input_level"
             }
         }
         Text {

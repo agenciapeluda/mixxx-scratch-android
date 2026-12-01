@@ -31,6 +31,7 @@ Item {
     // The tempo the capture is cut to: the other deck's, if it has one
     readonly property real referenceBpm: otherLoaded.value > 0 && otherBpm.value > 0 ? otherBpm.value : 0
     property bool busy: false
+    property bool playNow: false
     property string status: ""
     property bool statusError: false
     property string lastUrl: ""
@@ -79,6 +80,16 @@ Item {
         root.status = qsTr("Capturando…");
         Mixxx.Cutlab.captureInput(root.group, seconds, bpm, beats);
     }
+    // Cutlab 1.32.11: "Capturar y tocar": a tap capture that leaves EN VIVO
+    // by itself and goes to the deck, looped, with its waveform, playing
+    function captureAndPlay() {
+        if (root.busy) {
+            return;
+        }
+        root.playNow = true;
+        root.pressedAt = Date.now();
+        root.releaseCapture();
+    }
     function stopSampler() {
         samplerPlay.value = 0;
     }
@@ -95,6 +106,7 @@ Item {
             }
             root.busy = false;
             if (error !== "") {
+                root.playNow = false;
                 root.statusError = true;
                 root.status = error;
                 return;
@@ -102,6 +114,12 @@ Item {
             root.lastUrl = root.urlOf(path);
             root.lastMoved = false;
             root.statusError = false;
+            if (root.playNow) {
+                // Straight to the deck: out of EN VIVO moves it there
+                root.status = "";
+                passthrough.value = 0;
+                return;
+            }
             root.status = beats > 0
                 ? qsTr("Loop de %1 tiempos en el sampler · apagá EN VIVO y queda en el deck").arg(beats)
                 : qsTr("Loop de %1 s en el sampler · apagá EN VIVO y queda en el deck").arg(seconds.toFixed(1));
@@ -137,9 +155,10 @@ Item {
             root.lastMoved = true;
             root.pendingDeck = {
                 url: root.lastUrl,
-                position: samplerPosition.value,
-                play: samplerPlay.value > 0
+                position: root.playNow ? 0 : samplerPosition.value,
+                play: root.playNow || samplerPlay.value > 0
             };
+            root.playNow = false;
             samplerPlay.value = 0;
             const player = Mixxx.PlayerManager.getPlayer(root.group);
             if (player) {
