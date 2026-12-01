@@ -36,6 +36,13 @@ QtObject {
     property real baseRatio: 1
     readonly property int semitones: root.tempoChanges ? root.rateSteps : Math.round(pitchAdjust.value)
 
+    // Cutlab 1.33: Loop of Pitch Play: 0 off, or the beats of the loop that
+    // starts with the note (1, 2, 4, 8)
+    property int loopBeats: parseInt(Mixxx.Application.configValue("[Cutlab]", "pitch_loop", "0"))
+    function setLoop(beats) {
+        root.loopBeats = beats;
+        Mixxx.Application.setConfigValue("[Cutlab]", "pitch_loop", String(beats));
+    }
     readonly property var keyShiftSteps: [1, 2, 3, 4, -1, -2, -3, -4]
     readonly property var pitchPlaySteps: [1, 2, 3, 4, -3, -2, -1, 0]
 
@@ -87,6 +94,11 @@ QtObject {
         root.setShift(root.pitchPlaySteps[pad]);
         cuePlay.value = 1;
         cuePlay.value = 0;
+        if (root.loopBeats > 0) {
+            loopControl.key = `beatloop_${root.loopBeats}_activate`;
+            loopControl.value = 1;
+            loopControl.value = 0;
+        }
     }
     function pickBaseCue(pad) {
         baseCueControl.value = pad + 1;
@@ -169,5 +181,9 @@ QtObject {
     property Mixxx.ControlProxy deckPlay: Mixxx.ControlProxy {
         group: root.group
         key: "play"
+    }
+    property Mixxx.ControlProxy loopControl: Mixxx.ControlProxy {
+        group: root.group
+        key: "beatloop_4_activate"
     }
 }

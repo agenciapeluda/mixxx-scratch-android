@@ -40,7 +40,13 @@ Item {
         {id: "filter", name: qsTr("Filtro")},
         {id: "flanger", name: qsTr("Flanger")},
         {id: "reverb", name: qsTr("Reverb")},
-        {id: "bitcrush", name: qsTr("Bitcrush")}
+        {id: "bitcrush", name: qsTr("Bitcrush")},
+        {id: "phaser", name: qsTr("Phaser")},
+        {id: "tremolo", name: qsTr("Tremolo")},
+        {id: "autopan", name: qsTr("Auto-pan")},
+        {id: "distortion", name: qsTr("Distorsión")},
+        {id: "ladder", name: qsTr("Ladder")},
+        {id: "noise", name: qsTr("Ruido")}
     ]
     readonly property var fractions: [0.125, 0.25, 0.5, 0.75, 1, 2, 4]
     readonly property var liveFractions: [0.0625, 0.125, 0.25, 0.5, 1]

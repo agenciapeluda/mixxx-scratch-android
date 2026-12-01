@@ -2,19 +2,21 @@ import Mixxx 1.0 as Mixxx
 import QtQuick
 
 // The buttons of a deck over its pads: its tools (mixer, FX, stems...),
-// PLAY, CUE, SYNC and the loop. Deck B is mirrored. CUE blinks with the
+// PLAY, CUE and SYNC. Deck B is mirrored. CUE blinks with the
 // tempo: on every beat while playing, at half beats while stopped away from
-// the cue, steady on the cue. Hold SYNC to go back to the original tempo;
-// hold the loop to change its length.
+// the cue, steady on the cue. Hold SYNC to go back to the original tempo.
 Row {
     id: root
 
     required property string group
     property bool mirrored: false
     property bool toolsOpen: false
-    // How many buttons fit: 5, or 4 without the loop
-    readonly property bool withLoop: width >= 5 * 48
-    readonly property real buttonWidth: (width - spacing * ((withLoop ? 5 : 4) - 1)) / (withLoop ? 5 : 4)
+    // The width of a button is a fifth of the row sideways (the last fifth
+    // is left empty for the crossfader) and a fourth when upright
+    property int slots: 4
+    readonly property real buttonWidth: (width - spacing * (slots - 1)) / slots
+    // Where the buttons end, on the side of the other deck
+    readonly property real usedWidth: buttonWidth * 4 + spacing * 3
 
     readonly property bool loaded: trackLoaded.value > 0
     readonly property bool playing: play.value > 0
@@ -29,7 +31,6 @@ Row {
     }
 
     signal toolsRequested
-    signal loopToolRequested
 
     layoutDirection: mirrored ? Qt.RightToLeft : Qt.LeftToRight
     spacing: 6
@@ -87,30 +88,6 @@ Row {
 
         group: root.group
         key: "rate"
-    }
-    Mixxx.ControlProxy {
-        id: loopEnabled
-
-        group: root.group
-        key: "loop_enabled"
-    }
-    Mixxx.ControlProxy {
-        id: loopSize
-
-        group: root.group
-        key: "beatloop_size"
-    }
-    Mixxx.ControlProxy {
-        id: loopActivate
-
-        group: root.group
-        key: "beatloop_activate"
-    }
-    Mixxx.ControlProxy {
-        id: reloop
-
-        group: root.group
-        key: "reloop_toggle"
     }
     Timer {
         id: blink
@@ -188,34 +165,5 @@ Row {
             color: Style.background
             visible: sync.value > 0 && syncLeader.value > 0
         }
-    }
-    // The loop of the length picked
-    CLButton {
-        visible: root.withLoop
-        width: root.buttonWidth
-        height: root.height
-        radius: height / 2
-        text: scratchActive.value > 0 ? qsTr("SCRATCH") : "LOOP " + Style.beatsText(loopSize.value)
-        fontSize: Math.max(11, Math.min(14, height * 0.3))
-        lit: loopEnabled.value > 0
-        litColor: Style.ok
-        enabled: scratchActive.value <= 0
-        onClicked: {
-            if (loopEnabled.value > 0) {
-                reloop.value = 1;
-                reloop.value = 0;
-            } else {
-                loopActivate.value = 1;
-                loopActivate.value = 0;
-            }
-        }
-        onPressAndHold: root.loopToolRequested()
-    }
-    // letsktch! plays a roll on the deck: the loop is locked
-    Mixxx.ControlProxy {
-        id: scratchActive
-
-        group: "[Cutlab]"
-        key: `scratch_active${root.group === "[Channel2]" ? 2 : 1}`
     }
 }

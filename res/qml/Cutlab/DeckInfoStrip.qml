@@ -89,6 +89,42 @@ Rectangle {
         key: "loop_enabled"
     }
     Mixxx.ControlProxy {
+        id: loopSize
+
+        group: root.group
+        key: "beatloop_size"
+    }
+    Mixxx.ControlProxy {
+        id: loopActivate
+
+        group: root.group
+        key: "beatloop_activate"
+    }
+    Mixxx.ControlProxy {
+        id: reloop
+
+        group: root.group
+        key: "reloop_toggle"
+    }
+    Mixxx.ControlProxy {
+        id: loopHalve
+
+        group: root.group
+        key: "loop_halve"
+    }
+    Mixxx.ControlProxy {
+        id: loopDouble
+
+        group: root.group
+        key: "loop_double"
+    }
+    Mixxx.ControlProxy {
+        id: scratchActive
+
+        group: "[Cutlab]"
+        key: `scratch_active${root.group === "[Channel2]" ? 2 : 1}`
+    }
+    Mixxx.ControlProxy {
         id: syncEnabled
 
         group: root.group
@@ -187,38 +223,84 @@ Rectangle {
             text: root.loaded ? "-" + Style.formatTime(root.remaining) : ""
         }
 
-        // Loop and sync, only while on
+        // The loop: size ‹4› and the toggle (the size picks the loop, the
+        // button turns it on and off)
         Row {
             anchors.verticalCenter: parent.verticalCenter
             layoutDirection: root.mirrored ? Qt.RightToLeft : Qt.LeftToRight
-            spacing: 6
+            spacing: 4
+            enabled: root.loaded && scratchActive.value <= 0
+            opacity: enabled ? 1 : 0.4
 
-            Repeater {
-                model: [
-                    {text: qsTr("LOOP"), on: loopEnabled.value > 0, color: Style.loop},
-                    {text: qsTr("SYNC"), on: syncEnabled.value > 0, color: Style.deckColor(root.group)}
-                ]
-
-                Rectangle {
-                    required property var modelData
-
-                    visible: modelData.on
-                    width: badge.implicitWidth + Math.round(14 * root.u)
-                    height: Math.round(24 * root.u)
-                    radius: 6
-                    color: modelData.color
-
-                    Text {
-                        id: badge
-
-                        anchors.centerIn: parent
-                        color: Style.background
-                        font.family: Style.font
-                        font.pixelSize: Math.round(12 * root.u)
-                        font.weight: Font.Bold
-                        text: parent.modelData.text
+            CLButton {
+                width: Math.round(30 * root.u)
+                height: Math.round(34 * root.u)
+                radius: 8
+                text: "‹"
+                fontSize: Math.round(16 * root.u)
+                onClicked: {
+                    loopHalve.value = 1;
+                    loopHalve.value = 0;
+                }
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                width: Math.round(30 * root.u)
+                horizontalAlignment: Text.AlignHCenter
+                color: Style.text
+                font.family: Style.mono
+                font.pixelSize: Math.round(16 * root.u)
+                font.weight: Font.Bold
+                text: Style.beatsText(loopSize.value)
+            }
+            CLButton {
+                width: Math.round(30 * root.u)
+                height: Math.round(34 * root.u)
+                radius: 8
+                text: "›"
+                fontSize: Math.round(16 * root.u)
+                onClicked: {
+                    loopDouble.value = 1;
+                    loopDouble.value = 0;
+                }
+            }
+            CLButton {
+                width: Math.round(62 * root.u)
+                height: Math.round(34 * root.u)
+                radius: 8
+                text: "LOOP"
+                fontSize: Math.round(12 * root.u)
+                lit: loopEnabled.value > 0
+                litColor: Style.ok
+                onClicked: {
+                    if (loopEnabled.value > 0) {
+                        reloop.value = 1;
+                        reloop.value = 0;
+                    } else {
+                        loopActivate.value = 1;
+                        loopActivate.value = 0;
                     }
                 }
+            }
+        }
+        // Sync, only while on
+        Rectangle {
+            anchors.verticalCenter: parent.verticalCenter
+            visible: syncEnabled.value > 0
+            width: syncBadge.implicitWidth + Math.round(14 * root.u)
+            height: Math.round(24 * root.u)
+            radius: 6
+            color: Style.deckColor(root.group)
+
+            Text {
+                id: syncBadge
+
+                anchors.centerIn: parent
+                color: Style.background
+                font.family: Style.font
+                font.pixelSize: Math.round(12 * root.u)
+                font.weight: Font.Bold
+                text: qsTr("SYNC")
             }
         }
     }

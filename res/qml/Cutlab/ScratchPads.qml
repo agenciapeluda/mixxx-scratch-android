@@ -1,6 +1,6 @@
 import QtQuick
 
-// The Scratch pads of a deck (letsktch!): 8 slots of the track.
+// The Scratch pads of a deck (letsktch!): 4 slots of the track (1.33).
 // - empty: keeps the place (from the beat before) and the beats, and plays
 // - kept: jumps to its phrase and plays
 // - playing: tap to leave (the track carries on from where it is)
@@ -119,12 +119,13 @@ Item {
         width: parent.width
         height: parent.height - y
         columns: 4
-        rows: 2
+        rows: 1
         spacing: root.spacing
         enabled: !!root.engine && root.engine.hasStems
 
         Repeater {
-            model: 8
+            // Cutlab 1.33: 4 big slots
+            model: 4
 
             Pad {
                 id: pad
