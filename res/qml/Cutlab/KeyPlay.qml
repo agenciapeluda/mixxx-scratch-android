@@ -42,6 +42,22 @@ QtObject {
     function setLoop(beats) {
         root.loopBeats = beats;
         Mixxx.Application.setConfigValue("[Cutlab]", "pitch_loop", String(beats));
+        if (beats === 0) {
+            // Off: the loop that is running stops too
+            root.stopLoop();
+        } else {
+            // Cutlab 1.33.1: it starts now, in Key Shift as well as in Pitch
+            // Play, whichever was set first
+            loopControl.key = `beatloop_${beats}_activate`;
+            loopControl.value = 1;
+            loopControl.value = 0;
+        }
+    }
+    function stopLoop() {
+        if (loopEnabled.value > 0) {
+            reloop.value = 1;
+            reloop.value = 0;
+        }
     }
     readonly property var keyShiftSteps: [1, 2, 3, 4, -1, -2, -3, -4]
     readonly property var pitchPlaySteps: [1, 2, 3, 4, -3, -2, -1, 0]
@@ -117,6 +133,10 @@ QtObject {
         if (root.mode === 0 && root.semitones !== 0) {
             root.setShift(0);
         }
+        // Leaving the tool: the loop of the note goes too
+        if (root.mode === 0 && root.loopBeats > 0) {
+            root.setLoop(0);
+        }
     }
 
     property Mixxx.ControlProxy keyPad: Mixxx.ControlProxy {
@@ -185,5 +205,13 @@ QtObject {
     property Mixxx.ControlProxy loopControl: Mixxx.ControlProxy {
         group: root.group
         key: "beatloop_4_activate"
+    }
+    property Mixxx.ControlProxy loopEnabled: Mixxx.ControlProxy {
+        group: root.group
+        key: "loop_enabled"
+    }
+    property Mixxx.ControlProxy reloop: Mixxx.ControlProxy {
+        group: root.group
+        key: "reloop_toggle"
     }
 }

@@ -93,9 +93,20 @@ Item {
                     width: (parent.width - baseLabel.width - 8 * 3) / 8
                     height: parent.height
                     radius: 5
-                    color: on ? (cueColor.value > 0 ? Style.cueColor(index + 1, cueColor.value) : "#6b6f80") : Style.raised
-                    border.width: 1
-                    border.color: on ? "#ffffff" : Style.buttonBorder
+                    // A saved cue is filled with its color (dim when it is not
+                    // the one chosen); an empty one stays dark
+                    readonly property bool saved: cueStatus.value > 0
+                    readonly property color base: cueColor.value > 0 ? Style.cueColor(index + 1, cueColor.value) : "#ffb547"
+                    color: saved ? (on ? base : Qt.darker(base, 2.2)) : (on ? "#6b6f80" : Style.raised)
+                    border.width: on ? 2 : 1
+                    border.color: on ? "#ffffff" : (saved ? base : Style.buttonBorder)
+
+                    Mixxx.ControlProxy {
+                        id: cueStatus
+
+                        group: root.group
+                        key: `hotcue_${index + 1}_status`
+                    }
 
                     Mixxx.ControlProxy {
                         id: cueColor
