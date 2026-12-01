@@ -109,8 +109,9 @@ QtObject {
     readonly property var hotcueColors: ["#ff4d5e", "#ffb547", "#2bd67b", "#00c2d8", "#8b85ff", "#ff6fb5", "#ffe066", "#4d8bff"]
     // The automatic hot cue colors of the original palette
     readonly property var autoCueColors: [0xc50a08, 0x32be44, 0x42d4f4, 0xf8d200, 0x0044ff, 0xaf00cc, 0xfca6d7, 0xf2f2ff]
+    // Cutlab 1.33.1: every new cue is orange; the color is changed by hand
     function hotcueColor(number) {
-        return hotcueColors[(Math.max(1, number) - 1) % hotcueColors.length];
+        return "#ffb547";
     }
     // Whether the color stored in a cue is only the automatic one
     function isAutoCueColor(value) {

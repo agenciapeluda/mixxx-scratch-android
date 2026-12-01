@@ -9,7 +9,7 @@ Item {
     id: root
 
     required property string group
-    property int count: 8
+    property int count: 16
 
     Repeater {
         model: root.count
