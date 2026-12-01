@@ -1,4 +1,5 @@
 import Mixxx 1.0 as Mixxx
+import QtQml
 import QtQuick
 
 // The FX pad of a deck: pick an effect (rhythm or ambience), play it with
@@ -82,12 +83,147 @@ Item {
             root.engine.hold = !root.engine.hold;
             if (!root.engine.hold) {
                 root.engine.stop();
+                root.stopPreset();
             }
         }
     }
     function fingerUp() {
         if (root.engine) {
             root.engine.fingerUp();
+        }
+    }
+
+
+    // ---- Instant: the chain presets of the unit, on while held ----
+    // Cutlab 1.33.1: back, in the same list as the effects (they were left
+    // out in 1.33.0). A press loads the chain in the unit of the deck and
+    // plays it at full amount; letting go (or HOLD) stops it.
+    readonly property var unit: Mixxx.EffectsManager.getEffectUnit(unitNumber)
+    readonly property var presetModel: Mixxx.EffectsManager.standardChainPresetModel
+    readonly property string unitGroup: `[EffectRack1_EffectUnit${unitNumber}]`
+    property var presets: []
+    property int activePreset: -1
+
+    function readPresets() {
+        const model = root.presetModel;
+        if (!model) {
+            root.presets = [];
+            return;
+        }
+        const count = model.rowCount !== undefined ? model.rowCount() : model.count;
+        const list = [];
+        for (let i = 0; i < count; ++i) {
+            const item = model.get(i);
+            const name = (item.presetDisplay || item.name || "").toString().trim();
+            if (name !== "" && name !== "---") {
+                list.push({preset: true, index: i, name: name});
+            }
+        }
+        root.presets = list;
+    }
+    function applyPreset() {
+        presetEnabled.value = 1;
+        presetRouting.value = 1;
+        presetMix.value = 1;
+        for (let i = 0; i < presetSlots.count; ++i) {
+            presetSlots.objectAt(i).value = 1;
+        }
+        presetSuper.parameter = 1;
+    }
+    function startPreset(index) {
+        if (!root.unit) {
+            console.warn("Cutlab FX instant: no effect unit for", root.group);
+            return;
+        }
+        // The deck effect that is playing gives way
+        root.stop();
+        if (root.activePreset !== index) {
+            console.log("Cutlab FX instant: loading preset", index);
+            root.unit.loadPreset(index);
+        }
+        root.activePreset = index;
+        root.applyPreset();
+        // The chain loads on the audio side a moment later and takes the
+        // states of the preset: turn it on again once it is there
+        presetSettle.restart();
+    }
+    function stopPreset() {
+        presetSettle.stop();
+        for (let i = 0; i < presetSlots.count; ++i) {
+            presetSlots.objectAt(i).value = 0;
+        }
+        presetSuper.parameter = 0;
+        root.activePreset = -1;
+    }
+    Component.onCompleted: root.readPresets()
+    Connections {
+        target: root.presetModel
+        ignoreUnknownSignals: true
+
+        function onModelReset() {
+            root.readPresets();
+        }
+        function onRowsInserted() {
+            root.readPresets();
+        }
+        function onRowsRemoved() {
+            root.readPresets();
+        }
+    }
+    Timer {
+        id: presetSettle
+
+        interval: 90
+        repeat: false
+        property int rounds: 0
+        onTriggered: {
+            if (root.activePreset >= 0) {
+                root.applyPreset();
+                if (rounds < 2) {
+                    rounds += 1;
+                    interval = 160;
+                    restart();
+                } else {
+                    rounds = 0;
+                    interval = 90;
+                }
+            }
+        }
+    }
+    Mixxx.ControlProxy {
+        id: presetEnabled
+
+        group: root.unitGroup
+        key: "enabled"
+    }
+    Mixxx.ControlProxy {
+        id: presetRouting
+
+        group: root.unitGroup
+        key: `group_${root.group}_enable`
+    }
+    Mixxx.ControlProxy {
+        id: presetMix
+
+        group: root.unitGroup
+        key: "mix"
+    }
+    Mixxx.ControlProxy {
+        id: presetSuper
+
+        group: root.unitGroup
+        key: "super1"
+    }
+    Instantiator {
+        id: presetSlots
+
+        model: 3
+
+        delegate: Mixxx.ControlProxy {
+            required property int index
+
+            group: `[EffectRack1_EffectUnit${root.unitNumber}_Effect${index + 1}]`
+            key: "enabled"
         }
     }
 
@@ -134,7 +270,7 @@ Item {
             spacing: Math.round(6 * root.u)
 
         Repeater {
-            model: [{header: qsTr("RITMO")}].concat(root.rhythmEffects).concat([{header: qsTr("AMBIENTE")}]).concat(root.ambientEffects)
+            model: [{header: qsTr("RITMO")}].concat(root.rhythmEffects).concat([{header: qsTr("AMBIENTE")}]).concat(root.ambientEffects).concat(root.presets.length > 0 ? [{header: qsTr("INSTANTÁNEO")}] : []).concat(root.presets)
 
             Item {
                 id: chip
@@ -142,7 +278,8 @@ Item {
                 required property var modelData
                 required property int index
                 readonly property bool isHeader: modelData.header !== undefined
-                readonly property bool picked: !isHeader && root.effect === modelData.id
+                readonly property bool isPreset: !isHeader && modelData.preset === true
+                readonly property bool picked: !isHeader && (isPreset ? root.activePreset === modelData.index : root.effect === modelData.id)
 
                 width: isHeader ? headerText.implicitWidth + (index > 0 ? Math.round(10 * root.u) : 0) + Math.round(6 * root.u) : chipText.implicitWidth + Math.round(26 * root.u)
                 height: Math.round(36 * root.u)
@@ -183,7 +320,18 @@ Item {
                         id: chipMouse
 
                         anchors.fill: parent
-                        onClicked: root.pick(chip.modelData.id)
+                        onClicked: if (!chip.isPreset) root.pick(chip.modelData.id)
+                        onPressed: {
+                            if (chip.isPreset) {
+                                if (root.hold && root.activePreset === chip.modelData.index) {
+                                    root.stopPreset();
+                                } else {
+                                    root.startPreset(chip.modelData.index);
+                                }
+                            }
+                        }
+                        onReleased: if (chip.isPreset && !root.hold) root.stopPreset()
+                        onCanceled: if (chip.isPreset && !root.hold) root.stopPreset()
                     }
                 }
             }
