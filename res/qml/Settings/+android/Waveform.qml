@@ -598,14 +598,19 @@ Category {
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 58
+        // Grows when its buttons stack on a narrow screen, so none is cut off
+        height: Math.max(58, actionRow.implicitHeight + 20)
         color: "#0e0d1a"
         border.color: "#1d1b33"
         border.width: 1
         radius: 0
 
         FormRow {
-            anchors.fill: parent
+            id: actionRow
+
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.top: parent.top
             anchors.margins: 10
             spacing: 12
 
@@ -775,6 +780,10 @@ Category {
             anchors.fill: parent
             color: Theme.white
             font.pixelSize: 13
+            // A long label shrinks to its room instead of running over the slider
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: 10
+            elide: Text.ElideRight
             text: parent.label
             verticalAlignment: Text.AlignVCenter
         }
