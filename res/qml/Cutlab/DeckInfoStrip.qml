@@ -337,25 +337,5 @@ Rectangle {
                 text: qsTr("LOOP")
             }
         }
-        // Sync, only while on
-        Rectangle {
-            anchors.verticalCenter: parent.verticalCenter
-            visible: syncEnabled.value > 0
-            width: syncBadge.implicitWidth + Math.round(14 * root.u)
-            height: Math.round(24 * root.u)
-            radius: 6
-            color: Style.deckColor(root.group)
-
-            Text {
-                id: syncBadge
-
-                anchors.centerIn: parent
-                color: Style.background
-                font.family: Style.font
-                font.pixelSize: Math.round(12 * root.u)
-                font.weight: Font.Bold
-                text: qsTr("SYNC")
-            }
-        }
     }
 }

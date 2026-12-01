@@ -12,6 +12,8 @@ Item {
     required property string group
     property int count: 8
     property real spacing: 6
+    // Size of a color swatch: two rows of five that always fit the pads area
+    readonly property real swatch: Math.max(22, Math.min(56, (grid.height - 3 * Math.max(4, Math.round(grid.height * 0.06))) / 2, (width - 6 * Math.max(4, Math.round(grid.height * 0.06))) / 5))
     property int columns: 4
     readonly property int rows: Math.ceil(count / columns)
     // 0: bank A, 1: bank B
@@ -92,8 +94,8 @@ Item {
                 text: isSet ? root.timeText(position.value) : ""
                 tag: isSet ? "" : "+"
                 padColor: isSet ? cueColor : "transparent"
-                color: isSet ? (pressed ? Qt.lighter(cueColor, 1.25) : Qt.darker(cueColor, 1.35)) : (pressed ? Style.buttonPressed : "#454548")
-                border.color: isSet ? cueColor : "#2c2c2e"
+                color: isSet ? (pressed ? Qt.lighter(cueColor, 1.25) : Qt.darker(cueColor, 1.35)) : (pressed ? Style.buttonPressed : "#1f1e36")
+                border.color: isSet ? cueColor : "#34344e"
                 border.width: isSet ? 2 : 1
 
                 onPressedDown: activate.value = 1
@@ -141,7 +143,7 @@ Item {
         visible: root.picking > 0
         z: 5
         radius: 8
-        color: "#e61c1c1e"
+        color: "#f00b0a16"
 
         MouseArea {
             anchors.fill: parent
@@ -162,7 +164,7 @@ Item {
         Grid {
             anchors.centerIn: parent
             columns: 5
-            spacing: Math.max(6, Math.round(picker.height * 0.08))
+            spacing: Math.max(4, Math.round(picker.height * 0.06))
 
             Repeater {
                 model: root.palette
@@ -170,7 +172,7 @@ Item {
                 Rectangle {
                     required property string modelData
 
-                    width: Math.max(44, Math.min(64, picker.height * 0.38))
+                    width: root.swatch
                     height: width
                     radius: width / 2
                     color: modelData
@@ -188,7 +190,7 @@ Item {
             }
             // Clear
             Rectangle {
-                width: Math.max(44, Math.min(64, picker.height * 0.38))
+                width: root.swatch
                 height: width
                 radius: width / 2
                 color: "#3a1c20"

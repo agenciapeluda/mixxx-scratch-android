@@ -98,7 +98,7 @@ Popup {
         property string icon: ""
         property bool on: false
         property color onColor: Style.neutral
-        readonly property real textRoom: width - (icon !== "" ? 48 : 16)
+        readonly property real textRoom: width - (icon !== "" ? 38 : 12)
 
         radius: 12
         color: buttonMouse.pressed ? Style.buttonPressed : (on ? Qt.rgba(onColor.r, onColor.g, onColor.b, 0.22) : Style.raised)
@@ -107,7 +107,7 @@ Popup {
 
         Row {
             anchors.centerIn: parent
-            spacing: 8
+            spacing: 6
 
             Image {
                 anchors.verticalCenter: parent.verticalCenter
@@ -123,7 +123,9 @@ Popup {
 
                 Text {
                     width: Math.min(implicitWidth, button.textRoom)
-                    elide: Text.ElideRight
+                    // Shrinks to fit instead of cutting the word ("Quan...")
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 9
                     color: Style.text
                     font.family: Style.font
                     font.pixelSize: 14
