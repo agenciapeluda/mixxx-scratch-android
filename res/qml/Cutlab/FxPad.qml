@@ -28,6 +28,12 @@ Item {
     readonly property real fraction: engine ? engine.fraction : 0.5
     readonly property bool hold: engine ? engine.hold : false
     readonly property bool playing: engine ? engine.playing : false
+    // 0: Pad (effects, surface, one shots), 1: Instantaneo (big pads)
+    property int page: 0
+    onPageChanged: {
+        root.stop();
+        root.stopPreset();
+    }
     property bool liteVisuals: Mixxx.Application.configValue("[Cutlab]", "fx_visuals_lite", "0") === "1"
 
     readonly property var rhythmEffects: [
@@ -186,6 +192,14 @@ Item {
                 } else {
                     rounds = 0;
                     interval = 90;
+                    // What the unit really has once the preset is in
+                    console.log("Cutlab FX instant: state preset=" + root.activePreset
+                        + " name=" + (root.unit ? root.unit.presetName : "-")
+                        + " unit=" + presetEnabled.value
+                        + " routing=" + presetRouting.value
+                        + " mix=" + presetMix.value
+                        + " super1=" + presetSuper.parameter
+                        + " slots=" + presetSlots.objectAt(0).value + "," + presetSlots.objectAt(1).value + "," + presetSlots.objectAt(2).value);
                 }
             }
         }
@@ -248,12 +262,101 @@ Item {
         }
     }
 
+    // ---- Page bar: Pad | Instantaneo (HOLD for the big pads) ----
+    Row {
+        id: pageBar
+
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: Math.round(40 * root.u)
+        spacing: Math.round(8 * root.u)
+
+        CLButton {
+            width: Math.round(110 * root.u)
+            height: pageBar.height
+            radius: Math.round(10 * root.u)
+            text: qsTr("Pad")
+            fontSize: Math.max(11, Math.round(14 * root.u))
+            highlighted: root.page === 0
+            onClicked: root.page = 0
+        }
+        CLButton {
+            width: Math.round(150 * root.u)
+            height: pageBar.height
+            radius: Math.round(10 * root.u)
+            text: qsTr("Instantáneo")
+            fontSize: Math.max(11, Math.round(14 * root.u))
+            highlighted: root.page === 1
+            onClicked: root.page = 1
+        }
+        CLButton {
+            visible: root.page === 1
+            width: Math.round(90 * root.u)
+            height: pageBar.height
+            radius: Math.round(10 * root.u)
+            text: qsTr("HOLD")
+            fontSize: Math.max(11, Math.round(14 * root.u))
+            highlighted: root.hold
+            onClicked: root.toggleHold()
+        }
+    }
+
+    // ---- Instantaneo: the chain presets of Mixxx as big pads, on while held ----
+    GridView {
+        id: presetGrid
+
+        visible: root.page === 1
+        anchors.top: pageBar.bottom
+        anchors.topMargin: Math.round(10 * root.u)
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        interactive: false
+        clip: true
+        cellWidth: width / 4
+        cellHeight: height / 2
+        model: root.presets.slice(0, 8)
+
+        delegate: Item {
+            id: cell
+
+            required property var modelData
+
+            width: presetGrid.cellWidth
+            height: presetGrid.cellHeight
+
+            Pad {
+                anchors.fill: parent
+                anchors.margins: Math.round(3 * root.u)
+                tag: "FX"
+                text: cell.modelData.name
+                active: root.activePreset === cell.modelData.index
+                padColor: root.deckColor
+                onPressedDown: {
+                    if (root.hold && root.activePreset === cell.modelData.index) {
+                        root.stopPreset();
+                    } else {
+                        root.startPreset(cell.modelData.index);
+                    }
+                }
+                onReleased: {
+                    if (!root.hold) {
+                        root.stopPreset();
+                    }
+                }
+            }
+        }
+    }
+
     // ---- Effects: RITMO and AMBIENTE, as in the design ----
     // One row that scrolls sideways: it never wraps over the pad
     Flickable {
         id: chips
 
-        anchors.top: parent.top
+        visible: root.page === 0
+        anchors.top: pageBar.bottom
+        anchors.topMargin: Math.round(10 * root.u)
         anchors.left: parent.left
         anchors.right: parent.right
         height: Math.round(36 * root.u)
@@ -270,7 +373,7 @@ Item {
             spacing: Math.round(6 * root.u)
 
         Repeater {
-            model: [{header: qsTr("RITMO")}].concat(root.rhythmEffects).concat([{header: qsTr("AMBIENTE")}]).concat(root.ambientEffects).concat(root.presets.length > 0 ? [{header: qsTr("INSTANTÁNEO")}] : []).concat(root.presets)
+            model: [{header: qsTr("RITMO")}].concat(root.rhythmEffects).concat([{header: qsTr("AMBIENTE")}]).concat(root.ambientEffects)
 
             Item {
                 id: chip
@@ -343,6 +446,7 @@ Item {
     Row {
         id: fractionRow
 
+        visible: root.page === 0
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
@@ -382,6 +486,7 @@ Item {
     Grid {
         id: shotColumn
 
+        visible: root.page === 0
         x: root.narrow ? 0 : root.width - width
         y: root.narrow ? fractionRow.y - height - gap : chips.y + chips.height + gap + shotLabel.height + Math.round(8 * root.u)
         width: root.narrow ? root.width : Math.round(118 * root.u)
@@ -469,7 +574,7 @@ Item {
     Text {
         id: shotLabel
 
-        visible: !root.narrow
+        visible: root.page === 0 && !root.narrow
         x: shotColumn.x
         y: chips.y + chips.height + shotColumn.gap
         width: shotColumn.width
@@ -486,6 +591,7 @@ Item {
     Rectangle {
         id: surface
 
+        visible: root.page === 0
         anchors.top: chips.bottom
         anchors.bottom: root.narrow ? shotColumn.top : fractionRow.top
         anchors.left: parent.left
