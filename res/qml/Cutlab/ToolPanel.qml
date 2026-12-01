@@ -9,14 +9,15 @@ Rectangle {
     required property string group
     // 0 stems, 1 hot cues, 2 loops, 3 effects, 4 mixer (volume, EQ,
     // filter)
-    property int tool: 1
+    // 1.32.10: only Tono (1), FX (3) and Mezcla (4) are shown; stems, cues
+    // and loops live in the pads below
+    property int tool: 4
     readonly property var tools: [
-        {icon: "stems", name: qsTr("Stems")},
-        {icon: "hotcue", name: qsTr("Cues")},
-        {icon: "loop", name: qsTr("Loop")},
-        {icon: "fx", name: qsTr("FX")},
-        {icon: "mixer", name: qsTr("Mezcla")}
+        {icon: "note", name: qsTr("Tono"), index: 1},
+        {icon: "fx", name: qsTr("FX"), index: 3},
+        {icon: "mixer", name: qsTr("Mezcla"), index: 4}
     ]
+    signal loadSampleRequested(string group)
 
     signal closeRequested
 
@@ -32,6 +33,8 @@ Rectangle {
 
         Loader {
             anchors.fill: parent
+            LayoutMirroring.enabled: root.group === "[Channel2]" && root.tool === 4
+            LayoutMirroring.childrenInherit: true
             sourceComponent: [stemsTool, cuesTool, loopTool, fxTool, eqTool][Math.max(0, Math.min(4, root.tool))]
         }
         // Live (passthrough): stems, cues and loops act on a track nobody
@@ -39,7 +42,7 @@ Rectangle {
         LiveBlock {
             anchors.fill: parent
             group: root.group
-            visible: live && root.tool <= 2
+            visible: live && root.tool === 1
         }
     }
 
@@ -53,8 +56,9 @@ Rectangle {
     Component {
         id: cuesTool
 
-        HotcuePads {
+        PitchTool {
             group: root.group
+            onLoadRequested: group => root.loadSampleRequested(group)
         }
     }
     Component {
@@ -110,8 +114,8 @@ Rectangle {
                     bordered: false
                     litBorder: false
                     fillColor: "transparent"
-                    lit: root.tool === index
-                    onClicked: root.tool = index
+                    lit: root.tool === modelData.index
+                    onClicked: root.tool = modelData.index
                 }
             }
         }

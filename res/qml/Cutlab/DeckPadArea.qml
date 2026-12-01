@@ -18,7 +18,7 @@ Item {
     // [AI-generated text, Claude (Anthropic) — end]
     property int mode: 0
     // Cutlab 1.32.0: 6 LETRA, the lyrics of the track
-    readonly property var modes: [qsTr("HOT CUE"), qsTr("ROLL"), qsTr("SAMPLE"), qsTr("SCRATCH"), qsTr("STEMS"), qsTr("DVS"), qsTr("LETRA")]
+    readonly property var modes: [qsTr("HOT CUE"), qsTr("ROLL"), qsTr("LOOP"), qsTr("SCRATCH"), qsTr("STEMS"), qsTr("DVS"), qsTr("LETRA")]
 
     signal loadSampleRequested(string group)
 
@@ -132,10 +132,8 @@ Item {
         Component {
             id: samples
 
-            SampleModePads {
+            LoopTool {
                 group: root.group
-                spacing: 4
-                onLoadRequested: group => root.loadSampleRequested(group)
             }
         }
         Component {

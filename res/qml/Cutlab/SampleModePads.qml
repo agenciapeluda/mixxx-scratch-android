@@ -93,7 +93,7 @@ Item {
                     width: (parent.width - baseLabel.width - 8 * 3) / 8
                     height: parent.height
                     radius: 5
-                    color: on ? Style.cueColor(index + 1, cueColor.value) : Style.raised
+                    color: on ? (cueColor.value > 0 ? Style.cueColor(index + 1, cueColor.value) : "#6b6f80") : Style.raised
                     border.width: 1
                     border.color: on ? "#ffffff" : Style.buttonBorder
 
@@ -105,7 +105,7 @@ Item {
                     }
                     Text {
                         anchors.centerIn: parent
-                        color: parent.on ? "#000000" : Style.text
+                        color: parent.on ? "#ffffff" : Style.text
                         font.family: Style.font
                         font.pixelSize: 11
                         font.weight: Font.Bold

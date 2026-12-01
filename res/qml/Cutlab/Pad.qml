@@ -42,7 +42,7 @@ Rectangle {
         font.pixelSize: Math.max(10, Math.min(16, root.height * 0.16))
         font.weight: Font.Medium
         text: root.tag
-        visible: text !== ""
+        visible: text !== "" && root.height >= 90
     }
     Text {
         anchors.centerIn: parent

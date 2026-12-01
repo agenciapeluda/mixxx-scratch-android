@@ -233,19 +233,28 @@ ReloopMixtour.Deck = class extends components.Deck {
                 on: 0x2B,
             });
             // Cutlab: LOOP held + hot cue = beat roll (1/16, 1/8, 1/4, 1/2),
-            // SHIFT + hot cue = the effects of the Cutlab FX pad (backspin,
+            // LOOP held + SHIFT + hot cue = the effects of the Cutlab FX pad (SHIFT + hot cue deletes it) (backspin,
             // brake, trans 1/8, echo out), see OneShots.qml
             this[`hotcue${i}`].input = function(channel, control, value, status, group) {
                 const deckNumber = parseInt(theDeck.currentDeck.replace(/\D/g, ""));
                 if (theDeck.loopHeld) {
                     theDeck.loopUsed = true;
-                    engine.setValue(theDeck.currentDeck,
-                        `beatlooproll_${ReloopMixtour.rollSizes[i - 1]}_activate`, value > 0 ? 1 : 0);
+                    if (control >= 0x40) {
+                        // LOOP held + SHIFT + pad: FX one-shots
+                        engine.setValue("[Cutlab]", `fx_deck${deckNumber}`,
+                            value > 0 ? ReloopMixtour.shiftFxCodes[i - 1] : 0);
+                    } else {
+                        engine.setValue(theDeck.currentDeck,
+                            `beatlooproll_${ReloopMixtour.rollSizes[i - 1]}_activate`, value > 0 ? 1 : 0);
+                    }
                     return;
                 }
                 if (control >= 0x40) {
-                    engine.setValue("[Cutlab]", `fx_deck${deckNumber}`,
-                        value > 0 ? ReloopMixtour.shiftFxCodes[i - 1] : 0);
+                    // SHIFT + pad deletes the hot cue
+                    if (value > 0) {
+                        engine.setValue(theDeck.currentDeck, `hotcue_${i}_clear`, 1);
+                        engine.setValue(theDeck.currentDeck, `hotcue_${i}_clear`, 0);
+                    }
                     return;
                 }
                 components.HotcueButton.prototype.input.call(this, channel, control, value, status, group);

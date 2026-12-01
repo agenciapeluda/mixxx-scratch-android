@@ -210,6 +210,7 @@ Rectangle {
                     tool: root.toolsGroup === "[Channel2]" ? root.host.tool2 : root.host.tool1
                     onToolChanged: root.host.setTool(root.toolsGroup, tool)
                     onCloseRequested: root.host.closeTools(root.toolsGroup)
+                    onLoadSampleRequested: group => root.libraryRequested(group)
                 }
             }
             Repeater {

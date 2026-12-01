@@ -18,7 +18,8 @@ Item {
     Item {
         id: faderArea
 
-        x: 8
+        anchors.left: parent.left
+        anchors.leftMargin: 8
         width: Math.max(60, Math.min(96, root.width * 0.2))
         height: root.height
 
