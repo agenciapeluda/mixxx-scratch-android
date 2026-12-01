@@ -11,11 +11,14 @@ Rectangle {
     // filter)
     // 1.32.10: only Tono (1), FX (3) and Mezcla (4) are shown; stems, cues
     // and loops live in the pads below
+    // 1.33: Controles (4), FX (3), Samples (1), Smart CFX (5) and DVS (6)
     property int tool: 4
     readonly property var tools: [
-        {icon: "note", name: qsTr("Tono"), index: 1},
+        {icon: "mixer", name: qsTr("Controles"), index: 4},
         {icon: "fx", name: qsTr("FX"), index: 3},
-        {icon: "mixer", name: qsTr("Mezcla"), index: 4}
+        {icon: "pads", name: qsTr("Samples"), index: 1},
+        {icon: "wave", name: qsTr("Smart CFX"), index: 5},
+        {icon: "scratch", name: qsTr("DVS"), index: 6}
     ]
     signal loadSampleRequested(string group)
 
@@ -35,7 +38,7 @@ Rectangle {
             anchors.fill: parent
             LayoutMirroring.enabled: root.group === "[Channel2]" && root.tool === 4
             LayoutMirroring.childrenInherit: true
-            sourceComponent: [stemsTool, cuesTool, loopTool, fxTool, eqTool][Math.max(0, Math.min(4, root.tool))]
+            sourceComponent: [stemsTool, cuesTool, loopTool, fxTool, eqTool, smartTool, dvsTool][Math.max(0, Math.min(6, root.tool))]
         }
         // Live (passthrough): stems, cues and loops act on a track nobody
         // hears; FX and the mixer stay, they shape the live sound
@@ -72,6 +75,20 @@ Rectangle {
         id: fxTool
 
         FxTool {
+            group: root.group
+        }
+    }
+    Component {
+        id: smartTool
+
+        SmartCfxTool {
+            group: root.group
+        }
+    }
+    Component {
+        id: dvsTool
+
+        DvsTool {
             group: root.group
         }
     }

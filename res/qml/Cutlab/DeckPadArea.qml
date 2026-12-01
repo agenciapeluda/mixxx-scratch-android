@@ -19,6 +19,10 @@ Item {
     property int mode: 0
     // Cutlab 1.32.0: 6 LETRA, the lyrics of the track
     readonly property var modes: [qsTr("HOT CUE"), qsTr("ROLL"), qsTr("LOOP"), qsTr("SCRATCH"), qsTr("STEMS"), qsTr("DVS"), qsTr("LETRA"), qsTr("CAPTURA")]
+    // Cutlab 1.33: the pages the button cycles: HOT CUE, ROLL, LOOP, SCRATCH,
+    // STEMS and LETRA. DVS lives in the tools panel and the capture bank in
+    // its Samples tab (a controller can still ask for them)
+    readonly property var order: [0, 1, 2, 3, 4, 6]
 
     signal loadSampleRequested(string group)
 
@@ -69,7 +73,7 @@ Item {
                 spacing: 4
 
                 Repeater {
-                    model: root.modes.length
+                    model: root.order.length
 
                     Rectangle {
                         required property int index
@@ -77,8 +81,8 @@ Item {
                         width: 5
                         height: 5
                         radius: 2.5
-                        color: index === root.mode ? Style.text : Style.textDim
-                        opacity: index === root.mode ? 1 : 0.5
+                        color: root.order[index] === root.mode ? Style.text : Style.textDim
+                        opacity: root.order[index] === root.mode ? 1 : 0.5
                     }
                 }
             }
@@ -97,7 +101,7 @@ Item {
             id: pickerMouse
 
             anchors.fill: parent
-            onClicked: root.mode = (root.mode + 1) % root.modes.length
+            onClicked: root.mode = root.order[(root.order.indexOf(root.mode) + 1) % root.order.length]
         }
     }
 
@@ -132,8 +136,9 @@ Item {
         Component {
             id: samples
 
-            LoopTool {
+            LoopPads {
                 group: root.group
+                spacing: 4
             }
         }
         Component {

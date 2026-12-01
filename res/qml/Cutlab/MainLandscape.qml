@@ -118,6 +118,11 @@ Rectangle {
         // 1.32.6: big pads leave a strip of waveforms (no dials) above
         readonly property real stageHeight: height - controlsHeight - root.gap - (root.portrait ? xfaderHeight + root.gap : 0)
         readonly property real controlsY: height - controlsHeight
+        // Where the buttons of a deck end (4 of 5 slots of its half)
+        readonly property real deckUsed: {
+            const slot = (halfWidth - 6 * 4) / 5;
+            return slot * 4 + 6 * 3;
+        }
         // Each half below the stage
         readonly property real halfWidth: (width - root.centerGap) / 2
         // The block of a deck on the stage: pitch strip and dial
@@ -127,7 +132,7 @@ Rectangle {
         // Where the waveforms go, between what is on each side
         readonly property real wavesLeft: root.tools1 && !root.portrait ? halfWidth + root.gap : deckBlock
         readonly property real wavesRight: root.tools2 && !root.portrait ? halfWidth + root.gap : deckBlock
-        readonly property real wavesHeight: stageHeight - (root.portrait ? 0 : xfaderHeight + root.gap)
+        readonly property real wavesHeight: stageHeight
 
         // ----- The stage: each deck -----
         Repeater {
@@ -223,10 +228,18 @@ Rectangle {
         Item {
             id: xfaderRow
 
-            x: root.portrait ? 0 : waves.x
-            y: root.portrait ? area.stageHeight + root.gap : waves.height + root.gap
-            width: root.portrait ? area.width : waves.width
-            height: area.xfaderHeight
+            // Sideways it sits in the row of the buttons, between the two
+            // SYNC (where the loop used to be); if a tool panel is open it
+            // keeps the room that is left
+            readonly property real freeLeft: root.tools1 ? area.halfWidth + root.gap : area.deckUsed + root.gap
+            readonly property real freeRight: root.tools2 ? area.halfWidth + root.gap : area.deckUsed + root.gap
+
+            x: root.portrait ? 0 : freeLeft
+            y: root.portrait ? area.stageHeight + root.gap : area.controlsY
+            z: 4
+            width: root.portrait ? area.width : area.width - freeLeft - freeRight
+            height: root.portrait ? area.xfaderHeight : area.deckRowHeight
+            visible: root.portrait || width >= 140
 
             CLButton {
                 id: bigPadsUpright
@@ -277,11 +290,11 @@ Rectangle {
 
                     width: parent.width
                     height: area.deckRowHeight
+                    slots: root.portrait ? 4 : 5
                     group: deckControls.modelData
                     mirrored: deckControls.mirrored
                     toolsOpen: deckControls.toolsOpen
                     onToolsRequested: root.host.toggleTools(deckControls.modelData)
-                    onLoopToolRequested: root.host.openTool(deckControls.modelData, 2)
                 }
                 DeckInfoStrip {
                     anchors.top: deckRow.bottom

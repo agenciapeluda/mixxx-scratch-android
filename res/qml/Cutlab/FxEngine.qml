@@ -39,7 +39,14 @@ Item {
         filter: "",
         flanger: "org.mixxx.effects.flanger",
         reverb: "org.mixxx.effects.reverb",
-        bitcrush: "org.mixxx.effects.bitcrusher"
+        bitcrush: "org.mixxx.effects.bitcrusher",
+        // Cutlab 1.33: the ones that were in Manual, now in the same list
+        phaser: "org.mixxx.effects.phaser",
+        tremolo: "org.mixxx.effects.tremolo",
+        autopan: "org.mixxx.effects.autopan",
+        distortion: "org.mixxx.effects.distortion",
+        ladder: "org.mixxx.effects.moogladder4filter",
+        noise: "org.mixxx.effects.whitenoise"
     })
     // Left to right: 1/16 to 1 beat (the finger modulates the rhythm)
     readonly property var liveFractions: [0.0625, 0.125, 0.25, 0.5, 1]
@@ -128,6 +135,9 @@ Item {
                 const wanted = root.ambientIds[effect];
                 if (slot && slot.effectId !== wanted) {
                     slot.effectId = wanted;
+                    console.log("Cutlab FX: effect", effect, "in slot 1 of unit", root.unitNumber, "->", slot.effectId);
+                } else if (!slot) {
+                    console.warn("Cutlab FX: no effect slot for", root.group);
                 }
                 if (effect === "echo") {
                     // delay_time in beats

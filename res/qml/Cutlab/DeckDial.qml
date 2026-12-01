@@ -218,11 +218,11 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: tempo.bottom
-                anchors.topMargin: -face.unit * 2
+                anchors.topMargin: face.unit * 1
                 color: Math.abs(root.pitch) >= 0.05 ? "#4a43d6" : "#6a6a70"
                 font.family: Style.font
                 font.features: {"tnum": 1}
-                font.pixelSize: Math.max(8, Math.round(face.unit * 6.5))
+                font.pixelSize: Math.max(8, Math.round(face.unit * 5.5))
                 font.weight: Font.Medium
                 text: root.loaded && fileBpm.value > 0
                     ? qsTr("orig. %1 · %2%3%").arg(fileBpm.value.toFixed(1)).arg(root.pitch >= 0 ? "+" : "").arg(root.pitch.toFixed(1))
@@ -233,7 +233,7 @@ Item {
             Text {
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
-                anchors.bottomMargin: Math.round(face.unit * 15)
+                anchors.bottomMargin: Math.round(face.unit * 11)
                 color: root.warning ? Style.danger : "#1c1c1e"
                 font.family: Style.font
                 font.features: {"tnum": 1}

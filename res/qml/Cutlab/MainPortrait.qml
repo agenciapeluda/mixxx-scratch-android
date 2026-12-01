@@ -188,7 +188,6 @@ Rectangle {
                 mirrored: index === 1
                 toolsOpen: index === 0 ? root.host.tools1 : root.host.tools2
                 onToolsRequested: root.host.toggleTools(modelData)
-                onLoopToolRequested: root.host.openTool(modelData, 2)
             }
         }
 

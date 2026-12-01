@@ -29,18 +29,125 @@ Item {
         key: "quantize"
     }
 
-    SampleModePads {
+    // Cutlab 1.33: two pages, the tone (samples, Key Shift, Pitch Play) and
+    // the capture bank
+    property bool captureView: false
+
+    Row {
+        id: pageSwitch
+
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.bottom: options.top
+        anchors.margins: 8
+        height: 40
+        spacing: 6
+
+        Repeater {
+            model: [qsTr("Tono"), qsTr("Captura")]
+
+            Rectangle {
+                required property int index
+                required property string modelData
+                readonly property bool on: root.captureView === (index === 1)
+
+                width: (pageSwitch.width - pageSwitch.spacing) / 2
+                height: 40
+                radius: 10
+                color: on ? Qt.darker(root.deckColor, 1.5) : Style.raised
+                border.width: on ? 2 : 1
+                border.color: on ? root.deckColor : Style.buttonBorder
+
+                Text {
+                    anchors.centerIn: parent
+                    color: parent.on ? "#ffffff" : Style.text
+                    font.family: Style.font
+                    font.pixelSize: 14
+                    font.weight: Font.Bold
+                    text: parent.modelData
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.captureView = parent.index === 1
+                }
+            }
+        }
+    }
+    CapturePads {
+        anchors.top: pageSwitch.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: 8
+        group: root.group
+        visible: root.captureView
+    }
+
+    SampleModePads {
+        anchors.top: pageSwitch.bottom
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: loopRow.top
         anchors.margins: 8
         anchors.bottomMargin: 6
+        visible: !root.captureView
         group: root.group
         spacing: 6
         onLoadRequested: group => root.loadRequested(group)
     }
 
+    // Loop of the note: off, or 1, 2, 4, 8 beats
+    Row {
+        id: loopRow
+
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: options.top
+        anchors.leftMargin: 8
+        anchors.rightMargin: 8
+        anchors.bottomMargin: 6
+        height: 48
+        spacing: 6
+        visible: !root.captureView
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 52
+            color: Style.textDim
+            font.family: Style.font
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
+            text: qsTr("LOOP")
+        }
+        Repeater {
+            model: [1, 2, 4, 8]
+
+            Rectangle {
+                required property int modelData
+                readonly property bool on: !!root.engine && root.engine.loopBeats === modelData
+
+                width: (loopRow.width - 52 - 4 * loopRow.spacing) / 4
+                height: 48
+                radius: 10
+                color: on ? Qt.darker(root.deckColor, 1.5) : Style.raised
+                border.width: on ? 2 : 1
+                border.color: on ? root.deckColor : Style.buttonBorder
+
+                Text {
+                    anchors.centerIn: parent
+                    color: parent.on ? "#ffffff" : Style.text
+                    font.family: Style.font
+                    font.pixelSize: 14
+                    font.weight: Font.Bold
+                    text: String(parent.modelData)
+                }
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: if (root.engine) root.engine.setLoop(parent.on ? 0 : parent.modelData)
+                }
+            }
+        }
+    }
     // Mantener / Enganchar, Tempo fijo / cambia, Cuantizar
     Row {
         id: options
@@ -53,6 +160,7 @@ Item {
         anchors.bottomMargin: 6
         height: 48
         spacing: 6
+        visible: !root.captureView
 
         Repeater {
             model: [
@@ -111,6 +219,7 @@ Item {
         anchors.margins: 8
         height: 48
         spacing: 6
+        visible: !root.captureView
 
         readonly property real cell: (width - 4 * spacing) / 5.5
 
