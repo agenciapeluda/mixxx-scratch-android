@@ -11,7 +11,7 @@ Item {
 
     required property string group
     property int count: 8
-    property real spacing: 1
+    property real spacing: 6
     property int columns: 4
     readonly property int rows: Math.ceil(count / columns)
     // 0: bank A, 1: bank B
@@ -43,7 +43,7 @@ Item {
 
         width: parent.width
         height: root.barHeight - 4
-        spacing: root.spacing + 2
+        spacing: root.spacing
 
         Repeater {
             model: [qsTr("BANCO A"), qsTr("BANCO B")]

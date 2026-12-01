@@ -20,10 +20,10 @@ Rectangle {
 
     // Cutlab 1.33.1: rounded, with a soft edge (the flat square one looked
     // blocky on the loop pads)
-    radius: Math.max(8, Math.min(14, Math.min(width, height) * 0.14))
+    radius: Math.max(10, Math.min(16, Math.min(width, height) * 0.2))
     antialiasing: true
-    color: active ? Qt.darker(padColor.a > 0 ? padColor : Style.neutral, 1.6) : (touch.pressed ? Style.buttonPressed : "#3a3a42")
-    border.color: active ? (padColor.a > 0 ? padColor : Style.neutral) : "#4b4b55"
+    color: active ? Qt.darker(padColor.a > 0 ? padColor : Style.neutral, 1.6) : (touch.pressed ? Style.buttonPressed : "#1f1e36")
+    border.color: active ? (padColor.a > 0 ? padColor : Style.neutral) : "#34344e"
     border.width: active ? 2 : 1
 
     Rectangle {

@@ -13,7 +13,7 @@ Grid {
     id: root
 
     required property string group
-    property real spacing: 4
+    property real spacing: 6
     readonly property color deckColor: Style.deckColor(root.group)
     readonly property bool locked: scratchActive.value > 0
     readonly property bool looping: loopEnabled.value > 0
