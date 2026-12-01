@@ -7,7 +7,9 @@ import QtQuick
 //    (backspin, brake, censor, echo out) and the beat fraction, see FxPad
 //  - Instant: a pad per effect chain preset, on while held (or latched
 //    with HOLD)
-//  - Manual: the three effects of the unit, each with ON and its knob
+//  - Manual: the three effects of the unit: pick each one at the left (ON,
+//    previous and next effect) and play the selected one on the XY surface
+//    at the right (1.32.10: no more small knobs)
 Item {
     id: root
 
@@ -109,11 +111,7 @@ Item {
             slotEnable.objectAt(i).value = on ? 1 : 0;
         }
     }
-    function startPreset(index) {
-        if (root.activePreset !== index && root.unit) {
-            root.unit.loadPreset(index);
-        }
-        root.activePreset = index;
+    function applyPreset() {
         unitEnabled.value = 1;
         routing.value = 1;
         unitMix.value = 1;
@@ -121,11 +119,77 @@ Item {
         // Full amount, like the instant effects of djay
         unitSuper.parameter = 1;
     }
+    function startPreset(index) {
+        if (root.activePreset !== index && root.unit) {
+            console.log("Cutlab FX instant: loading preset", index);
+            root.unit.loadPreset(index);
+        } else if (!root.unit) {
+            console.warn("Cutlab FX instant: no effect unit for", root.group);
+        }
+        root.activePreset = index;
+        root.applyPreset();
+        // The chain loads on the audio side a moment later and takes the
+        // states of the preset: turn it on again once it is there
+        presetSettle.restart();
+    }
     function stopPreset() {
+        presetSettle.stop();
         root.setSlotsEnabled(false);
         unitSuper.parameter = 0;
         root.activePreset = -1;
     }
+
+    Timer {
+        id: presetSettle
+
+        interval: 90
+        onTriggered: {
+            if (root.activePreset >= 0) {
+                root.applyPreset();
+            }
+        }
+    }
+    // Manual: the slot the XY surface plays and what it turned on itself
+    property int selectedSlot: 0
+    property bool manualForced: false
+    property bool manualWasOn: false
+    readonly property string selectedSlotGroup: `[EffectRack1_EffectUnit${unitNumber}_Effect${selectedSlot + 1}]`
+    Mixxx.ControlProxy {
+        id: manualEnabled
+
+        group: root.selectedSlotGroup
+        key: "enabled"
+    }
+    Mixxx.ControlProxy {
+        id: manualMeta
+
+        group: root.selectedSlotGroup
+        key: "meta"
+    }
+    function manualTouch(x, y) {
+        if (!root.manualForced) {
+            root.manualForced = true;
+            root.manualWasOn = manualEnabled.value > 0;
+            if (!root.manualWasOn) {
+                unitEnabled.value = 1;
+                routing.value = 1;
+                manualEnabled.value = 1;
+            }
+        }
+        manualMeta.parameter = x;
+        unitMix.value = 0.15 + 0.85 * y;
+    }
+    function manualRelease() {
+        if (!root.manualForced) {
+            return;
+        }
+        root.manualForced = false;
+        if (!root.manualWasOn) {
+            manualEnabled.value = 0;
+        }
+        unitMix.value = 1;
+    }
+    onSelectedSlotChanged: root.manualRelease()
 
     Instantiator {
         id: slotEnable
@@ -256,13 +320,33 @@ Item {
         group: root.group
     }
 
-    // Manual: the three effects of the unit
-    Column {
+    // Manual: the three effects of the unit at the left, the XY surface of
+    // the selected one at the right
+    Row {
+        id: manual
+
         anchors.top: tabs.bottom
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         visible: root.mode === 2
+        layoutDirection: Qt.RightToLeft
+
+        XYSurface {
+            id: manualSurface
+
+            width: manual.width - slotColumn.width
+            height: manual.height
+            topLabel: qsTr("↑ Mezcla")
+            bottomLabel: qsTr("← Intensidad →")
+            onTouched: (x, y) => root.manualTouch(x, y)
+            onReleased: root.manualRelease()
+        }
+        Column {
+            id: slotColumn
+
+            width: Math.round(manual.width * 0.46)
+            height: manual.height
 
         Repeater {
             model: 3
@@ -276,9 +360,14 @@ Item {
 
                 width: parent.width
                 height: parent.height / 3
-                color: index % 2 ? Style.panel : "#3c3c3f"
-                border.color: Style.divider
-                border.width: 1
+                color: root.selectedSlot === index ? "#2b2766" : (index % 2 ? Style.panel : "#3c3c3f")
+                border.color: root.selectedSlot === index ? Style.deckColor(root.group) : Style.divider
+                border.width: root.selectedSlot === index ? 2 : 1
+
+                MouseArea {
+                    anchors.fill: parent
+                    onClicked: root.selectedSlot = slotRow.index
+                }
 
                 Mixxx.ControlProxy {
                     id: slotEnabled
@@ -351,8 +440,8 @@ Item {
                 CLButton {
                     id: nextButton
 
-                    anchors.right: metaKnob.left
-                    anchors.rightMargin: 6
+                    anchors.right: parent.right
+                    anchors.rightMargin: 8
                     anchors.verticalCenter: parent.verticalCenter
                     width: 34
                     height: 34
@@ -365,19 +454,8 @@ Item {
                         nextEffect.value = 0;
                     }
                 }
-                CLKnob {
-                    id: metaKnob
-
-                    anchors.right: parent.right
-                    anchors.rightMargin: 10
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(40, parent.height - 10)
-                    height: width
-                    group: slotRow.slotGroup
-                    key: "meta"
-                    bipolar: false
-                }
             }
         }
+    }
     }
 }
