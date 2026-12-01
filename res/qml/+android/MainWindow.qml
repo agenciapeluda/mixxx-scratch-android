@@ -54,7 +54,7 @@ Item {
     property bool maximizeLibrary: viewMode === 2
     readonly property int numDecks: 4
     readonly property int numPreviewDecks: 1
-    readonly property int numSamplers: 16
+    readonly property int numSamplers: 24
     readonly property int waveformOverviewTypeRgb: 2
     readonly property bool show4decks: show4DecksButton.checked && show4DecksButton.visible
     property bool showEffects: false

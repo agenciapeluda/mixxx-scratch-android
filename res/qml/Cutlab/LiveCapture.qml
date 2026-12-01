@@ -1,4 +1,5 @@
 import Mixxx 1.0 as Mixxx
+import QtQml
 import QtQuick
 
 // A music record on the turntable of a deck (1.30), kept alive in the
@@ -90,6 +91,31 @@ Item {
         root.pressedAt = Date.now();
         root.releaseCapture();
     }
+    // Cutlab 1.32.12: the capture bank. 4 slots per deck, on the samplers
+    // 17-20 (deck 1) and 21-24 (deck 2); each remembers its beats
+    property int slotTarget: 0
+    property var slotBeats: [0, 0, 0, 0]
+    function slotGroup(slot) {
+        return `[Sampler${(root.group === "[Channel2]" ? 20 : 16) + slot}]`;
+    }
+    function clearSlot(slot) {
+        const beats = root.slotBeats.slice();
+        beats[slot - 1] = 0;
+        root.slotBeats = beats;
+    }
+    // A tap capture of the beats chosen, into a slot that loops at once
+    function captureToSlot(slot) {
+        if (root.busy || !root.live) {
+            return;
+        }
+        const bpm = root.referenceBpm;
+        const beats = root.beats;
+        root.slotTarget = slot;
+        root.busy = true;
+        root.statusError = false;
+        root.status = qsTr("Capturando…");
+        Mixxx.Cutlab.captureInput(root.group, beats * 60 / (bpm > 0 ? bpm : 120), bpm, beats);
+    }
     function stopSampler() {
         samplerPlay.value = 0;
     }
@@ -105,6 +131,25 @@ Item {
                 return;
             }
             root.busy = false;
+            if (root.slotTarget > 0) {
+                const slot = root.slotTarget;
+                root.slotTarget = 0;
+                if (error !== "") {
+                    root.statusError = true;
+                    root.status = error;
+                    return;
+                }
+                const beatsList = root.slotBeats.slice();
+                beatsList[slot - 1] = beats;
+                root.slotBeats = beatsList;
+                root.status = qsTr("Captura %1 lista").arg(slot);
+                const slotPlayer = Mixxx.PlayerManager.getPlayer(root.slotGroup(slot));
+                if (slotPlayer) {
+                    slotRepeats.objectAt(slot - 1).value = 1;
+                    slotPlayer.loadTrackFromLocationUrl(root.urlOf(path), true);
+                }
+                return;
+            }
             if (error !== "") {
                 root.playNow = false;
                 root.statusError = true;
@@ -338,5 +383,17 @@ Item {
 
         group: root.group
         key: "reloop_toggle"
+    }
+    Instantiator {
+        id: slotRepeats
+
+        model: 4
+
+        Mixxx.ControlProxy {
+            required property int index
+
+            group: root.slotGroup(index + 1)
+            key: "repeat"
+        }
     }
 }

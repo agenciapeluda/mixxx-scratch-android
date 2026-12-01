@@ -18,7 +18,7 @@ Item {
     // [AI-generated text, Claude (Anthropic) — end]
     property int mode: 0
     // Cutlab 1.32.0: 6 LETRA, the lyrics of the track
-    readonly property var modes: [qsTr("HOT CUE"), qsTr("ROLL"), qsTr("LOOP"), qsTr("SCRATCH"), qsTr("STEMS"), qsTr("DVS"), qsTr("LETRA")]
+    readonly property var modes: [qsTr("HOT CUE"), qsTr("ROLL"), qsTr("LOOP"), qsTr("SCRATCH"), qsTr("STEMS"), qsTr("DVS"), qsTr("LETRA"), qsTr("CAPTURA")]
 
     signal loadSampleRequested(string group)
 
@@ -111,7 +111,7 @@ Item {
 
         Loader {
             anchors.fill: parent
-            sourceComponent: [cues, rolls, samples, scratch, stems, dvs, lyrics][Math.max(0, Math.min(6, root.mode))]
+            sourceComponent: [cues, rolls, samples, scratch, stems, dvs, lyrics, capture][Math.max(0, Math.min(7, root.mode))]
         }
         Component {
             id: cues
@@ -143,6 +143,13 @@ Item {
                 group: root.group
                 engine: root.letsktch ? root.letsktch.deckOf(root.group) : null
                 spacing: 4
+            }
+        }
+        Component {
+            id: capture
+
+            CapturePads {
+                group: root.group
             }
         }
         Component {
@@ -178,6 +185,6 @@ Item {
     LiveBlock {
         anchors.fill: pads
         group: root.group
-        visible: live && root.mode !== 5
+        visible: live && root.mode !== 5 && root.mode !== 7
     }
 }
