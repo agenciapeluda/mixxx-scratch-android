@@ -181,8 +181,8 @@ ApplicationWindow {
 
         background: Rectangle {
             color: "#0e0d1a"
-            radius: 10
-            border.color: "#ff4d5e"
+            radius: 16
+            border.color: "#2a2940"
             border.width: 1
         }
 
@@ -191,18 +191,18 @@ ApplicationWindow {
 
             Text {
                 Layout.fillWidth: true
-                text: qsTr("Quit Mixxx?")
+                text: qsTr("¿Cerrar Cutlab?")
                 font.weight: Font.DemiBold
-                font.pixelSize: 15
+                font.pixelSize: 18
                 color: Theme.white
                 wrapMode: Text.WordWrap
             }
 
             Text {
                 Layout.fillWidth: true
-                text: qsTr("The music stops. The loaded tracks and the settings are saved.")
-                font.pixelSize: 12
-                color: "#c9cce0"
+                text: qsTr("Se corta la música. Los temas cargados y los ajustes quedan guardados.")
+                font.pixelSize: 13
+                color: "#9ca1b8"
                 wrapMode: Text.WordWrap
             }
 
@@ -212,8 +212,8 @@ ApplicationWindow {
 
                 Skin.Button {
                     Layout.preferredHeight: 44
-                    Layout.preferredWidth: 140
-                    text: qsTr("Cancel")
+                    Layout.preferredWidth: 150
+                    text: qsTr("Seguir tocando")
                     onClicked: quitPopup.close()
                 }
 
@@ -223,12 +223,12 @@ ApplicationWindow {
 
                 Skin.Button {
                     Layout.preferredHeight: 44
-                    Layout.preferredWidth: 140
-                    activeColor: "#ff4d5e"
-                    backgroundColor: "#4a1c1c"
-                    normalColor: "#ff8f99"
+                    Layout.preferredWidth: 150
+                    activeColor: "#635bff"
+                    backgroundColor: "#2b2766"
+                    normalColor: "#f4f5fb"
                     font.weight: Font.DemiBold
-                    text: qsTr("QUIT")
+                    text: qsTr("Cerrar")
                     onClicked: root.quit()
                 }
             }
@@ -420,7 +420,7 @@ ApplicationWindow {
                 font.pixelSize: 12
                 font.weight: Font.Medium
                 font.letterSpacing: 2.2
-                text: qsTr("CORTÁ · SCRATCHEÁ · MEZCLÁ")
+                text: ""
             }
 
             Item {
