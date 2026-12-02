@@ -236,7 +236,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
             color: root.url !== "" && (root.url === root.loadedUrlA || root.url === root.loadedUrlB) ? Style.textSecondary
-                : (root.match.clash ? "#ff8a95" : (root.match.text !== "" ? Style.ok : Style.textSecondary))
+                : (root.match.clash ? Style.danger : (root.match.text !== "" ? Style.ok : Style.textSecondary))
             font.family: Style.font
             font.weight: Style.weightStrong
             font.pixelSize: root.fs(12)

@@ -142,9 +142,15 @@ QtObject {
     }
 
     // Stems: voice, beat and music (bass and instruments)
-    readonly property color stemVocals: "#ff6fb5"
-    readonly property color stemDrums: "#ffe066"
-    readonly property color stemMusic: "#4d8bff"
+    // Cutlab 1.33.5: one family of muted hues for everything that is a color
+    // by itself (cue swatches, stems, waveform): same weight, none shouts
+    readonly property color huePink: "#ec7fb3"
+    readonly property color hueYellow: "#f2d36b"
+    readonly property color hueBlue: "#6f9bff"
+    readonly property color stemBassDrums: "#5a7fd6"
+    readonly property color stemVocals: "#ec7fb3"
+    readonly property color stemDrums: "#f2d36b"
+    readonly property color stemMusic: "#6f9bff"
 
     // Sections of a track on the overview
     readonly property color sectionBreak: "#ffb547"
@@ -197,9 +203,9 @@ QtObject {
         waveColors = colors;
         Mixxx.Application.setConfigValue("[Cutlab]", "wave_colors", colors);
     }
-    readonly property color waveLow: "#ff3366"
-    readonly property color waveMid: "#2ee88f"
-    readonly property color waveHigh: "#45b8ff"
+    readonly property color waveLow: "#f2566f"
+    readonly property color waveMid: "#4fd69c"
+    readonly property color waveHigh: "#62b6f0"
 
     // The colors of the waveform of `group` for the colors `mode` and the
     // waveform `type` (Mixxx.WaveformDisplay.Type): {low, mid, high, simple}
@@ -210,7 +216,7 @@ QtObject {
         if (mode === "config") {
             if (type === Mixxx.WaveformDisplay.Type.RGB || type === Mixxx.WaveformDisplay.Type.HSV) {
                 // Classic deep blue lows, amber mids, white highs
-                return {low: "#1f4dff", mid: "#ff9a1a", high: "#f4f1ea", simple: "#f4f1ea"};
+                return {low: "#4a6cf0", mid: "#f0a24a", high: "#f4f1ea", simple: "#f4f1ea"};
             }
             if (type === Mixxx.WaveformDisplay.Type.Simple) {
                 return {low: "#d5c2a2", mid: "#d5c2a2", high: "#d5c2a2", simple: "#d5c2a2"};

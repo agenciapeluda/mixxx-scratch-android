@@ -23,7 +23,7 @@ Item {
         {name: qsTr("Voz"), labels: ["Vocals"], color: Style.stemVocals},
         {name: qsTr("Batería"), labels: ["Drums"], color: Style.stemDrums},
         {name: qsTr("Melodía"), labels: ["Other"], color: Style.stemMusic},
-        {name: qsTr("Bajo + Batería"), labels: ["Bass", "Drums"], color: "#2f63d6"}
+        {name: qsTr("Bajo + Batería"), labels: ["Bass", "Drums"], color: Style.stemBassDrums}
     ]
     // Bumped when a mute changes, so the pads read them again
     property int revision: 0

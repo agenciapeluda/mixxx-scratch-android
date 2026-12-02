@@ -22,7 +22,7 @@ Item {
     property int picking: 0
     readonly property real barHeight: Style.padBar(height)
     readonly property real sampleRate: Math.max(8000, rate.value)
-    readonly property var swatchColors: [Style.warning, Style.danger, "#ff6fb5", Style.ok, "#00c2d8", "#4d8bff", "#8b85ff", "#ffe066"]
+    readonly property var swatchColors: [Style.warning, Style.danger, Style.huePink, Style.ok, Style.deck2, Style.hueBlue, Style.deck1, Style.hueYellow]
 
     function timeText(position) {
         // The position is in samples (two channels)
@@ -71,7 +71,7 @@ Item {
             if (type === "intro" && first >= 0) {
                 seconds = first;
             }
-            marks.push({seconds: seconds, color: type === "intro" ? "#00c2d8" : (type === "drop" ? Style.danger : (type === "outro" ? "#8b85ff" : "#ffe066"))});
+            marks.push({seconds: seconds, color: type === "intro" ? Style.deck2 : (type === "drop" ? Style.danger : (type === "outro" ? Style.deck1 : Style.hueYellow))});
         }
         marks.sort((a, b) => a.seconds - b.seconds);
         if (marks.length === 0 || duration.value <= 0) {
