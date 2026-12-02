@@ -27,7 +27,10 @@ constexpr qint64 kLogMaxFileSizeDefault = 100'000'000; // 100 MB
 /// Default log level for flushing the buffered log stream.
 /// This is required to ensure that all buffered messages have
 /// been written before Mixxx crashes.
-constexpr LogLevel kLogFlushLevelDefault = LogLevel::Critical;
+/// Cutlab 1.33.6: every line is written as it is logged, so a native crash
+/// (which kills the process before a buffered log could be written) still
+/// leaves the log up to the last line.
+constexpr LogLevel kLogFlushLevelDefault = LogLevel::Debug;
 
 /// Utility class for accessing the logging settings that are
 /// configured at startup.
