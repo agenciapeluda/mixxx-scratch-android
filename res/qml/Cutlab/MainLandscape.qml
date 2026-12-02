@@ -116,8 +116,11 @@ Rectangle {
             : root.padsBig ? Math.round(height * 0.62)
             : Math.round(height * (root.portrait ? 0.44 : 0.42))
         // 1.32.6: big pads leave a strip of waveforms (no dials) above
-        readonly property real stageHeight: height - controlsHeight - root.gap - (root.portrait ? xfaderHeight + root.gap : 0)
-        readonly property real controlsY: height - controlsHeight
+        readonly property real stageHeight: height - controlsHeight - lyricsBand - root.gap - (root.portrait ? xfaderHeight + root.gap : 0)
+        // Cutlab 1.33.5: the lyrics as a footer line (extended waves, pads
+        // hidden): it takes its own band at the bottom, never the waves'
+        readonly property real lyricsBand: lyricsFooter.active && lyricsFooter.item && lyricsFooter.item.hasLyrics ? 24 + root.gap : 0
+        readonly property real controlsY: height - controlsHeight - lyricsBand
         // Where the buttons of a deck end (4 of 5 slots of its half)
         readonly property real deckUsed: {
             const slot = (halfWidth - 6 * 4) / 5;
@@ -184,6 +187,20 @@ Rectangle {
                         }
                     }
                 }
+            }
+        }
+
+        // ----- The lyrics, one line at the very bottom -----
+        Loader {
+            id: lyricsFooter
+
+            // What is not on screen is not loaded
+            active: root.padsHidden && !root.portrait
+            y: area.height - 24
+            width: area.width
+            height: 24
+            sourceComponent: LyricsRibbon {
+                visible: hasLyrics
             }
         }
 

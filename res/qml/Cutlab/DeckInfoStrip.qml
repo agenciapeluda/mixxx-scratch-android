@@ -235,7 +235,7 @@ Rectangle {
         Row {
             id: loopRow
 
-            readonly property real cell: Math.round(42 * root.u)
+            readonly property real cell: Math.round(Math.min(56 * root.u, root.width * 0.13))
             readonly property real cellHeight: root.height - 6
 
             anchors.verticalCenter: parent.verticalCenter
@@ -264,7 +264,7 @@ Rectangle {
                 }
             }
             Item {
-                width: Math.round(56 * root.u)
+                width: Math.round(loopRow.cell * 1.5)
                 height: loopRow.cellHeight
 
                 Image {
