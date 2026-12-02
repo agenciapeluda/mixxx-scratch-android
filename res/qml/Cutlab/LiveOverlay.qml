@@ -13,6 +13,11 @@ Rectangle {
     readonly property bool live: !!engine && engine.live
     readonly property bool tall: height >= 110 * u
 
+    // Compact lane (two decks stacked): one row, as small as a finger allows.
+    // Tall lane (extended wave): the beats and the actions on two rows
+    readonly property bool narrow: root.width < root.px(520)
+    readonly property real btnH: root.tall ? root.px(46) : root.px(34)
+
     function px(value) {
         return Math.round(value * root.u);
     }
@@ -27,22 +32,25 @@ Rectangle {
     }
 
     Column {
-        anchors.centerIn: parent
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.verticalCenter: parent.verticalCenter
+        // Compact: a little lower, under the badges of the lane (A, DVS, EN VIVO)
+        anchors.verticalCenterOffset: root.tall ? 0 : root.px(10)
         width: parent.width - root.px(16)
         spacing: root.px(4)
 
-        // Wraps on a narrow lane (upright)
-        Flow {
-            // Cutlab 1.33.6: clear of the badges of the lane (A, DVS, EN VIVO)
-            // and compact, so it never runs over the top of the lane
-            leftPadding: root.width > root.px(700) ? root.px(150) : 0
-            width: parent.width
-            spacing: root.px(8)
+        Grid {
+            anchors.horizontalCenter: parent.horizontalCenter
+            columns: root.tall || root.width < root.px(640) ? 1 : 2
+            columnSpacing: root.px(16)
+            rowSpacing: root.px(10)
+            horizontalItemAlignment: Grid.AlignHCenter
+            verticalItemAlignment: Grid.AlignVCenter
 
             // Beats of a tap
             Row {
-                height: Math.max(36, root.px(34))
-                spacing: root.px(4)
+                height: root.btnH
+                spacing: root.px(6)
 
                 Repeater {
                     model: [1, 2, 4, 8]
@@ -51,22 +59,25 @@ Rectangle {
                         required property int modelData
 
                         anchors.verticalCenter: parent.verticalCenter
-                        width: Math.max(36, root.px(34))
-                        height: Math.max(36, root.px(30))
-                        radius: root.px(8)
-                        fontSize: root.px(14)
+                        width: root.btnH + root.px(8)
+                        height: root.btnH
+                        radius: root.px(10)
+                        fontSize: root.px(root.tall ? 17 : 15)
                         text: String(modelData)
                         highlighted: !!root.engine && root.engine.beats === modelData
                         onClicked: if (root.engine) root.engine.setBeats(modelData)
                     }
                 }
             }
+            Row {
+                spacing: root.px(8)
+
             // Capturar: tap or hold
             Rectangle {
                 id: captureButton
 
-                width: captureLabel.implicitWidth + root.px(32)
-                height: Math.max(36, root.px(34))
+                width: captureLabel.implicitWidth + root.px(root.narrow ? 24 : 40)
+                height: root.btnH
                 radius: height / 2
                 color: captureMouse.pressed ? Style.danger : (root.engine && root.engine.busy ? Style.raised : Style.deckColor(root.group))
 
@@ -76,7 +87,7 @@ Rectangle {
                     anchors.centerIn: parent
                     color: Style.white
                     font.family: Style.font
-                    font.pixelSize: root.px(15)
+                    font.pixelSize: root.px(root.tall ? 17 : 15)
                     font.weight: Style.weightBold
                     text: captureMouse.pressed && captureMouse.held ? qsTr("GRABANDO…") : qsTr("CAPTURAR")
                 }
@@ -114,18 +125,18 @@ Rectangle {
             // Capturar y tocar: the capture goes to the deck, looped, with
             // its waveform
             CLButton {
-                height: Math.max(36, root.px(34))
-                width: Math.max(150, root.px(150))
+                height: root.btnH
+                width: root.narrow ? root.px(84) : Math.max(150, root.px(150))
                 radius: root.px(10)
-                fontSize: root.px(13)
-                text: qsTr("Capturar y tocar ▶")
+                fontSize: root.px(root.tall ? 14 : 13)
+                text: root.narrow ? qsTr("Tocar ▶") : qsTr("Capturar y tocar ▶")
                 enabled: !!root.engine && !root.engine.busy
                 onClicked: root.engine.captureAndPlay()
             }
             // Out of EN VIVO (also where the screen has no EN VIVO button)
             CLButton {
-                width: Math.max(72, root.px(64))
-                height: Math.max(36, root.px(34))
+                width: root.narrow ? root.px(56) : Math.max(72, root.px(64))
+                height: root.btnH
                 radius: root.px(10)
                 fontSize: root.px(13)
                 text: qsTr("Salir")
@@ -135,11 +146,12 @@ Rectangle {
             CLButton {
                 visible: !!root.engine && root.engine.samplerPlaying
                 width: root.px(44)
-                height: root.px(40)
+                height: root.btnH
                 radius: root.px(10)
                 fontSize: root.px(15)
                 text: "■"
                 onClicked: root.engine.stopSampler()
+            }
             }
         }
         // Level of the input: low (no preamp) or hot before capturing
