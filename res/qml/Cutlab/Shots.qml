@@ -6,6 +6,9 @@ import QtQuick
 // screen so the controllers can fire them with the pad closed.
 QtObject {
     property var deck1: null
+    // Cutlab 1.33.6: the track whose stem echoes were cleared, per deck
+    property var stemFxTrack1: null
+    property var stemFxTrack2: null
     property var deck2: null
     // What the FX pad of each deck plays (FxEngine), alive all the session
     property var engine1: null

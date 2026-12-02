@@ -122,6 +122,35 @@ Item {
     onHasStemsChanged: {
         if (!root.hasStems) {
             root.resetBreak();
+        } else {
+            root.clearEchoesOnce();
+        }
+    }
+    onRevisionChanged: root.clearEchoesOnce()
+    // Cutlab 1.33.6: the echoes of the stems start off on every track: the
+    // racks keep what the last session left (on, with the knob up)
+    function clearEchoesOnce() {
+        if (!root.hasStems || !root.track) {
+            return;
+        }
+        const seen = root.group === "[Channel2]" ? Shots.stemFxTrack2 : Shots.stemFxTrack1;
+        if (seen === root.track || fxRepeater.count === 0) {
+            return;
+        }
+        let any = false;
+        for (let i = 0; i < fxRepeater.count; ++i) {
+            const pad = fxRepeater.itemAt(i);
+            if (pad && !pad.isBreak && pad.rack !== "") {
+                pad.clearEcho();
+                any = true;
+            }
+        }
+        if (any) {
+            if (root.group === "[Channel2]") {
+                Shots.stemFxTrack2 = root.track;
+            } else {
+                Shots.stemFxTrack1 = root.track;
+            }
         }
     }
     NumberAnimation {
@@ -211,6 +240,8 @@ Item {
             spacing: root.spacing
 
             Repeater {
+                id: fxRepeater
+
                 model: root.fxPads
 
                 Pad {
@@ -238,6 +269,10 @@ Item {
                     dimmed: !echoPad.on
                     enabled: root.hasStems && root.stemsOf(modelData.labels).length > 0
 
+                    function clearEcho() {
+                        echoSuper.value = 0;
+                        echoEnabled.value = 0;
+                    }
                     onPressedDown: {
                         if (echoPad.isBreak) {
                             root.toggleBreak();

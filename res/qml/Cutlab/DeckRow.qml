@@ -120,14 +120,24 @@ Row {
     property real rampTo: 0
     property bool rampStopping: false
 
+    // What the button shows: the state it is going to (a stop that is
+    // braking already shows PLAY, a start that is spinning up shows PAUSE)
+    readonly property bool showPlaying: rampTimer.running ? !root.rampStopping : root.playing
+    property real rampNow: 0
+
     function togglePlay() {
         if (rampTimer.running) {
-            // Finish the ramp that is running and go the other way
-            const stopping = root.rampStopping;
-            rampTimer.stop();
-            scratchEnable.value = 0;
-            scratch.value = 0;
-            play.value = stopping ? 0 : 1;
+            // Cutlab 1.33.6: a tap in the middle of the ramp turns it around
+            // from the speed it has now (before, a tap while stopping
+            // finished the stop, and the button kept showing the old state)
+            const from = Math.max(0, root.rampNow);
+            const wasStopping = root.rampStopping;
+            if (wasStopping) {
+                play.value = 1;
+                root.startRamp(from, Math.max(0.1, rateRatio.value), root.startMs, false);
+            } else {
+                root.startRamp(from, 0, root.stopMs, true);
+            }
             return;
         }
         if (!root.loaded) {
@@ -145,6 +155,7 @@ Row {
         root.rampTo = to;
         root.rampMs = ms;
         root.rampElapsed = 0;
+        root.rampNow = from;
         root.rampStopping = stopping;
         scratch.value = from;
         scratchEnable.value = 1;
@@ -159,7 +170,8 @@ Row {
             root.rampElapsed += interval;
             const t = Math.min(1, root.rampElapsed / Math.max(1, root.rampMs));
             const eased = root.rampStopping ? 1 - Math.pow(1 - t, 2) : t * t;
-            scratch.value = root.rampFrom + (root.rampTo - root.rampFrom) * eased;
+            root.rampNow = root.rampFrom + (root.rampTo - root.rampFrom) * eased;
+            scratch.value = root.rampNow;
             if (t >= 1) {
                 stop();
                 scratch.value = 0;
@@ -215,10 +227,10 @@ Row {
         width: root.buttonWidth
         height: root.height
         radius: height / 2
-        icon: root.playing ? "pause" : "play"
+        icon: root.showPlaying ? "pause" : "play"
         iconSize: Math.min(22, height * 0.46)
-        fillColor: root.playing ? Style.deckColor(root.group) : "#1d1b33"
-        highlighted: root.playing
+        fillColor: root.showPlaying ? Style.deckColor(root.group) : "#1d1b33"
+        highlighted: root.showPlaying
         onClicked: root.togglePlay()
     }
     // CUE, like a CDJ
