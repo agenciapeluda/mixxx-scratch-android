@@ -107,14 +107,14 @@ Item {
     readonly property bool scratchNow: scratchPositionEnableControl.value > 0 || scratch2EnableControl.value > 0 || vinylScratchingControl.value > 0
     // [AI-generated text, Claude (Anthropic) — start]
     // Cutlab 1.32.10: slip while the hand scratches by touch. The track keeps
-    // running underneath, so on letting go it falls where it would have been:
-    // on the beat. With DVS the record rules, so it isn't used. Off with
-    // [Cutlab] slip_scratch = 0.
+    // running underneath, so on letting go it falls where it would have been.
+    // Cutlab 1.33.5: OFF by default. The track must stay where the hand let go.
+    // On only with [Cutlab] slip_scratch = 1.
     readonly property bool touchScratch: scratchPositionEnableControl.value > 0 || scratch2EnableControl.value > 0
     property bool slipByScratch: false
     onTouchScratchChanged: {
         if (touchScratch) {
-            if (slipControl.value <= 0 && vinylScratchingControl.value <= 0 && Mixxx.Application.configValue("[Cutlab]", "slip_scratch", "1") !== "0") {
+            if (slipControl.value <= 0 && vinylScratchingControl.value <= 0 && Mixxx.Application.configValue("[Cutlab]", "slip_scratch", "0") === "1") {
                 slipControl.value = 1;
                 slipByScratch = true;
             }

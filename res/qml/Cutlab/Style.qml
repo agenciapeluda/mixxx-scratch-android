@@ -38,8 +38,8 @@ QtObject {
     // like Serato and djay. The indigo stays for the logo and the main
     // buttons of the app; what belongs to a deck uses deckColor(group).
     // Cutlab 1.33.1: what is on in the menus (as in the Figma designs)
-    readonly property color activeFill: "#005566"
-    readonly property color activeBorder: "#00c2d8"
+    readonly property color activeFill: "#2b2766"
+    readonly property color activeBorder: "#635bff"
     readonly property color neutral: "#e6e7ee"
     // Text on a neutral ground
     readonly property color textOnNeutral: "#0b0a16"
