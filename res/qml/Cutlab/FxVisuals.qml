@@ -199,7 +199,7 @@ Item {
     Row {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: 12
+        anchors.margins: Style.spaceMd
         spacing: 6
 
         Repeater {

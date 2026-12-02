@@ -52,7 +52,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         fontSizeMode: Text.HorizontalFit
                         minimumPixelSize: 8
-                        color: parent.on ? "#ffffff" : Style.textSecondary
+                        color: parent.on ? Style.white : Style.textSecondary
                         font.family: Style.font
                         font.pixelSize: Style.textSmall
                         font.weight: Font.DemiBold
@@ -96,10 +96,10 @@ Item {
                     // A saved cue is filled with its color (dim when it is not
                     // the one chosen); an empty one stays dark
                     readonly property bool saved: cueStatus.value > 0
-                    readonly property color base: cueColor.value > 0 ? Style.cueColor(index + 1, cueColor.value) : "#ffb547"
+                    readonly property color base: cueColor.value > 0 ? Style.cueColor(index + 1, cueColor.value) : Style.warning
                     color: saved ? (on ? base : Qt.darker(base, 2.2)) : (on ? "#6b6f80" : Style.raised)
                     border.width: on ? 2 : 1
-                    border.color: on ? "#ffffff" : (saved ? base : Style.buttonBorder)
+                    border.color: on ? Style.white : (saved ? base : Style.buttonBorder)
 
                     Mixxx.ControlProxy {
                         id: cueStatus
@@ -116,7 +116,7 @@ Item {
                     }
                     Text {
                         anchors.centerIn: parent
-                        color: parent.on ? "#ffffff" : Style.text
+                        color: parent.on ? Style.white : Style.text
                         font.family: Style.font
                         font.pixelSize: Style.textLabel
                         font.weight: Font.Bold

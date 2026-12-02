@@ -26,7 +26,7 @@ Rectangle {
             width: 8
             height: 8
             radius: 4
-            color: root.on ? "#ffffff" : Style.danger
+            color: root.on ? Style.white : Style.danger
         }
         Text {
             id: label

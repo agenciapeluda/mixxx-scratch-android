@@ -233,7 +233,7 @@ Rectangle {
         // the share that came late
         Text {
             visible: (root.stats.screens || []).length > 0
-            topPadding: 4
+            topPadding: Style.spaceXs
             color: Style.textSecondary
             font.family: Style.font
             font.pixelSize: Style.textLabel
@@ -306,7 +306,7 @@ Rectangle {
                 id: shareLabel
 
                 anchors.centerIn: parent
-                color: "#ffffff"
+                color: Style.white
                 font.family: Style.font
                 font.pixelSize: Style.textBody
                 font.weight: Font.DemiBold

@@ -151,7 +151,7 @@ Item {
         // Without times: the text to scroll
         Flickable {
             anchors.fill: parent
-            anchors.margins: 12
+            anchors.margins: Style.spaceMd
             visible: !root.synced && root.lines.length > 0
             contentHeight: plainText.height
             clip: true
@@ -175,7 +175,7 @@ Item {
         Rectangle {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.margins: 4
+            anchors.margins: Style.spaceXs
             visible: root.source !== ""
             z: 2
             width: sourceText.implicitWidth + 10

@@ -20,7 +20,7 @@ Item {
         id: topRow
 
         anchors.top: parent.top
-        anchors.topMargin: 8
+        anchors.topMargin: Style.spaceSm
         anchors.horizontalCenter: parent.horizontalCenter
         height: Math.min(root.height * 0.58, root.knobWidth + 18 + 8 + 48)
         spacing: Math.max(8, (root.width - 3 * root.knobWidth) / 4)
@@ -57,7 +57,7 @@ Item {
     // Trim and filter
     Row {
         anchors.top: topRow.bottom
-        anchors.topMargin: 6
+        anchors.topMargin: Style.spaceSm
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: Math.max(16, root.knobWidth * 0.6)
 

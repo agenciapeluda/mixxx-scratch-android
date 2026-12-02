@@ -111,7 +111,7 @@ Rectangle {
         width: Math.round(44 * root.u)
         height: width
         radius: Math.round(8 * root.u)
-        color: "#2a2650"
+        color: Style.buttonPressed
         clip: true
         z: 2
         // Follows the finger while it is dragged sideways

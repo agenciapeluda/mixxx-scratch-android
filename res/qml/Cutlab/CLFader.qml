@@ -76,7 +76,7 @@ Item {
 
         color: root.handleColor
         radius: root.vertical ? height / 2 : width / 2
-        border.color: "#ffffff"
+        border.color: Style.white
         border.width: mouse.pressed ? 2 : 0
         width: root.vertical ? root.handleLength : root.handleThickness * 0.5
         height: root.vertical ? root.handleThickness : root.handleThickness

@@ -5,7 +5,7 @@ import QtQuick.Controls
 Menu {
     id: root
 
-    padding: 6
+    padding: Style.spaceSm
     implicitWidth: 260
     // Cutlab 1.33.5: never outside the screen: kept 8 from the edges and
     // scrollable (the list clips) when there are more rows than room

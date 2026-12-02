@@ -101,7 +101,7 @@ Item {
                 Text {
                     anchors.left: parent.left
                     anchors.top: parent.top
-                    anchors.margins: 4
+                    anchors.margins: Style.spaceXs
                     color: Style.text
                     font.family: Style.font
                     font.pixelSize: Style.textLabel

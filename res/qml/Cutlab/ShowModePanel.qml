@@ -102,7 +102,7 @@ Rectangle {
                     Column {
                         anchors.left: parent.left
                         anchors.right: rowButton.left
-                        anchors.rightMargin: 12
+                        anchors.rightMargin: Style.spaceMd
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 2
 
@@ -155,7 +155,7 @@ Rectangle {
             Row {
                 width: parent.width
                 spacing: 12
-                topPadding: 8
+                topPadding: Style.spaceSm
 
                 CLButton {
                     width: (parent.width - 12) / 2

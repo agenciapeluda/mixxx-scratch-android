@@ -6,8 +6,8 @@ MenuItem {
     id: root
 
     implicitHeight: 46
-    leftPadding: 16
-    rightPadding: 16
+    leftPadding: Style.spaceLg
+    rightPadding: Style.spaceLg
 
     contentItem: Text {
         color: root.enabled ? Style.text : Style.textDim

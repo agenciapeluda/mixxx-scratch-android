@@ -92,7 +92,7 @@ Item {
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        color: button.on ? "#ffffff" : Style.text
+                        color: button.on ? Style.white : Style.text
                         font.family: Style.font
                         font.pixelSize: Math.max(11, Math.min(18, button.width * 0.2))
                         font.weight: Font.Bold
@@ -114,7 +114,7 @@ Item {
                                 width: 3
                                 height: 4 + 2 * index
                                 radius: 1
-                                color: index < root.bars ? "#ffffff" : Qt.rgba(1, 1, 1, 0.25)
+                                color: index < root.bars ? Style.white : Qt.rgba(1, 1, 1, 0.25)
                             }
                         }
                     }

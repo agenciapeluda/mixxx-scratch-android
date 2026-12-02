@@ -64,9 +64,9 @@ Item {
         id: cover
 
         anchors.top: parent.top
-        anchors.topMargin: 6
+        anchors.topMargin: Style.spaceSm
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 6
+        anchors.bottomMargin: Style.spaceSm
         x: root.coverOnRight ? root.width - width - 8 : 8
         width: height
         radius: Style.radiusControl
@@ -113,7 +113,7 @@ Item {
 
             anchors.left: parent.left
             anchors.right: keyText.left
-            anchors.rightMargin: 8
+            anchors.rightMargin: Style.spaceSm
             y: parent.height * 0.08
             color: Style.textSecondary
             elide: Text.ElideRight
@@ -194,7 +194,7 @@ Item {
         }
         DropCountdown {
             anchors.right: timeText.left
-            anchors.rightMargin: 8
+            anchors.rightMargin: Style.spaceSm
             anchors.verticalCenter: timeText.verticalCenter
             bars: trackSections.barsToDrop
             beat: beatActive.value > 0
@@ -216,7 +216,7 @@ Item {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.top: title.bottom
-            anchors.topMargin: 4
+            anchors.topMargin: Style.spaceXs
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 8
 

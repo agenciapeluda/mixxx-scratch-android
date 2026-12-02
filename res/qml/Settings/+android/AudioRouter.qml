@@ -3,6 +3,7 @@ import QtQuick 2
 import QtQuick.Controls
 import QtQuick.Layouts
 import "../Theme"
+import "../Cutlab" as Cutlab
 
 Rectangle {
     id: root
@@ -429,7 +430,7 @@ Rectangle {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.margins: 15
                 color: '#5a5f75'
-                font.pixelSize: 13
+                font.pixelSize: Cutlab.Style.textBody
                 text: qsTr("Inputs")
             }
             ListView {
@@ -564,7 +565,7 @@ Rectangle {
                     elide: Text.ElideRight
                     Layout.minimumWidth: 0
                     color: Theme.white
-                    font.pixelSize: 13
+                    font.pixelSize: Cutlab.Style.textBody
                     text: qsTr("Multi-Soundcard Synchronization")
                 }
                 Item {
@@ -590,7 +591,7 @@ Rectangle {
                 Layout.alignment: Qt.AlignHCenter
                 Layout.margins: 15
                 color: '#5a5f75'
-                font.pixelSize: 13
+                font.pixelSize: Cutlab.Style.textBody
                 text: qsTr("Outputs")
             }
             ListView {

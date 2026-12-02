@@ -24,7 +24,7 @@ Popup {
     parent: Overlay.overlay
     anchors.centerIn: Overlay.overlay
     modal: true
-    padding: 16
+    padding: Style.spaceLg
     margins: Style.spaceSm
     width: Math.min(parent ? parent.width - 32 : 320, 340)
     height: Math.min(implicitHeight, parent ? parent.height - 2 * Style.spaceSm : implicitHeight)

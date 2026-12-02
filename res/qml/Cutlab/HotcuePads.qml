@@ -22,7 +22,7 @@ Item {
     property int picking: 0
     readonly property real barHeight: Style.padBar(height)
     readonly property real sampleRate: Math.max(8000, rate.value)
-    readonly property var swatchColors: ["#ffb547", "#ff4d5e", "#ff6fb5", "#2bd67b", "#00c2d8", "#4d8bff", "#8b85ff", "#ffe066"]
+    readonly property var swatchColors: [Style.warning, Style.danger, "#ff6fb5", Style.ok, "#00c2d8", "#4d8bff", "#8b85ff", "#ffe066"]
 
     function timeText(position) {
         // The position is in samples (two channels)
@@ -71,7 +71,7 @@ Item {
             if (type === "intro" && first >= 0) {
                 seconds = first;
             }
-            marks.push({seconds: seconds, color: type === "intro" ? "#00c2d8" : (type === "drop" ? "#ff4d5e" : (type === "outro" ? "#8b85ff" : "#ffe066"))});
+            marks.push({seconds: seconds, color: type === "intro" ? "#00c2d8" : (type === "drop" ? Style.danger : (type === "outro" ? "#8b85ff" : "#ffe066"))});
         }
         marks.sort((a, b) => a.seconds - b.seconds);
         if (marks.length === 0 || duration.value <= 0) {
@@ -271,7 +271,7 @@ Item {
                         radius: Style.radiusControl
                         color: modelData
                         border.width: 2
-                        border.color: "#ffffff"
+                        border.color: Style.white
 
                         MouseArea {
                             anchors.fill: parent
@@ -290,7 +290,7 @@ Item {
                 radius: Style.radiusControl
                 color: Style.danger
                 border.width: 2
-                border.color: "#ffffff"
+                border.color: Style.white
 
                 Column {
                     anchors.centerIn: parent
@@ -306,7 +306,7 @@ Item {
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        color: "#ffffff"
+                        color: Style.white
                         font.family: Style.font
                         font.pixelSize: Math.max(11, root.swatch * 0.3)
                         font.weight: Font.Bold

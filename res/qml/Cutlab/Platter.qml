@@ -193,7 +193,7 @@ Item {
         anchors.right: root.mirrored ? undefined : parent.right
         anchors.left: root.mirrored ? parent.left : undefined
         anchors.bottom: parent.bottom
-        anchors.margins: 6
+        anchors.margins: Style.spaceSm
         spacing: 4
 
         CLControlButton {

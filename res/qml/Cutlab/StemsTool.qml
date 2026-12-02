@@ -211,7 +211,7 @@ Item {
                     id: partFader
 
                     anchors.top: partPad.bottom
-                    anchors.topMargin: 6
+                    anchors.topMargin: Style.spaceSm
                     anchors.bottom: parent.bottom
                     anchors.horizontalCenter: parent.horizontalCenter
                     width: Math.min(54, parent.width - 8)

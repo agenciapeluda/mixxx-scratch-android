@@ -278,9 +278,9 @@ Rectangle {
                     }
                     Column {
                         anchors.left: folderIcon.right
-                        anchors.leftMargin: 12
+                        anchors.leftMargin: Style.spaceMd
                         anchors.right: toggle.left
-                        anchors.rightMargin: 12
+                        anchors.rightMargin: Style.spaceMd
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: 2
 
@@ -304,7 +304,7 @@ Rectangle {
                         id: toggle
 
                         anchors.right: parent.right
-                        anchors.rightMargin: 14
+                        anchors.rightMargin: Style.spaceLg
                         anchors.verticalCenter: parent.verticalCenter
                         width: 46
                         height: 28
@@ -317,7 +317,7 @@ Rectangle {
                             width: 22
                             height: 22
                             radius: Style.radiusControl
-                            color: "#ffffff"
+                            color: Style.white
 
                             Behavior on x {
                                 NumberAnimation {
@@ -439,7 +439,7 @@ Rectangle {
         id: applyButton
 
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 16
+        anchors.bottomMargin: Style.spaceLg
         anchors.horizontalCenter: parent.horizontalCenter
         width: Math.min(parent.width - 40, 640)
         height: 54
@@ -455,7 +455,7 @@ Rectangle {
     CLButton {
         anchors.top: parent.top
         anchors.right: parent.right
-        anchors.margins: 12
+        anchors.margins: Style.spaceMd
         width: 44
         height: 44
         icon: "close"
@@ -540,7 +540,7 @@ Rectangle {
         }
         ListView {
             anchors.top: pickerTop.bottom
-            anchors.topMargin: 10
+            anchors.topMargin: Style.spaceMd
             anchors.bottom: parent.bottom
             x: 12
             width: parent.width - 24

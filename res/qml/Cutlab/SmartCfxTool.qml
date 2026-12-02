@@ -27,7 +27,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: hint.top
-        anchors.margins: 8
+        anchors.margins: Style.spaceSm
         columns: 2
         rows: 2
         spacing: 8
@@ -55,7 +55,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: 8
+        anchors.margins: Style.spaceSm
         height: 36
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

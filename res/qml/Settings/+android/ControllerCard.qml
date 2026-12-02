@@ -9,6 +9,7 @@ import QtMultimedia
 import Qt5Compat.GraphicalEffects
 import ".." as Skin
 import "../Theme"
+import "../Cutlab" as Cutlab
 
 Item {
     id: root
@@ -69,7 +70,7 @@ Item {
         anchors.margins: 8
         color: '#0e0d1a'
         radius: 0
-        border.color: root.focused ? "#3429ff" : (root.knownDevice ? "#2bd67b" : "#2a2940")
+        border.color: root.focused ? "#3429ff" : (root.knownDevice ? Cutlab.Style.ok : Cutlab.Style.buttonBorder)
         border.width: root.focused ? 2 : 1
 
         Item {
@@ -110,7 +111,7 @@ Item {
                 id: nameInput
 
                 color: Theme.white
-                font.pixelSize: 14
+                font.pixelSize: Cutlab.Style.textBody
                 font.weight: Font.DemiBold
                 text: label.value
                 visible: false
@@ -131,7 +132,7 @@ Item {
                 id: labelText
 
                 color: Theme.white
-                font.pixelSize: 14
+                font.pixelSize: Cutlab.Style.textBody
                 font.weight: Font.DemiBold
                 text: label.value
                 visible: !nameInput.visible
@@ -211,7 +212,7 @@ Item {
                             Layout.alignment: Qt.AlignLeft
                             Layout.fillWidth: true
                             color: Theme.white
-                            font.pixelSize: 11
+                            font.pixelSize: Cutlab.Style.textLabel
                             text: qsTr("Vendor")
                         }
                         Text {
@@ -219,7 +220,7 @@ Item {
                             Layout.minimumWidth: 0
                             Layout.alignment: Qt.AlignRight
                             color: Theme.white
-                            font.pixelSize: 11
+                            font.pixelSize: Cutlab.Style.textLabel
                             text: modelData.vendor
                         }
                         Text {
@@ -228,7 +229,7 @@ Item {
                             Layout.alignment: Qt.AlignLeft
                             Layout.fillWidth: true
                             color: Theme.white
-                            font.pixelSize: 11
+                            font.pixelSize: Cutlab.Style.textLabel
                             text: qsTr("Product")
                         }
                         Text {
@@ -236,7 +237,7 @@ Item {
                             Layout.minimumWidth: 0
                             Layout.alignment: Qt.AlignLeft
                             color: Theme.white
-                            font.pixelSize: 11
+                            font.pixelSize: Cutlab.Style.textLabel
                             text: modelData.product
                         }
                         Text {
@@ -245,7 +246,7 @@ Item {
                             Layout.alignment: Qt.AlignLeft
                             Layout.fillWidth: true
                             color: Theme.white
-                            font.pixelSize: 11
+                            font.pixelSize: Cutlab.Style.textLabel
                             text: qsTr("Serial number")
                         }
                         Text {
@@ -253,7 +254,7 @@ Item {
                             Layout.minimumWidth: 0
                             Layout.alignment: Qt.AlignRight
                             color: Theme.white
-                            font.pixelSize: 11
+                            font.pixelSize: Cutlab.Style.textLabel
                             text: modelData.serialNumber
                         }
                         Text {
@@ -262,7 +263,7 @@ Item {
                             Layout.alignment: Qt.AlignLeft
                             Layout.fillWidth: true
                             color: Theme.white
-                            font.pixelSize: 11
+                            font.pixelSize: Cutlab.Style.textLabel
                             text: qsTr("Type")
                         }
                         Text {
@@ -270,7 +271,7 @@ Item {
                             Layout.minimumWidth: 0
                             Layout.alignment: Qt.AlignRight
                             color: Theme.white
-                            font.pixelSize: 11
+                            font.pixelSize: Cutlab.Style.textLabel
                             text: {
                                 switch (modelData.type) {
                                 case Mixxx.ControllerDevice.Type.MIDI:
@@ -305,7 +306,7 @@ Item {
             anchors.rightMargin: root.focused ? undefined : 10
             anchors.topMargin: root.focused ? undefined : 17
             color: '#ffffff'
-            font.pixelSize: 10
+            font.pixelSize: Cutlab.Style.textLabel
             font.weight: Font.Light
             text: root.editable ? qsTr("User device") : qsTr("Supported since %1").arg(modelData.sinceVersion)
 
@@ -486,7 +487,7 @@ Item {
             anchors.topMargin: root.focused ? 16 : 17
             clip: true
             currentIndex: model.indexOf(root.modelData.mapping)
-            font.pixelSize: 10
+            font.pixelSize: Cutlab.Style.textLabel
             footerItems: showAllMappings ? [] : [
                 {
                     text: qsTr("Show all mappings (MIDI/HID)..."),
@@ -509,7 +510,7 @@ Item {
                     anchors.margins: 6
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
-                    color: mappingsCombobox.currentIndex >= 0 ? Theme.deckTextColor : "#ffb547"
+                    color: mappingsCombobox.currentIndex >= 0 ? Theme.deckTextColor : Cutlab.Style.warning
                     font: mappingsCombobox.font
                     text: mappingsCombobox.currentIndex >= 0 
                           ? mappingsCombobox.model[mappingsCombobox.currentIndex]?.name 
@@ -554,7 +555,7 @@ Item {
                                 Layout.alignment: Qt.AlignLeft
                                 Layout.fillWidth: true
                                 color: Theme.white
-                                font.pixelSize: 11
+                                font.pixelSize: Cutlab.Style.textLabel
                                 text: qsTr("Author")
                             }
                             Text {
@@ -562,7 +563,7 @@ Item {
                                 Layout.alignment: Qt.AlignRight
                                 Layout.maximumWidth: 280
                                 color: Theme.white
-                                font.pixelSize: 11
+                                font.pixelSize: Cutlab.Style.textLabel
                                 text: (root.modelData.mapping?.author || 'N/A') + (root.modelData.mapping?.isUserMapping(Mixxx.Config) ? qsTr(" (edited by you)") : '')
                                 wrapMode: Text.WordWrap
                             }
@@ -572,7 +573,7 @@ Item {
                                 Layout.alignment: Qt.AlignLeft
                                 Layout.fillWidth: true
                                 color: Theme.white
-                                font.pixelSize: 11
+                                font.pixelSize: Cutlab.Style.textLabel
                                 text: qsTr("Forum Link")
                             }
                             ControllerMappingLink {
@@ -586,7 +587,7 @@ Item {
                                 Layout.alignment: Qt.AlignLeft
                                 Layout.fillWidth: true
                                 color: Theme.white
-                                font.pixelSize: 11
+                                font.pixelSize: Cutlab.Style.textLabel
                                 text: qsTr("Wiki Link")
                             }
                             ControllerMappingLink {
@@ -600,7 +601,7 @@ Item {
                                 Layout.alignment: Qt.AlignLeft | Qt.AlignTop
                                 Layout.fillWidth: true
                                 color: Theme.white
-                                font.pixelSize: 11
+                                font.pixelSize: Cutlab.Style.textLabel
                                 text: qsTr("Description")
                             }
                             Text {
@@ -608,7 +609,7 @@ Item {
                                 Layout.alignment: Qt.AlignRight
                                 Layout.maximumWidth: 280
                                 color: Theme.white
-                                font.pixelSize: 11
+                                font.pixelSize: Cutlab.Style.textLabel
                                 horizontalAlignment: Text.AlignJustify
                                 text: root.modelData.mapping?.description || 'N/A'
                                 wrapMode: Text.WordWrap
@@ -839,10 +840,10 @@ Item {
         }
 
         background: Rectangle {
-            color: "#17162a"
+            color: Cutlab.Style.raised
             radius: 0
             border.width: 1
-            border.color: "#2a2940"
+            border.color: Cutlab.Style.buttonBorder
         }
 
         ColumnLayout {
@@ -851,9 +852,9 @@ Item {
 
             Text {
                 Layout.fillWidth: true
-                color: "#f4f5fb"
+                color: Cutlab.Style.text
                 elide: Text.ElideRight
-                font.pixelSize: 16
+                font.pixelSize: Cutlab.Style.textTitle
                 font.weight: Font.Medium
                 text: qsTr("Mapeo para %1").arg(root.modelData.name || "")
             }
@@ -863,14 +864,14 @@ Item {
                 Layout.fillWidth: true
                 placeholderText: qsTr("Buscar mapeo (marca o modelo)")
                 inputMethodHints: Qt.ImhNoPredictiveText
-                color: "#f4f5fb"
-                font.pixelSize: 14
+                color: Cutlab.Style.text
+                font.pixelSize: Cutlab.Style.textBody
                 onTextChanged: mappingPicker.filter = text
                 background: Rectangle {
-                    color: "#0e0d1a"
-                    radius: 0
+                    color: Cutlab.Style.panel
+                    radius: Cutlab.Style.radiusPanel
                     border.width: 1
-                    border.color: searchField.activeFocus ? "#e6e7ee" : "#2a2940"
+                    border.color: searchField.activeFocus ? Cutlab.Style.neutral : Cutlab.Style.buttonBorder
                 }
             }
             ListView {
@@ -898,9 +899,9 @@ Item {
                         anchors.right: parent.right
                         anchors.rightMargin: 10
                         anchors.verticalCenter: parent.verticalCenter
-                        color: mappingRow.matching ? "#f4f5fb" : "#9ca1b8"
+                        color: mappingRow.matching ? Cutlab.Style.text : Cutlab.Style.textSecondary
                         elide: Text.ElideRight
-                        font.pixelSize: 14
+                        font.pixelSize: Cutlab.Style.textBody
                         text: (mappingRow.matching ? "★ " : "") + mappingRow.modelData.mapping.name
                     }
                     MouseArea {
@@ -918,8 +919,8 @@ Item {
             Text {
                 Layout.fillWidth: true
                 visible: mappingPicker.shown.length === 0
-                color: "#9ca1b8"
-                font.pixelSize: 13
+                color: Cutlab.Style.textSecondary
+                font.pixelSize: Cutlab.Style.textBody
                 horizontalAlignment: Text.AlignHCenter
                 text: qsTr("Ningún mapeo coincide con «%1»").arg(mappingPicker.filter)
             }

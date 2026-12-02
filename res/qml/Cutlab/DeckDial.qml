@@ -177,7 +177,7 @@ Item {
                     id: keyLabel
 
                     anchors.centerIn: parent
-                    color: "#ffffff"
+                    color: Style.white
                     font.family: Style.font
                     font.pixelSize: Math.max(8, Math.round(face.unit * 7.5))
                     font.weight: Font.Bold
@@ -269,7 +269,7 @@ Item {
                     height: width
                     radius: width / 2
                     antialiasing: true
-                    color: "#ffffff"
+                    color: Style.white
                     border.width: Math.max(1, width * 0.18)
                     border.color: Style.deckColor(root.group)
                 }
@@ -281,7 +281,7 @@ Item {
     // EN VIVO (the turntable through the channel) next to it
     Row {
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 4
+        anchors.bottomMargin: Style.spaceXs
         x: root.mirrored ? 8 : parent.width - width - 8
         spacing: 6
         layoutDirection: root.mirrored ? Qt.LeftToRight : Qt.RightToLeft

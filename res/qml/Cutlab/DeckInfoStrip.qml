@@ -341,7 +341,7 @@ Rectangle {
         parent: Overlay.overlay
         anchors.centerIn: Overlay.overlay
         modal: true
-        padding: 10
+        padding: Style.spaceMd
         margins: Style.spaceSm
         width: Math.min(120, parent.width - 2 * Style.spaceSm)
         height: Math.min(implicitHeight, parent.height - 2 * Style.spaceSm)

@@ -54,7 +54,7 @@ Item {
 
     Column {
         anchors.fill: parent
-        anchors.margins: 8
+        anchors.margins: Style.spaceSm
         spacing: 6
 
         // DVS on/off with the timecode quality
@@ -68,9 +68,9 @@ Item {
 
             Text {
                 anchors.left: parent.left
-                anchors.leftMargin: 16
+                anchors.leftMargin: Style.spaceLg
                 anchors.verticalCenter: parent.verticalCenter
-                color: root.dvsOn ? "#ffffff" : Style.text
+                color: root.dvsOn ? Style.white : Style.text
                 font.family: Style.font
                 font.pixelSize: Style.textTitle
                 font.weight: Font.Bold
@@ -78,7 +78,7 @@ Item {
             }
             Row {
                 anchors.right: parent.right
-                anchors.rightMargin: 16
+                anchors.rightMargin: Style.spaceLg
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 3
                 visible: root.dvsOn
@@ -93,7 +93,7 @@ Item {
                         width: 6
                         height: 8 + 5 * index
                         radius: 2
-                        color: index < root.bars ? "#ffffff" : Qt.rgba(1, 1, 1, 0.25)
+                        color: index < root.bars ? Style.white : Qt.rgba(1, 1, 1, 0.25)
                     }
                 }
             }
@@ -132,7 +132,7 @@ Item {
 
                     Text {
                         anchors.centerIn: parent
-                        color: modeButton.on ? "#ffffff" : Style.text
+                        color: modeButton.on ? Style.white : Style.text
                         font.family: Style.font
                         font.pixelSize: Math.max(13, Math.min(20, modeButton.width * 0.22))
                         font.weight: Font.Bold

@@ -107,7 +107,7 @@ Rectangle {
                     id: captureLabel
 
                     anchors.centerIn: parent
-                    color: "#ffffff"
+                    color: Style.white
                     font.family: Style.font
                     font.pixelSize: root.px(15)
                     font.weight: Font.Bold

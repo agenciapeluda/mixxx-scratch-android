@@ -173,7 +173,7 @@ Category {
                 Layout.minimumWidth: 0
                 Layout.fillWidth: true
                 color: Theme.white
-                font.pixelSize: 13
+                font.pixelSize: Cutlab.Style.textBody
                 font.weight: Font.DemiBold
                 text: qsTr("Scrolling Waveforms")
             }
@@ -505,7 +505,7 @@ Category {
                 Layout.minimumWidth: 0
                 Layout.fillWidth: true
                 color: Theme.white
-                font.pixelSize: 13
+                font.pixelSize: Cutlab.Style.textBody
                 font.weight: Font.DemiBold
                 text: qsTr("Caching")
             }
@@ -563,7 +563,7 @@ Category {
                 Layout.minimumWidth: 0
                 Layout.fillWidth: true
                 color: Theme.white
-                font.pixelSize: 13
+                font.pixelSize: Cutlab.Style.textBody
                 font.weight: Font.DemiBold
                 text: qsTr("Graphics API Status")
             }
@@ -600,8 +600,8 @@ Category {
         anchors.right: parent.right
         // Grows when its buttons stack on a narrow screen, so none is cut off
         height: Math.max(58, actionRow.implicitHeight + 20)
-        color: "#0e0d1a"
-        border.color: "#1d1b33"
+        color: Cutlab.Style.panel
+        border.color: Cutlab.Style.divider
         border.width: 1
         radius: 0
 
@@ -619,8 +619,8 @@ Category {
                 Layout.preferredHeight: 34
                 Layout.preferredWidth: statusRow.implicitWidth + 24
                 radius: 10
-                color: root.dirty ? "#2e2616" : "#1d2a21"
-                border.color: root.dirty ? "#ffb547" : "#2bd67b"
+                color: root.dirty ? Cutlab.Style.warningFill : Cutlab.Style.okFill
+                border.color: root.dirty ? Cutlab.Style.warning : Cutlab.Style.ok
                 border.width: 1
 
                 FormRow {
@@ -634,16 +634,16 @@ Category {
                         Layout.minimumWidth: 0
                         text: root.dirty ? "●" : "✓"
                         font.weight: Font.DemiBold
-                        font.pixelSize: 12
-                        color: root.dirty ? "#ffb547" : "#2bd67b"
+                        font.pixelSize: Cutlab.Style.textSmall
+                        color: root.dirty ? Cutlab.Style.warning : Cutlab.Style.ok
                     }
                     Text {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: root.dirty ? qsTr("Unsaved changes") : qsTr("Waveforms saved")
                         font.weight: Font.DemiBold
-                        font.pixelSize: 11
-                        color: root.dirty ? "#ffb547" : "#2bd67b"
+                        font.pixelSize: Cutlab.Style.textLabel
+                        color: root.dirty ? Cutlab.Style.warning : Cutlab.Style.ok
                     }
                 }
             }
@@ -655,8 +655,8 @@ Category {
                 id: errorMessage
                 Layout.alignment: Qt.AlignVCenter
                 visible: text.length > 0
-                color: "#ff4d5e"
-                font.pixelSize: 11
+                color: Cutlab.Style.danger
+                font.pixelSize: Cutlab.Style.textLabel
                 text: ""
             }
 
@@ -667,8 +667,8 @@ Category {
                 Layout.preferredHeight: 38
                 Layout.preferredWidth: 140
                 radius: 10
-                color: resetMouse.pressed ? "#2e1c1c" : (resetMouse.containsMouse ? "#2e1c1c" : "#1d1b33")
-                border.color: "#ff4d5e"
+                color: resetMouse.pressed ? Cutlab.Style.dangerFill : (resetMouse.containsMouse ? Cutlab.Style.dangerFill : Cutlab.Style.divider)
+                border.color: Cutlab.Style.danger
                 border.width: 1
 
                 FormRow {
@@ -676,14 +676,14 @@ Category {
 
                     width: Math.min(implicitWidth, parent.width - 16)
                     spacing: 6
-                    Text { text: "↺"; color: "#ff4d5e"; font.pixelSize: 13; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                    Text { text: "↺"; color: Cutlab.Style.danger; font.pixelSize: Cutlab.Style.textBody; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                     Text {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: qsTr("Reset")
                         font.weight: Font.DemiBold
-                        font.pixelSize: 11
-                        color: "#ff4d5e"
+                        font.pixelSize: Cutlab.Style.textLabel
+                        color: Cutlab.Style.danger
                     }
                 }
 
@@ -704,7 +704,7 @@ Category {
                 Layout.preferredWidth: 110
                 radius: 10
                 visible: root.dirty
-                color: discardMouse.pressed ? "#424242" : (discardMouse.containsMouse ? "#1d1b33" : "#17162a")
+                color: discardMouse.pressed ? "#424242" : (discardMouse.containsMouse ? Cutlab.Style.divider : Cutlab.Style.raised)
                 border.color: "#555555"
                 border.width: 1
 
@@ -713,7 +713,7 @@ Category {
                     anchors.centerIn: parent
                     text: qsTr("Discard")
                     font.weight: Font.DemiBold
-                    font.pixelSize: 12
+                    font.pixelSize: Cutlab.Style.textSmall
                     color: "#e0e0e0"
                 }
 
@@ -735,9 +735,9 @@ Category {
                 Layout.preferredWidth: 230
                 radius: 10
                 color: root.dirty
-                       ? (saveMouse.pressed ? "#1d2a21" : (saveMouse.containsMouse ? "#2bd67b" : "#2bd67b"))
-                       : (saveMouse.pressed ? "#4a43c9" : (saveMouse.containsMouse ? "#635bff" : "#635bff"))
-                border.color: root.dirty ? "#2bd67b" : "#908aff"
+                       ? (saveMouse.pressed ? Cutlab.Style.okFill : (saveMouse.containsMouse ? Cutlab.Style.ok : Cutlab.Style.ok))
+                       : (saveMouse.pressed ? "#4a43c9" : (saveMouse.containsMouse ? Cutlab.Style.accent : Cutlab.Style.accent))
+                border.color: root.dirty ? Cutlab.Style.ok : "#908aff"
                 border.width: 1.5
 
                 FormRow {
@@ -750,8 +750,8 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: root.dirty ? "" : "✓"
-                        font.pixelSize: 13
-                        color: "#ffffff"
+                        font.pixelSize: Cutlab.Style.textBody
+                        color: Cutlab.Style.white
                     }
 
                     Text {
@@ -759,8 +759,8 @@ Category {
                         Layout.minimumWidth: 0
                         text: root.dirty ? qsTr("Save waveforms") : qsTr("Saved")
                         font.weight: Font.DemiBold
-                        font.pixelSize: 12
-                        color: "#ffffff"
+                        font.pixelSize: Cutlab.Style.textSmall
+                        color: Cutlab.Style.white
                     }
                 }
 

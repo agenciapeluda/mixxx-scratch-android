@@ -19,7 +19,7 @@ Item {
         id: faderArea
 
         anchors.left: parent.left
-        anchors.leftMargin: 8
+        anchors.leftMargin: Style.spaceSm
         width: Math.max(60, Math.min(96, root.width * 0.2))
         height: root.height
 
@@ -49,7 +49,7 @@ Item {
             id: headphones
 
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 10
+            anchors.bottomMargin: Style.spaceMd
             x: fader.x
             width: fader.width
             height: 40

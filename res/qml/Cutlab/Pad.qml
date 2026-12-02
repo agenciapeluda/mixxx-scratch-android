@@ -32,7 +32,7 @@ Rectangle {
         anchors.bottom: parent.bottom
         anchors.leftMargin: root.radius * 0.6
         anchors.rightMargin: root.radius * 0.6
-        anchors.bottomMargin: 3
+        anchors.bottomMargin: Style.spaceXs
         height: 4
         radius: 2
         color: root.padColor
@@ -41,7 +41,7 @@ Rectangle {
     Text {
         anchors.left: parent.left
         anchors.top: parent.top
-        anchors.margins: 8
+        anchors.margins: Style.spaceSm
         color: Style.textSecondary
         font.family: Style.font
         font.italic: true
@@ -68,7 +68,7 @@ Rectangle {
     Text {
         anchors.left: parent.left
         anchors.bottom: parent.bottom
-        anchors.margins: 8
+        anchors.margins: Style.spaceSm
         color: Style.textSecondary
         font.family: Style.font
         font.pixelSize: Math.max(10, Math.min(18, root.height * 0.16))

@@ -17,7 +17,7 @@ Item {
 
     Column {
         anchors.fill: parent
-        anchors.margins: 6
+        anchors.margins: Style.spaceSm
         spacing: 4
 
         Repeater {

@@ -132,9 +132,9 @@ Rectangle {
 
             LetsktchChip {
                 anchors.right: parent.right
-                anchors.rightMargin: 8
+                anchors.rightMargin: Style.spaceSm
                 anchors.top: parent.top
-                anchors.topMargin: 4
+                anchors.topMargin: Style.spaceXs
                 group: root.host.letsktchGroup
                 onStopRequested: root.host.letsktchEngine.stop(group)
             }

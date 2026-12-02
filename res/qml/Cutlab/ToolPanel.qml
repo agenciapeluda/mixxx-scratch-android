@@ -145,8 +145,8 @@ Rectangle {
 
             anchors.left: root.mirrored ? undefined : parent.left
             anchors.right: root.mirrored ? parent.right : undefined
-            anchors.leftMargin: 12
-            anchors.rightMargin: 12
+            anchors.leftMargin: Style.spaceMd
+            anchors.rightMargin: Style.spaceMd
             anchors.verticalCenter: parent.verticalCenter
             width: toolbar.height - 10
             height: width

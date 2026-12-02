@@ -52,6 +52,13 @@ QtObject {
     readonly property color playhead: "#ffffff"
     readonly property color loop: "#2bd67b"
     readonly property color danger: "#ff4d5e"
+    // Cutlab 1.33.5: the rest of the colors that were typed by hand
+    readonly property color white: "#ffffff"
+    readonly property color warning: "#ffb547"
+    // Dark grounds of a state: ok, warning, danger
+    readonly property color okFill: "#1d2a21"
+    readonly property color warningFill: "#2e2616"
+    readonly property color dangerFill: "#2e1c1c"
 
     // Cutlab 1.33.3: one grid for every block of pads (from the Figma
     // design): a bar on top and two rows of four pads under it, the same

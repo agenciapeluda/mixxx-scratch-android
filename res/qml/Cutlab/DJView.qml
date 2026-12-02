@@ -998,7 +998,7 @@ Rectangle {
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: parent.top
-        anchors.topMargin: 12
+        anchors.topMargin: Style.spaceMd
         width: Math.min(parent.width - 24, 640)
         height: 56
         radius: Style.radiusPanel
@@ -1010,9 +1010,9 @@ Rectangle {
 
         Text {
             anchors.left: parent.left
-            anchors.leftMargin: 14
+            anchors.leftMargin: Style.spaceLg
             anchors.right: bannerButtons.left
-            anchors.rightMargin: 10
+            anchors.rightMargin: Style.spaceMd
             anchors.verticalCenter: parent.verticalCenter
             wrapMode: Text.WordWrap
             maximumLineCount: 2
@@ -1026,7 +1026,7 @@ Rectangle {
             id: bannerButtons
 
             anchors.right: parent.right
-            anchors.rightMargin: 8
+            anchors.rightMargin: Style.spaceSm
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
 
@@ -1089,7 +1089,7 @@ Rectangle {
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 16
+        anchors.bottomMargin: Style.spaceLg
         width: Math.min(parent.width - 24, 640)
         height: 56
         radius: Style.radiusPanel
@@ -1101,9 +1101,9 @@ Rectangle {
 
         Text {
             anchors.left: parent.left
-            anchors.leftMargin: 14
+            anchors.leftMargin: Style.spaceLg
             anchors.right: headphonesButtons.left
-            anchors.rightMargin: 10
+            anchors.rightMargin: Style.spaceMd
             anchors.verticalCenter: parent.verticalCenter
             wrapMode: Text.WordWrap
             maximumLineCount: 2
@@ -1119,7 +1119,7 @@ Rectangle {
             id: headphonesButtons
 
             anchors.right: parent.right
-            anchors.rightMargin: 8
+            anchors.rightMargin: Style.spaceSm
             anchors.verticalCenter: parent.verticalCenter
             spacing: 8
 
@@ -1181,7 +1181,7 @@ Rectangle {
     Diagnostics {
         anchors.top: parent.top
         anchors.right: parent.right
-        anchors.margins: 8
+        anchors.margins: Style.spaceSm
         visible: root.showDiagnostics
         z: 30
         onCloseRequested: {

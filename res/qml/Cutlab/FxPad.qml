@@ -413,7 +413,7 @@ Item {
                         id: chipText
 
                         anchors.centerIn: parent
-                        color: chip.picked ? "#ffffff" : Style.text
+                        color: chip.picked ? Style.white : Style.text
                         font.family: Style.font
                         font.weight: Font.DemiBold
                         font.pixelSize: Math.max(10, Math.round(13 * root.u))
@@ -682,7 +682,7 @@ Item {
             radius: width / 2
             color: Style.deckColor(root.group)
             border.width: 3
-            border.color: "#ffffff"
+            border.color: Style.white
         }
         Text {
             anchors.left: parent.left

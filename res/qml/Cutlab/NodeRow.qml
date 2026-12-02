@@ -26,7 +26,7 @@ Rectangle {
         id: iconBox
 
         anchors.left: parent.left
-        anchors.leftMargin: 16
+        anchors.leftMargin: Style.spaceLg
         anchors.verticalCenter: parent.verticalCenter
         width: 40
         height: 40
@@ -45,9 +45,9 @@ Rectangle {
     }
     Text {
         anchors.left: iconBox.right
-        anchors.leftMargin: 14
+        anchors.leftMargin: Style.spaceLg
         anchors.right: chevron.left
-        anchors.rightMargin: 8
+        anchors.rightMargin: Style.spaceSm
         anchors.verticalCenter: parent.verticalCenter
         color: Style.text
         elide: Text.ElideRight
@@ -59,7 +59,7 @@ Rectangle {
         id: chevron
 
         anchors.right: parent.right
-        anchors.rightMargin: 16
+        anchors.rightMargin: Style.spaceLg
         anchors.verticalCenter: parent.verticalCenter
         width: 18
         height: 18
@@ -71,7 +71,7 @@ Rectangle {
     Rectangle {
         anchors.bottom: parent.bottom
         anchors.left: iconBox.right
-        anchors.leftMargin: 14
+        anchors.leftMargin: Style.spaceLg
         anchors.right: parent.right
         height: 1
         color: "#2a2a2c"

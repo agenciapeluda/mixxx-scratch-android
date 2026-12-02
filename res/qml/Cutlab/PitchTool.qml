@@ -37,8 +37,8 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: bottomBlock.top
-        anchors.margins: 8
-        anchors.bottomMargin: 6
+        anchors.margins: Style.spaceSm
+        anchors.bottomMargin: Style.spaceSm
         group: root.group
         spacing: 6
         onLoadRequested: group => root.loadRequested(group)
@@ -52,7 +52,7 @@ Item {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.margins: 8
+        anchors.margins: Style.spaceSm
         spacing: 6
 
         Row {
@@ -156,7 +156,7 @@ Item {
 
                     Text {
                         anchors.centerIn: parent
-                        color: parent.on ? "#ffffff" : Style.text
+                        color: parent.on ? Style.white : Style.text
                         font.family: Style.font
                         font.pixelSize: Style.textBody
                         font.weight: Font.Bold
@@ -191,7 +191,7 @@ Item {
                         horizontalAlignment: Text.AlignHCenter
                         fontSizeMode: Text.HorizontalFit
                         minimumPixelSize: 8
-                        color: modelData.on ? "#ffffff" : Style.text
+                        color: modelData.on ? Style.white : Style.text
                         font.family: Style.font
                         font.pixelSize: Style.textSmall
                         font.weight: Font.DemiBold

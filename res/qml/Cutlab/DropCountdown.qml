@@ -21,7 +21,7 @@ Rectangle {
         id: label
 
         anchors.centerIn: parent
-        color: root.close ? "#ffffff" : Style.sectionDrop
+        color: root.close ? Style.white : Style.sectionDrop
         font.family: Style.mono
         font.weight: Font.Bold
         font.pixelSize: Style.textLabel

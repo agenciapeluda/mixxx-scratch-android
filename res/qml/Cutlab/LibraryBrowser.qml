@@ -911,9 +911,9 @@ Rectangle {
         Column {
             visible: !root.wide
             anchors.left: backButton.right
-            anchors.leftMargin: 8
+            anchors.leftMargin: Style.spaceSm
             anchors.right: closeButton.left
-            anchors.rightMargin: 8
+            anchors.rightMargin: Style.spaceSm
             anchors.verticalCenter: parent.verticalCenter
 
             Text {
@@ -1027,7 +1027,7 @@ Rectangle {
                 radius: Math.round(8 * root.u)
                 color: current ? Style.neutralDark : (sourceMouse.pressed ? Style.raised : "transparent")
                 border.width: knob ? 2 : 0
-                border.color: current ? "#ffffff" : Style.neutral
+                border.color: current ? Style.white : Style.neutral
 
                 Row {
                     x: Math.round(10 * root.u)
@@ -1049,7 +1049,7 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: parent.width - countText.width - deckMarks.width - Math.round(24 * root.u)
                         elide: Text.ElideRight
-                        color: sourceRow.current ? "#ffffff" : Style.text
+                        color: sourceRow.current ? Style.white : Style.text
                         font.family: Style.font
                         font.weight: sourceRow.current ? Font.DemiBold : Font.Medium
                         font.pixelSize: root.fs(14)
@@ -1096,7 +1096,7 @@ Rectangle {
                     anchors.right: parent.right
                     anchors.rightMargin: Math.round(10 * root.u)
                     anchors.verticalCenter: parent.verticalCenter
-                    color: sourceRow.current ? "#ffffff" : Style.textSecondary
+                    color: sourceRow.current ? Style.white : Style.textSecondary
                     opacity: sourceRow.current ? 0.8 : 1
                     font.family: Style.mono
                     font.weight: Font.Medium
@@ -1190,7 +1190,7 @@ Rectangle {
                             id: chipLabel
 
                             anchors.centerIn: parent
-                            color: parent.on ? "#ffffff" : Style.text
+                            color: parent.on ? Style.white : Style.text
                             font.family: Style.font
                             font.weight: Font.DemiBold
                             font.pixelSize: Style.textBody
@@ -1351,7 +1351,7 @@ Rectangle {
                     id: compatText
 
                     anchors.centerIn: parent
-                    color: root.compatible ? "#ffffff" : (root.wide ? Style.text : Style.neutral)
+                    color: root.compatible ? Style.white : (root.wide ? Style.text : Style.neutral)
                     font.family: Style.font
                     font.weight: Font.DemiBold
                     font.pixelSize: root.fs(root.wide ? 13 : 12)
@@ -1405,7 +1405,7 @@ Rectangle {
 
                 visible: !root.wide
                 anchors.right: parent.right
-                anchors.rightMargin: 12
+                anchors.rightMargin: Style.spaceMd
                 anchors.verticalCenter: parent.verticalCenter
                 width: 36
                 height: 36
@@ -1533,7 +1533,7 @@ Rectangle {
                         width: Math.round(36 * root.u)
                         height: width
                         radius: Math.round(6 * root.u)
-                        color: "#2a2650"
+                        color: Style.buttonPressed
                     }
                     Column {
                         anchors.left: sugCover.right
@@ -1695,7 +1695,7 @@ Rectangle {
                 anchors.left: parent.left
                 anchors.leftMargin: Math.round(12 * root.u)
                 anchors.right: analyzeAllButton.left
-                anchors.rightMargin: 8
+                anchors.rightMargin: Style.spaceSm
                 anchors.verticalCenter: parent.verticalCenter
                 color: Style.text
                 elide: Text.ElideRight
@@ -1863,9 +1863,9 @@ Rectangle {
                         width: trackView.width
 
                         Text {
-                            leftPadding: 16
-                            topPadding: 14
-                            bottomPadding: 6
+                            leftPadding: Style.spaceLg
+                            topPadding: Style.spaceLg
+                            bottomPadding: Style.spaceSm
                             color: Style.textSecondary
                             font.family: Style.font
                             font.pixelSize: root.fs(11)
@@ -1920,7 +1920,7 @@ Rectangle {
                         iconSize: 18
                         fontSize: 14
                         highlighted: true
-                        textColor: "#ffffff"
+                        textColor: Style.white
                         onClicked: root.fillQueue()
                     }
                     Text {
@@ -2074,7 +2074,7 @@ Rectangle {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 10
+            anchors.bottomMargin: Style.spaceMd
             color: Style.textSecondary
             font.family: Style.font
             font.weight: Font.Medium
@@ -2358,8 +2358,8 @@ Rectangle {
                     id: nameField
 
                     anchors.fill: parent
-                    anchors.leftMargin: 12
-                    anchors.rightMargin: 12
+                    anchors.leftMargin: Style.spaceMd
+                    anchors.rightMargin: Style.spaceMd
                     color: Style.text
                     font.family: Style.font
                     font.pixelSize: Style.textBody
@@ -2390,7 +2390,7 @@ Rectangle {
                     text: qsTr("Crear")
                     fontSize: 14
                     highlighted: true
-                    textColor: "#ffffff"
+                    textColor: Style.white
                     onClicked: {
                         const name = nameField.text.trim() !== "" ? nameField.text.trim()
                             : (nameDialog.kind === "crate" ? qsTr("Caja %1") : qsTr("Lista %1")).arg(Qt.formatDateTime(new Date(), "dd/MM HH:mm"));
