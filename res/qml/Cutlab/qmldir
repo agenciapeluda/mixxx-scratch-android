@@ -70,7 +70,6 @@ SmartFader 1.0 SmartFader.qml
 CutlabBridge 1.0 CutlabBridge.qml
 ShowModePanel 1.0 ShowModePanel.qml
 LyricsPads 1.0 LyricsPads.qml
-LyricsRibbon 1.0 LyricsRibbon.qml
 PitchTool 1.0 PitchTool.qml
 CapturePads 1.0 CapturePads.qml
 DvsTool 1.0 DvsTool.qml

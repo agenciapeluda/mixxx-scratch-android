@@ -213,16 +213,6 @@ Rectangle {
                 }
             }
 
-            // Cutlab 1.33.5: the lyrics, always on screen (when there are)
-            LyricsRibbon {
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: 6
-                width: Math.min(parent.width - 16, 520)
-                height: implicitHeight
-                z: 3
-                visible: root.waveMode !== "vertical" && (synced && lines.length > 0)
-            }
             LetsktchChip {
                 anchors.right: parent.right
                 anchors.rightMargin: 8
