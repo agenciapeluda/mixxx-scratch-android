@@ -100,7 +100,10 @@ Rectangle {
         readonly property real padsHeight: Math.min(Math.round(height * 0.44), 26 + 4 + Math.round(padSide * 1.12) * 2 + 4)
         readonly property real panelHeight: root.toolsGroup !== "" ? Math.round(height * 0.44) : (root.host.padsBig ? padsHeight : 0)
         readonly property real stageHeight: height - rowHeight - xfaderHeight - panelHeight - root.gap * (root.panelOpen ? 3 : 2)
-        readonly property real dialSize: Math.min((width - root.gap) / 2, Math.round(stageHeight * 0.36))
+        // Cutlab 1.33.1: with a panel open (FX, tools, pads) the dials would be
+        // tiny and pile up; the waveforms take the room instead
+        readonly property bool showDials: root.horizontal && !root.panelOpen
+        readonly property real dialSize: showDials ? Math.min((width - root.gap) / 2, Math.round(stageHeight * 0.36)) : 0
 
         // ----- The waveforms (and the dials, horizontal) -----
         Item {
@@ -119,7 +122,7 @@ Rectangle {
             }
             Loader {
                 width: parent.width
-                height: parent.height - area.dialSize - root.gap
+                height: parent.height - (area.showDials ? area.dialSize + root.gap : 0)
                 active: root.horizontal
                 sourceComponent: HorizontalWaves {
                     sections1: root.sections1
@@ -136,7 +139,7 @@ Rectangle {
                 onStopRequested: root.host.letsktchEngine.stop(group)
             }
             Repeater {
-                model: root.horizontal ? ["[Channel1]", "[Channel2]"] : []
+                model: area.showDials ? ["[Channel1]", "[Channel2]"] : []
 
                 Loader {
                     id: dial

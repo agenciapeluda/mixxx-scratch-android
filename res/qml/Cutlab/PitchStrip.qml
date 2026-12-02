@@ -1,32 +1,24 @@
 import Mixxx 1.0 as Mixxx
 import QtQuick
 
-// Thin, next to the dial: the level of the deck and one fader that is the
-// tempo (BPM) or the volume of the channel (VOL), chosen with the chip on
-// top (Cutlab 1.33.1, like the pitch fader of Serato). Below it: - and +
-// (nudge of the tempo, or of the volume), the range of the pitch fader
-// (the +-16 button goes round 8, 16, 50 and 100 percent) and the key lock.
+// Thin, next to the dial: the level of the deck and one control that the chip
+// on top passes through, one tap each: BPM (fader of the tempo), VOL (fader
+// of the channel), RANGO (8, 16, 50 or 100 percent, big buttons) and KEY
+// (key lock). Below it always - and + (nudge of the tempo, or the volume).
 Item {
     id: root
 
     required property string group
     property bool mirrored: false
-    // false: the fader is the tempo, true: the volume of the channel
-    property bool volumeMode: false
+    // 0: tempo (BPM), 1: volume (VOL), 2: range of the tempo, 3: key lock
+    property int mode: 0
+    readonly property bool volumeMode: mode === 1
+    readonly property var modeNames: ["BPM", "VOL", qsTr("RANGO"), "KEY"]
 
-    readonly property real cell: Math.max(22, Math.min(30, root.width * 0.62))
+    readonly property real cell: Math.max(36, Math.min(48, root.width * 0.8))
     readonly property var ranges: [0.08, 0.16, 0.5, 1.0]
     readonly property color accent: Style.deckColor(root.group)
 
-    function stepRange() {
-        let next = 0;
-        for (let i = 0; i < ranges.length; ++i) {
-            if (Math.abs(ranges[i] - rateRange.value) < 0.001) {
-                next = (i + 1) % ranges.length;
-            }
-        }
-        rateRange.value = ranges[next];
-    }
     function nudge(direction) {
         if (root.volumeMode) {
             volume.parameter = Math.max(0, Math.min(1, volume.parameter + direction * 0.05));
@@ -74,42 +66,50 @@ Item {
     readonly property real bodyX: root.mirrored ? vu.width + 2 : 0
     readonly property real bodyWidth: root.width - vu.width - 2
 
-    // VOL | BPM
+    // The chip: passes through BPM, VOL, RANGO and KEY with each tap
     Rectangle {
         id: modeChip
 
         x: root.bodyX
         y: 0
         width: root.bodyWidth
-        height: 34
+        height: 46
         radius: 10
         color: Style.raised
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.14)
 
-        Column {
-            anchors.centerIn: parent
+        Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: 6
+            color: root.accent
+            font.family: Style.font
+            font.weight: Font.Bold
+            font.pixelSize: 12
+            text: root.modeNames[root.mode]
+        }
+        Row {
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 6
+            spacing: 4
 
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                color: root.volumeMode ? root.accent : Style.textSecondary
-                font.family: Style.font
-                font.weight: Font.Bold
-                font.pixelSize: 10
-                text: "VOL"
-            }
-            Text {
-                anchors.horizontalCenter: parent.horizontalCenter
-                color: root.volumeMode ? Style.textSecondary : root.accent
-                font.family: Style.font
-                font.weight: Font.Bold
-                font.pixelSize: 10
-                text: "BPM"
+            Repeater {
+                model: 4
+
+                Rectangle {
+                    required property int index
+
+                    width: 5
+                    height: 5
+                    radius: 2.5
+                    color: index === root.mode ? root.accent : Style.textDim
+                }
             }
         }
         MouseArea {
             anchors.fill: parent
-            onClicked: root.volumeMode = !root.volumeMode
+            onClicked: root.mode = (root.mode + 1) % 4
         }
     }
 
@@ -122,7 +122,7 @@ Item {
         width: root.bodyWidth
         height: buttons.y - y - 6
         // The control is chosen when it loads
-        sourceComponent: root.volumeMode ? volumeFader : tempoFader
+        sourceComponent: root.mode === 0 ? tempoFader : (root.mode === 1 ? volumeFader : (root.mode === 2 ? rangePage : keyPage))
     }
     Component {
         id: tempoFader
@@ -149,7 +149,80 @@ Item {
         }
     }
 
-    // - + / +-16 and key lock
+    Component {
+        id: rangePage
+
+        Column {
+            spacing: 6
+
+            Repeater {
+                model: root.ranges
+
+                Rectangle {
+                    required property real modelData
+                    readonly property bool on: Math.abs(rateRange.value - modelData) < 0.001
+
+                    width: parent.width
+                    height: Math.max(36, (faderLoader.height - 3 * 6) / 4)
+                    radius: 10
+                    color: on ? Style.activeFill : Style.raised
+                    border.width: on ? 2 : 1
+                    border.color: on ? Style.activeBorder : Qt.rgba(1, 1, 1, 0.14)
+
+                    Text {
+                        anchors.centerIn: parent
+                        color: Style.text
+                        font.family: Style.mono
+                        font.weight: Font.Bold
+                        font.pixelSize: 13
+                        text: "±" + Math.round(parent.modelData * 100)
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: rateRange.value = parent.modelData
+                    }
+                }
+            }
+        }
+    }
+    Component {
+        id: keyPage
+
+        Rectangle {
+            radius: 12
+            color: keylock.value > 0 ? root.accent : Style.raised
+            border.width: 2
+            border.color: keylock.value > 0 ? root.accent : Qt.rgba(1, 1, 1, 0.14)
+
+            Column {
+                anchors.centerIn: parent
+                spacing: 4
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    color: keylock.value > 0 ? Style.background : Style.text
+                    font.family: Style.font
+                    font.weight: Font.Bold
+                    font.pixelSize: 26
+                    text: "♪"
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    color: keylock.value > 0 ? Style.background : Style.textSecondary
+                    font.family: Style.font
+                    font.weight: Font.Bold
+                    font.pixelSize: 10
+                    text: keylock.value > 0 ? qsTr("LOCK") : qsTr("libre")
+                }
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: keylock.value = keylock.value > 0 ? 0 : 1
+            }
+        }
+    }
+
+    // + and - under every page, one over the other: wide to hit
     Column {
         id: buttons
 
@@ -158,88 +231,32 @@ Item {
         anchors.bottom: parent.bottom
         spacing: 4
 
-        Row {
-            spacing: 2
-            width: parent.width
-
-            Repeater {
-                model: [-1, 1]
-
-                Rectangle {
-                    required property int modelData
-
-                    width: (buttons.width - 2) / 2
-                    height: root.cell
-                    radius: 8
-                    color: nudgeMouse.pressed ? Style.buttonPressed : Style.raised
-                    border.width: 1
-                    border.color: Qt.rgba(1, 1, 1, 0.14)
-
-                    Text {
-                        anchors.centerIn: parent
-                        color: Style.text
-                        font.family: Style.font
-                        font.weight: Font.Bold
-                        font.pixelSize: 15
-                        text: parent.modelData < 0 ? "−" : "+"
-                    }
-                    MouseArea {
-                        id: nudgeMouse
-
-                        anchors.fill: parent
-                        onClicked: root.nudge(parent.modelData)
-                    }
-                }
-            }
-        }
-        Row {
-            spacing: 2
-            width: parent.width
+        Repeater {
+            model: [1, -1]
 
             Rectangle {
-                width: (buttons.width - 2) * 0.6
-                height: root.cell
-                radius: 8
-                color: rangeMouse.pressed ? Style.buttonPressed : Style.raised
+                required property int modelData
+
+                width: buttons.width
+                height: Math.max(34, Math.min(42, root.cell))
+                radius: 10
+                color: nudgeMouse.pressed ? Style.buttonPressed : Style.raised
                 border.width: 1
                 border.color: Qt.rgba(1, 1, 1, 0.14)
-                opacity: root.volumeMode ? 0.4 : 1
 
                 Text {
                     anchors.centerIn: parent
                     color: Style.text
-                    font.family: Style.mono
-                    font.weight: Font.Bold
-                    font.pixelSize: 9
-                    text: "±" + Math.round(rateRange.value * 100)
-                }
-                MouseArea {
-                    id: rangeMouse
-
-                    anchors.fill: parent
-                    enabled: !root.volumeMode
-                    onClicked: root.stepRange()
-                }
-            }
-            Rectangle {
-                width: (buttons.width - 2) * 0.4
-                height: root.cell
-                radius: 8
-                color: keylock.value > 0 ? root.accent : Style.raised
-                border.width: 1
-                border.color: keylock.value > 0 ? root.accent : Qt.rgba(1, 1, 1, 0.14)
-
-                Text {
-                    anchors.centerIn: parent
-                    color: keylock.value > 0 ? Style.background : Style.text
                     font.family: Style.font
                     font.weight: Font.Bold
-                    font.pixelSize: 13
-                    text: "♪"
+                    font.pixelSize: 22
+                    text: parent.modelData < 0 ? "−" : "+"
                 }
                 MouseArea {
+                    id: nudgeMouse
+
                     anchors.fill: parent
-                    onClicked: keylock.value = keylock.value > 0 ? 0 : 1
+                    onClicked: root.nudge(parent.modelData)
                 }
             }
         }

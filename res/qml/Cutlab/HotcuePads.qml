@@ -13,7 +13,7 @@ Item {
     property int count: 8
     property real spacing: 6
     // Size of a color swatch: two rows of five that always fit the pads area
-    readonly property real swatch: Math.max(22, Math.min(56, (grid.height - 3 * Math.max(4, Math.round(grid.height * 0.06))) / 2, (width - 6 * Math.max(4, Math.round(grid.height * 0.06))) / 5))
+    readonly property real swatch: Math.max(22, Math.min(56, (grid.height - 3 * Math.max(4, Math.round(grid.height * 0.06))) / 2, (width - 6 * Math.max(4, Math.round(grid.height * 0.06))) / 5.8))
     property int columns: 4
     readonly property int rows: Math.ceil(count / columns)
     // 0: bank A, 1: bank B
@@ -250,48 +250,68 @@ Item {
             group: root.group
             key: `hotcue_${Math.max(1, root.picking)}_clear`
         }
-        Grid {
+        // Squares, not circles; clearing is its own big red button on the
+        // side, easy to hit with a finger
+        Row {
             anchors.centerIn: parent
-            columns: 5
-            spacing: Math.max(4, Math.round(picker.height * 0.06))
+            spacing: Math.max(6, Math.round(picker.height * 0.08))
 
-            Repeater {
-                model: root.palette
+            Grid {
+                columns: 4
+                spacing: Math.max(4, Math.round(picker.height * 0.06))
 
-                Rectangle {
-                    required property string modelData
+                Repeater {
+                    model: root.palette
 
-                    width: root.swatch
-                    height: width
-                    radius: width / 2
-                    color: modelData
-                    border.width: 2
-                    border.color: "#ffffff"
+                    Rectangle {
+                        required property string modelData
 
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: {
-                            pickColor.value = Style.hexToRgb(parent.modelData);
-                            root.picking = 0;
+                        width: root.swatch
+                        height: width
+                        radius: 8
+                        color: modelData
+                        border.width: 2
+                        border.color: "#ffffff"
+
+                        MouseArea {
+                            anchors.fill: parent
+                            onClicked: {
+                                pickColor.value = Style.hexToRgb(parent.modelData);
+                                root.picking = 0;
+                            }
                         }
                     }
                 }
             }
             // Clear
             Rectangle {
-                width: root.swatch
-                height: width
-                radius: width / 2
-                color: "#3a1c20"
+                width: Math.round(root.swatch * 1.8)
+                height: root.swatch * 2 + Math.max(4, Math.round(picker.height * 0.06))
+                radius: 10
+                color: Style.danger
                 border.width: 2
-                border.color: Style.danger
+                border.color: "#ffffff"
 
-                Text {
+                Column {
                     anchors.centerIn: parent
-                    color: Style.danger
-                    font.pixelSize: parent.width * 0.5
-                    font.weight: Font.Bold
-                    text: "✕"
+                    spacing: 4
+
+                    Image {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        width: Math.max(18, root.swatch * 0.6)
+                        height: width
+                        source: "icons/close.svg"
+                        sourceSize.width: 96
+                        sourceSize.height: 96
+                    }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        color: "#ffffff"
+                        font.family: Style.font
+                        font.pixelSize: Math.max(11, root.swatch * 0.3)
+                        font.weight: Font.Bold
+                        text: qsTr("Borrar")
+                    }
                 }
                 MouseArea {
                     anchors.fill: parent

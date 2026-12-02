@@ -442,44 +442,6 @@ Item {
     }
     }
 
-    // ---- Fractions and HOLD ----
-    Row {
-        id: fractionRow
-
-        visible: root.page === 0
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.topMargin: 0
-        height: Math.round(44 * root.u)
-        spacing: Math.round(6 * root.u)
-
-        Repeater {
-            model: root.fractions
-
-            CLButton {
-                required property var modelData
-
-                width: (fractionRow.width - fractionRow.spacing * 7) / 8
-                height: fractionRow.height
-                radius: Math.round(10 * root.u)
-                text: root.fractionText(modelData)
-                fontSize: Math.max(10, Math.round(13 * root.u))
-                highlighted: root.fraction === modelData
-                onClicked: root.setFraction(modelData)
-            }
-        }
-        CLButton {
-            width: (fractionRow.width - fractionRow.spacing * 7) / 8
-            height: fractionRow.height
-            radius: Math.round(10 * root.u)
-            text: qsTr("HOLD")
-            fontSize: Math.max(10, Math.round(13 * root.u))
-            highlighted: root.hold
-            onClicked: root.toggleHold()
-        }
-    }
-
     readonly property bool narrow: width < 460
 
     // ---- One shots: a column on the side, a row when narrow ----
@@ -488,9 +450,9 @@ Item {
 
         visible: root.page === 0
         x: root.narrow ? 0 : root.width - width
-        y: root.narrow ? fractionRow.y - height - gap : chips.y + chips.height + gap + shotLabel.height + Math.round(8 * root.u)
+        y: root.narrow ? root.height - height - gap : chips.y + chips.height + gap + shotLabel.height + Math.round(8 * root.u)
         width: root.narrow ? root.width : Math.round(118 * root.u)
-        height: root.narrow ? Math.round(44 * root.u) : fractionRow.y - gap - y
+        height: root.narrow ? Math.round(44 * root.u) : root.height - y
         columns: root.narrow ? 4 : 1
         spacing: Math.round(8 * root.u)
 
@@ -593,7 +555,7 @@ Item {
 
         visible: root.page === 0
         anchors.top: chips.bottom
-        anchors.bottom: root.narrow ? shotColumn.top : fractionRow.top
+        anchors.bottom: root.narrow ? shotColumn.top : parent.bottom
         anchors.left: parent.left
         anchors.right: root.narrow ? parent.right : shotColumn.left
         anchors.topMargin: Math.round(12 * root.u)
