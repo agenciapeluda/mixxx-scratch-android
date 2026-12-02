@@ -167,12 +167,13 @@ QtObject {
     // The automatic hot cue colors of the original palette
     readonly property var autoCueColors: [0xc50a08, 0x32be44, 0x42d4f4, 0xf8d200, 0x0044ff, 0xaf00cc, 0xfca6d7, 0xf2f2ff]
     // Cutlab 1.33.6: the first four cues are the parts of a song, each with
-    // its own soft color; from the fifth on they are all orange. A color
+    // its own soft color (INTRO yellow, VERSO green, DROP red, OUTRO blue);
+    // from the fifth on they are all orange. A color
     // picked by hand still wins.
-    readonly property color cueIntro: "#6f9bff"
-    readonly property color cueVerse: "#e6cb6e"
+    readonly property color cueIntro: "#f0d866"
+    readonly property color cueVerse: "#6fcf8c"
     readonly property color cueDrop: "#e5645f"
-    readonly property color cueOutro: "#b08cff"
+    readonly property color cueOutro: "#6f9bff"
     readonly property color cueOrange: "#e5a050"
     readonly property var cueNames: ["INTRO", "VERSO", "DROP", "OUTRO"]
     function hotcueColor(number) {

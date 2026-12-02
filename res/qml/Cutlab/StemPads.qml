@@ -28,6 +28,14 @@ Item {
         {name: "BASS", labels: ["Bass"], color: Style.stemBassDrums},
         {name: "INST", labels: ["Other"], color: Style.stemMusic}
     ]
+    // The color of a stem is the one it has in the waveform (the one in the
+    // file); the fixed color is only for when the track has no stem there
+    function stemColor(labels, fallback) {
+        root.revision;
+        stemRepeater.count;
+        const stem = root.stemOf(labels.length > 1 ? "Other" : labels[0]);
+        return stem ? stem.color : fallback;
+    }
     // Bumped when a mute changes, so the pads read them again
     property int revision: 0
 
@@ -68,6 +76,7 @@ Item {
 
             required property int index
             required property string label
+            required property color color
             readonly property bool muted: mute.value > 0
 
             function setMuted(value) {
@@ -205,7 +214,7 @@ Item {
                     height: row.height
                     text: modelData.name
                     large: true
-                    padColor: modelData.color
+                    padColor: root.stemColor(modelData.labels, modelData.color)
                     active: pad.on
                     dimmed: !pad.on
                     enabled: pad.present
@@ -264,7 +273,7 @@ Item {
                     height: fxRow.height
                     text: modelData.name
                     large: true
-                    padColor: modelData.color
+                    padColor: root.stemColor(modelData.labels, modelData.color)
                     active: echoPad.on
                     dimmed: !echoPad.on
                     enabled: root.hasStems && root.stemsOf(modelData.labels).length > 0

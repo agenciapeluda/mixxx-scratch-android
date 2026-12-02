@@ -21,6 +21,16 @@ Item {
     readonly property int rows: Math.ceil(perPage / columns)
     // The cue whose colors are open, 0 if none
     property int picking: 0
+    readonly property var player: Mixxx.PlayerManager.getPlayer(root.group)
+    readonly property var track: root.player ? root.player.currentTrack : null
+    onTrackChanged: Qt.callLater(() => {
+        for (let i = 0; i < root.count; ++i) {
+            const pad = repeater.itemAt(i);
+            if (pad) {
+                pad.stamp();
+            }
+        }
+    })
     readonly property real sampleRate: Math.max(8000, rate.value)
     readonly property var swatchColors: [Style.warning, Style.danger, Style.huePink, Style.ok, Style.deck2, Style.hueBlue, Style.deck1, Style.hueYellow]
 
@@ -165,6 +175,23 @@ Item {
                         root.autoCues();
                     }
                 }
+
+                // A cue that is set carries its color, and the first four their
+                // name, in the cue itself, so the waveform shows them too
+                function stamp() {
+                    if (!isSet) {
+                        return;
+                    }
+                    if (Style.isAutoCueColor(colorControl.value)) {
+                        colorControl.value = Style.hexToRgb(Style.hotcueColor(number));
+                    }
+                    if (number <= 4 && root.track
+                            && Mixxx.Library.deckHotcueLabel(root.track, number) === "") {
+                        Mixxx.Library.setDeckHotcueLabel(root.track, number, Style.cueNames[number - 1]);
+                    }
+                }
+                onIsSetChanged: Qt.callLater(pad.stamp)
+                Component.onCompleted: Qt.callLater(pad.stamp)
 
                 function assign(samples) {
                     position.value = samples;
