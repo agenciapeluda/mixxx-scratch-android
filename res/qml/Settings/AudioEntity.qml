@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import ".." as Skin
 import "../Theme"
+import "../Cutlab" as Cutlab
 
 Item {
     id: root
@@ -34,7 +35,7 @@ Item {
         anchors.fill: parent
         anchors.margins: 8
         color: Theme.darkGray3
-        radius: 0
+        radius: Cutlab.Style.radiusPanel
 
         Column {
             id: gatewayColumn
@@ -54,7 +55,7 @@ Item {
                     anchors.margins: 9
                     color: Theme.white
                     elide: Text.ElideRight
-                    font.pixelSize: 15
+                    font.pixelSize: Cutlab.Style.textBody
                     fontSizeMode: Text.Fit
                     horizontalAlignment: Text.AlignHCenter
                     text: name
@@ -139,7 +140,7 @@ Item {
                                 Layout.preferredHeight: 28
                                 color: Theme.white
                                 elide: Text.ElideRight
-                                font.pixelSize: 10
+                                font.pixelSize: Cutlab.Style.textLabel
                                 fontSizeMode: Text.Fit
                                 text: node.instances == 1 ? label : `${label} #${index + 1}`
                                 verticalAlignment: Text.AlignVCenter
@@ -155,7 +156,7 @@ Item {
                                 Layout.minimumWidth: implicitWidth
                                 clip: true
                                 currentIndex: node.channelAssignation[channel.index] ?? 0
-                                font.pixelSize: 12
+                                font.pixelSize: Cutlab.Style.textSmall
                                 model: {
                                     return [...Array(node.channels.length / 2)].map((e, i) => qsTr("Ch %1 - %2").arg(i * 2 + node.channels[0] + 1).arg(i * 2 + node.channels[0] + 2));
                                 }
@@ -194,7 +195,7 @@ Item {
                             anchors.verticalCenter: inputLabel.verticalCenter
                             color: Theme.midGray
                             height: width
-                            radius: 0
+                            radius: width / 2
                             width: 15
                             z: 100
 

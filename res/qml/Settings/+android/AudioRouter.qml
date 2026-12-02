@@ -383,7 +383,7 @@ Rectangle {
 
     clip: true
     color: '#0b0a16'
-    radius: 0
+    radius: Cutlab.Style.radiusPanel
 
     onModeChanged: {
         updateHiddenConnectionCount();

@@ -62,7 +62,7 @@ ComboBox {
         color: Theme.deckTextColor
         elide: root.clip ? Text.ElideNone : Text.ElideRight
         font.family: Cutlab.Style.font
-        font.pixelSize: Cutlab.Style.textBody
+        font.pixelSize: Cutlab.Style.textSmall
         font.weight: Cutlab.Style.weightMedium
         leftPadding: 12
         text: root.displayText

@@ -49,7 +49,7 @@ Item {
         id: fontMetrics
 
         font.capitalization: Font.MixedCase
-        font.pixelSize: Cutlab.Style.textBody
+        font.pixelSize: Cutlab.Style.textSmall
     }
     Rectangle {
         id: contentList
@@ -94,7 +94,7 @@ Item {
                             color: root.selected == modelData ? Cutlab.Style.white : Cutlab.Style.textSecondary
                             elide: Text.ElideRight
                             font.family: Cutlab.Style.font
-                            font.pixelSize: Cutlab.Style.textBody
+                            font.pixelSize: Cutlab.Style.textSmall
                             font.weight: Cutlab.Style.weightMedium
                             fontSizeMode: Text.HorizontalFit
                             horizontalAlignment: Text.AlignHCenter
