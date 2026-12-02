@@ -40,12 +40,30 @@ Item {
 
     // Cutlab 1.33.5: 4 pads in view in every mode; the fifth is a swipe away
     Flickable {
+        id: dvsFlick
         anchors.fill: parent
         clip: true
         contentWidth: dvsRow.width
         contentHeight: height
         flickableDirection: Flickable.HorizontalFlick
         boundsBehavior: Flickable.StopAtBounds
+        flickDeceleration: 4000
+        maximumFlickVelocity: 2500
+
+        // Always lands on the grid: nothing is left half cut
+        readonly property real step: (root.width - 3 * root.spacing) / 4 + root.spacing
+        function snap() {
+            snapAnim.to = Math.max(0, Math.min(contentWidth - width, Math.round(contentX / step) * step))
+            snapAnim.restart()
+        }
+        onMovementEnded: snap()
+        NumberAnimation {
+            id: snapAnim
+            target: dvsFlick
+            property: "contentX"
+            duration: 180
+            easing.type: Easing.OutCubic
+        }
 
     Row {
         id: dvsRow

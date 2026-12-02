@@ -2219,7 +2219,7 @@ Rectangle {
         margins: Style.spaceSm
         modal: true
         focus: true
-        padding: 20
+        padding: Style.spaceLg
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         background: Rectangle {
             color: Style.panel
@@ -2327,7 +2327,7 @@ Rectangle {
         margins: Style.spaceSm
         modal: true
         focus: true
-        padding: 20
+        padding: Style.spaceLg
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         onOpened: nameField.forceActiveFocus()
         onClosed: Qt.inputMethod.hide()

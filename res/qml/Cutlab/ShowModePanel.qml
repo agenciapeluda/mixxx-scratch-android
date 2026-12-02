@@ -69,7 +69,7 @@ Rectangle {
                 color: Style.text
                 font.family: Style.font
                 font.weight: Font.DemiBold
-                font.pixelSize: 20
+                font.pixelSize: Style.textTitle
                 text: Mixxx.Cutlab.showMode ? qsTr("Modo show prendido") : qsTr("Modo show")
             }
             Text {

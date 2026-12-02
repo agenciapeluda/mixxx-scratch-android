@@ -145,7 +145,7 @@ Rectangle {
                 color: Style.text
                 font.family: Style.font
                 font.weight: Font.ExtraBold
-                font.pixelSize: 32
+                font.pixelSize: Style.textDisplay
                 font.letterSpacing: -0.6
                 lineHeight: 0.95
                 wrapMode: Text.WordWrap

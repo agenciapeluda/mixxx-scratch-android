@@ -96,7 +96,7 @@ Popup {
                 minimumPixelSize: 12
                 color: Style.text
                 font.family: Style.font
-                font.pixelSize: 24
+                font.pixelSize: Style.textTitle
                 font.weight: Font.Bold
                 text: (root.loaded && Mixxx.KeyUtils.keyIsValid(keyControl.value) ? Mixxx.KeyUtils.keyToString(keyControl.value) : "--")
                     + (Math.round(shiftControl.value) !== 0 ? "  " + (shiftControl.value > 0 ? "+" : "−") + Math.abs(Math.round(shiftControl.value)) : "")
