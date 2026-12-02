@@ -234,10 +234,10 @@ Rectangle {
             id: xfaderRow
 
             // Sideways it sits in the row of the buttons, between the two
-            // SYNC (where the loop used to be); if a tool panel is open it
-            // keeps the room that is left
-            readonly property real freeLeft: root.tools1 ? area.halfWidth + root.gap : area.deckUsed + root.gap
-            readonly property real freeRight: root.tools2 ? area.halfWidth + root.gap : area.deckUsed + root.gap
+            // SYNC (where the loop used to be); with a tool panel open it
+            // keeps the same room (the panel bar only takes the buttons width)
+            readonly property real freeLeft: area.deckUsed + root.gap
+            readonly property real freeRight: area.deckUsed + root.gap
 
             x: root.portrait ? 0 : freeLeft
             y: root.portrait ? area.stageHeight + root.gap : area.controlsY
@@ -383,6 +383,7 @@ Rectangle {
                     radius: Style.radiusPanel
                     group: toolsArea.modelData
                     mirrored: toolsArea.index === 1
+                    barWidth: root.portrait ? width : area.deckUsed
                     tool: toolsArea.index === 0 ? root.host.tool1 : root.host.tool2
                     onToolChanged: root.host.setTool(toolsArea.modelData, tool)
                     onCloseRequested: root.host.closeTools(toolsArea.modelData)

@@ -104,6 +104,12 @@ Category {
         key: "smart_fader"
     }
     Mixxx.ControlProxy {
+        id: smartCfxControl
+
+        group: "[Cutlab]"
+        key: "smart_cfx"
+    }
+    Mixxx.ControlProxy {
         id: xfaderReverse
 
         group: "[Mixer Profile]"
@@ -984,6 +990,41 @@ Category {
                     color: "#6e7390"
                     font.pixelSize: 10
                     text: qsTr("Smart Fader: al mover el crossfader, el tema que entra acerca su BPM al que sale, los bajos pasan de un tema al otro y el volumen va en línea recta. Funciona con el crossfader de cualquier controladora.")
+                }
+                // Cutlab 1.33.6: Smart CFX moved here from the tools panel of
+                // the decks (its tab is gone). The choice is shared by both
+                // decks: the filter alone or the effect that goes with the knob.
+                FormRow {
+                    Layout.fillWidth: true
+                    spacing: 12
+
+                    Text {
+                        elide: Text.ElideRight
+                        Layout.minimumWidth: 0
+                        Layout.preferredWidth: 90
+                        color: "#9ca1b8"
+                        font.pixelSize: 11
+                        text: qsTr("Smart CFX")
+                    }
+                    Setting.RatioChoice {
+                        options: [qsTr("solo filtro"), qsTr("eco"), qsTr("reverb"), qsTr("flanger")]
+                        selected: options[Math.max(0, Math.min(3, Math.round(smartCfxControl.value)))]
+
+                        onSelectedChanged: {
+                            const i = options.indexOf(selected);
+                            if (i >= 0 && i !== Math.round(smartCfxControl.value)) {
+                                smartCfxControl.value = i;
+                            }
+                        }
+                    }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    Layout.minimumWidth: 0
+                    wrapMode: Text.WordWrap
+                    color: "#6e7390"
+                    font.pixelSize: 10
+                    text: qsTr("Smart CFX: la perilla de filtro suma el efecto elegido cuanto más se aleja del centro. Vale para los dos decks.")
                 }
                 // [AI-generated text, Claude (Anthropic) — end]
             }

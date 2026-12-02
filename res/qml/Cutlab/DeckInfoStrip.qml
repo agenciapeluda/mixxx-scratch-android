@@ -242,7 +242,7 @@ Rectangle {
 
         // Cutlab 1.33.6: as in 1.33.0, a fixed size at the edge of the strip
         // (it only shrinks when the room is short), never growing toward the time
-        readonly property real cell: Math.max(Math.round(28 * root.u), Math.min(Math.round(42 * root.u), root.loopFree / 3.4))
+        readonly property real cell: Math.max(Math.round(28 * root.u), Math.min(Math.round(42 * root.u), root.loopFree / 3.8))
         readonly property real cellHeight: root.height - 6
 
         anchors.verticalCenter: parent.verticalCenter
@@ -274,32 +274,30 @@ Rectangle {
             }
         }
         Item {
-            width: Math.round(loopRow.cell * 1.33)
+            width: Math.round(loopRow.cell * 1.5)
             height: loopRow.cellHeight
 
-            // Icon and size side by side: two digits (16, 32) or 1/2 never
-            // fight the icon for its small inside
-            Row {
+            // The size sits inside the icon, as in the reference footer
+            Image {
                 anchors.centerIn: parent
-                spacing: Style.spaceSm
-
-                Image {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.round(36 * root.u)
-                    height: width
-                    source: loopEnabled.value > 0 ? "icons/loop_on.svg" : "icons/loop.svg"
-                    sourceSize.width: 96
-                    sourceSize.height: 96
-                    opacity: loopEnabled.value > 0 ? 1 : 0.85
-                }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: loopEnabled.value > 0 ? Style.ok : Style.text
-                    font.family: Style.mono
-                    font.pixelSize: Math.round(18 * root.u)
-                    font.weight: Style.weightBold
-                    text: Style.beatsText(loopSize.value)
-                }
+                width: Math.min(Math.round(46 * root.u), loopRow.cellHeight)
+                height: width
+                source: loopEnabled.value > 0 ? "icons/loop_on.svg" : "icons/loop.svg"
+                sourceSize.width: 96
+                sourceSize.height: 96
+                opacity: loopEnabled.value > 0 ? 1 : 0.85
+            }
+            Text {
+                anchors.centerIn: parent
+                width: Math.round(30 * root.u)
+                horizontalAlignment: Text.AlignHCenter
+                color: loopEnabled.value > 0 ? Style.ok : Style.text
+                font.family: Style.mono
+                font.pixelSize: Math.round(14 * root.u)
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: 8
+                font.weight: Style.weightBold
+                text: Style.beatsText(loopSize.value)
             }
             MouseArea {
                 anchors.fill: parent

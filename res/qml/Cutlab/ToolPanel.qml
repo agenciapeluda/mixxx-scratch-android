@@ -13,15 +13,18 @@ Rectangle {
     // filter)
     // 1.32.10: only Tono (1), FX (3) and Mezcla (4) are shown; stems, cues
     // and loops live in the pads below
-    // 1.33: Controles (4), FX (3), Samples (1), Smart CFX (5) and DVS (6)
+    // 1.33: Controles (4), FX (3), Samples (1) and DVS (6). Smart CFX (5) is
+    // chosen in Settings → Turntables since 1.33.6
     property int tool: 4
     readonly property var tools: [
         {icon: "mixer", name: qsTr("Controles"), index: 4},
         {icon: "fx", name: qsTr("FX"), index: 3},
         {icon: "pads", name: qsTr("Samples"), index: 1},
-        {icon: "wave", name: qsTr("Smart CFX"), index: 5},
         {icon: "scratch", name: qsTr("DVS"), index: 6}
     ]
+    // Cutlab 1.33.6: the bar only takes the width of the buttons of the deck
+    // (as when the panel is closed); what is left of the row is the crossfader
+    property real barWidth: width
     signal loadSampleRequested(string group)
 
     signal closeRequested
@@ -91,9 +94,10 @@ Rectangle {
     Rectangle {
         id: toolbar
 
-        anchors.left: parent.left
-        anchors.right: parent.right
+        anchors.left: root.mirrored ? undefined : parent.left
+        anchors.right: root.mirrored ? parent.right : undefined
         anchors.bottom: parent.bottom
+        width: Math.min(root.width, root.barWidth)
         height: Math.max(56, Math.min(72, root.height * 0.18))
         color: Style.panel
         border.color: Style.divider
@@ -105,7 +109,9 @@ Rectangle {
             // (the button of the deck's tools): the tabs go on the other side
             anchors.left: root.mirrored ? parent.left : closeButton.right
             anchors.leftMargin: root.mirrored ? 12 : 12
-            spacing: 4
+            // The tabs spread over what the close button leaves
+            spacing: Math.max(4, (toolbar.width - toolbar.height - 40 - root.tools.length * tabWidth) / Math.max(1, root.tools.length - 1))
+            readonly property real tabWidth: Math.min(64, (toolbar.width - toolbar.height - 40) / root.tools.length - 4)
 
             Repeater {
                 model: root.tools
@@ -114,7 +120,7 @@ Rectangle {
                     required property int index
                     required property var modelData
 
-                    width: Math.min(64, (toolbar.width - toolbar.height - 40) / root.tools.length - 4)
+                    width: parent.tabWidth
                     height: toolbar.height - 8
                     icon: modelData.icon
                     iconSize: Math.min(30, height * 0.55)
