@@ -110,7 +110,7 @@ Item {
 
                 width: bankBar.unit
                 height: bankBar.height
-                radius: 8
+                radius: 10
                 text: modelData
                 highlighted: root.bank === index
                 onClicked: {
@@ -122,7 +122,7 @@ Item {
         CLButton {
             width: bankBar.unit * 2
             height: bankBar.height
-            radius: 8
+            radius: 10
             text: root.autoLabel
             fontSize: 12
             onClicked: root.autoCues()
@@ -130,7 +130,7 @@ Item {
         CLButton {
             width: bankBar.unit
             height: bankBar.height
-            radius: 8
+            radius: 10
             icon: "pencil"
             iconSize: Math.min(20, bankBar.height * 0.5)
             lit: root.editing
@@ -231,7 +231,7 @@ Item {
         anchors.fill: grid
         visible: root.picking > 0
         z: 5
-        radius: 8
+        radius: 10
         color: "#f00b0a16"
 
         MouseArea {
@@ -268,7 +268,7 @@ Item {
 
                         width: root.swatch
                         height: width
-                        radius: 8
+                        radius: 10
                         color: modelData
                         border.width: 2
                         border.color: "#ffffff"

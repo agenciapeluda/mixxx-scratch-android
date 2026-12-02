@@ -74,7 +74,7 @@ Popup {
         // Top navigation bar with Back / Title / Close button
         Rectangle {
             Layout.fillWidth: true
-            Layout.preferredHeight: 44
+            Layout.preferredHeight: 52
             color: root.headerColor
             radius: 6
 
@@ -87,8 +87,8 @@ Popup {
                 Item {
                     id: backButton
 
-                    Layout.preferredHeight: 36
-                    Layout.preferredWidth: 44
+                    Layout.preferredHeight: 44
+                    Layout.preferredWidth: 52
 
                     Image {
                         anchors.centerIn: parent
@@ -120,8 +120,8 @@ Popup {
                 }
 
                 Item {
-                    Layout.preferredWidth: 44
-                    Layout.preferredHeight: 36
+                    Layout.preferredWidth: 52
+                    Layout.preferredHeight: 44
                     visible: !root.narrow
 
                     Image {
@@ -153,8 +153,8 @@ Popup {
                 Layout.preferredWidth: root.narrow ? parent.width : Math.min(240, Math.max(170, Math.floor(parent.width * 0.24)))
                 visible: !root.narrow || !root.showingPage
                 border.color: "transparent"
-                color: "#161617"
-                radius: 10
+                color: "#0e0d1a"
+                radius: 12
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -251,9 +251,11 @@ Popup {
 
                             readonly property bool isSelected: ListView.isCurrentItem
 
-                            color: isSelected && !root.narrow ? "#2b2b2e" : (tapArea.pressed ? "#242426" : "transparent")
-                            height: 46
-                            radius: 8
+                            color: isSelected && !root.narrow ? "#005566" : (tapArea.pressed ? "#2a2650" : "transparent")
+                            border.width: isSelected && !root.narrow ? 2 : 0
+                            border.color: "#00c2d8"
+                            height: 54
+                            radius: 10
                             width: ListView.view.width
 
                             // Accent bar of the selected category
@@ -264,7 +266,7 @@ Popup {
                                 height: 22
                                 radius: 1.5
                                 color: "#e6e7ee"
-                                visible: categoryDelegate.isSelected && !root.narrow
+                                visible: false
                             }
 
                             RowLayout {

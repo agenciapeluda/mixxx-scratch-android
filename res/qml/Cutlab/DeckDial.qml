@@ -216,9 +216,13 @@ Item {
             }
             // The track's own tempo and the pitch
             Text {
+                id: origText
+
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.top: tempo.bottom
                 anchors.topMargin: face.unit * 1
+                // 1.33.3: not over the time when the dial is small
+                visible: y + height + 2 <= timeLeft.y
                 color: Math.abs(root.pitch) >= 0.05 ? "#4a43d6" : "#6a6a70"
                 font.family: Style.font
                 font.features: {"tnum": 1}
@@ -231,6 +235,8 @@ Item {
 
             // Time left, at the bottom
             Text {
+                id: timeLeft
+
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.bottom: parent.bottom
                 anchors.bottomMargin: Math.round(face.unit * 11)

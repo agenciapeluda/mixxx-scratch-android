@@ -140,6 +140,8 @@ Item {
 
             anchors.right: parent.right
             anchors.baseline: artist.baseline
+            width: Math.min(implicitWidth, parent.width * 0.34)
+            elide: Text.ElideRight
             color: Style.keyColor(text.replace("♪ ", "").split(" ")[0])
             font.family: Style.font
             font.pixelSize: artist.font.pixelSize

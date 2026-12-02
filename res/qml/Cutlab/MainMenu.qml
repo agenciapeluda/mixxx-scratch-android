@@ -48,11 +48,15 @@ Popup {
 
     parent: Overlay.overlay
     anchors.centerIn: Overlay.overlay
-    width: Math.min(parent ? parent.width - 24 : 660, 660)
-    height: Math.min(parent ? parent.height - 24 : 400, content.implicitHeight + topPadding + bottomPadding)
+    // Cutlab 1.33.3: the whole screen, laid out like the Figma menu: one
+    // size for every button, three columns, nothing to scroll
+    width: parent ? parent.width : 660
+    height: parent ? parent.height : 400
     modal: true
     focus: true
-    padding: 16
+    padding: 0
+    // Figma px (2316 x 1080) to screen
+    readonly property real u: parent ? (root.portrait ? parent.width / 760 : Math.min(parent.width / 2316, parent.height / 1080)) : 0.4
     onOpened: root.current = -1
     enter: Transition {
         NumberAnimation {
@@ -82,10 +86,7 @@ Popup {
         color: Qt.rgba(0.03, 0.02, 0.06, 0.72)
     }
     background: Rectangle {
-        color: Style.panel
-        radius: 22
-        border.width: 1
-        border.color: Qt.rgba(1, 1, 1, 0.08)
+        color: Style.background
     }
 
     // A button of the menu: lit when on, ringed when the knob is on it
@@ -100,10 +101,10 @@ Popup {
         property color onColor: Style.neutral
         readonly property real textRoom: width - (icon !== "" ? 38 : 12)
 
-        radius: 12
+        radius: Math.round(18 * root.u)
         readonly property bool plain: onColor === Style.neutral
         color: buttonMouse.pressed ? Style.buttonPressed : (on ? (plain ? Style.activeFill : Qt.rgba(onColor.r, onColor.g, onColor.b, 0.22)) : Style.raised)
-        border.width: root.currentKey === key ? 2 : (on ? 2 : 1)
+        border.width: root.currentKey === key ? 3 : (on ? 3 : 2)
         border.color: root.currentKey === key ? Style.text : (on ? (plain ? Style.activeBorder : onColor) : Style.buttonBorder)
 
         Row {
@@ -129,8 +130,8 @@ Popup {
                     minimumPixelSize: 9
                     color: Style.text
                     font.family: Style.font
-                    font.pixelSize: 14
-                    font.weight: Font.Bold
+                    font.pixelSize: Math.max(12, Math.round(30 * root.u))
+                    font.weight: Font.Medium
                     text: button.title
                 }
                 Text {
@@ -152,201 +153,226 @@ Popup {
         }
     }
 
-    // [AI-generated text, Claude (Anthropic) — start]
-    // Cutlab 1.32.1: one grid for the whole menu. Every row has the same
-    // label column on the left and the same area for its buttons, so the
-    // buttons of all rows start and end at the same place.
-    // [AI-generated text, Claude (Anthropic) — end]
-    readonly property real labelWidth: content.width > 520 ? 86 : 64
-    readonly property real gap: 8
-    readonly property real area: content.width - root.labelWidth - root.gap
-    function cell(count) {
-        return (root.area - root.gap * (count - 1)) / count;
+    readonly property real btnH: Math.round((root.portrait ? 52 : 88) * root.u * (root.portrait ? 1.0 : 1.0))
+    readonly property real colGap: Math.round(12 * root.u)
+    readonly property bool showWaveExtended: !root.portrait
+
+    // Sections, in Figma px: label at (x, y), buttons 40 px under it
+    readonly property var sections: [
+        {label: qsTr("RÁPIDO"), x: 60, y: 130, cols: 2, w: 344, items: [
+            {key: "record", title: root.recording ? qsTr("Grabando") : qsTr("Grabar")},
+            {key: "autodj", title: qsTr("Auto DJ")},
+            {key: "quantize", title: qsTr("Quantize")},
+            {key: "showmode", title: qsTr("Modo show")}]},
+        {label: qsTr("ONDA"), x: 60, y: 390, cols: root.showWaveExtended ? 3 : 2, w: root.showWaveExtended ? 225 : 344, items: [
+            {key: "wave_vertical", title: qsTr("Vertical")},
+            {key: "wave_horizontal", title: qsTr("Horizontal")}].concat(root.showWaveExtended ? [{key: "wave_extended", title: qsTr("Extendida")}] : [])},
+        {label: qsTr("PLATO"), x: 60, y: 550, cols: 2, w: 344, items: [
+            {key: "look_dial", title: qsTr("Dial")},
+            {key: "look_platter", title: qsTr("Bandeja")},
+            {key: "zoom_out", title: qsTr("Zoom −")},
+            {key: "zoom_in", title: qsTr("Zoom +")}]},
+        {label: qsTr("BIBLIOTECA Y VISTA"), x: 820, y: 130, cols: 2, w: 344, items: [
+            {key: "library", title: qsTr("Biblioteca")},
+            {key: "folders", title: qsTr("Carpetas")},
+            {key: "pads", title: root.waveMode === "extended" && !root.portrait ? qsTr("Pads") : qsTr("Pads grandes")},
+            {key: "stems", title: qsTr("Stems solos")}]},
+        {label: qsTr("AYUDA"), x: 820, y: 390, cols: 2, w: 344, items: [
+            {key: "diagnostics", title: qsTr("Diagnóstico")},
+            {key: "sharelog", title: qsTr("Compartir log")}]},
+        {label: qsTr("CONFIGURACIÓN"), x: 820, y: 550, cols: 1, w: 700, items: [
+            {key: "settings", title: qsTr("Ajustes")}]}
+    ]
+
+    function isOn(key) {
+        switch (key) {
+        case "record": return root.recording;
+        case "quantize": return root.quantize;
+        case "showmode": return Mixxx.Cutlab.showMode;
+        case "stems": return root.stemsAuto;
+        case "diagnostics": return root.diagnostics;
+        case "pads": return !root.padsHidden && root.waveMode === "extended" && !root.portrait;
+        case "wave_vertical": case "wave_horizontal": case "wave_extended":
+            return root.waveMode === key.substring(5) || (root.portrait && root.waveMode === "extended" && key === "wave_horizontal");
+        case "look_dial": case "look_platter":
+            return root.deckLook === key.substring(5);
+        default: return false;
+        }
     }
 
-    component RowLabel: Text {
-        width: root.labelWidth
-        anchors.verticalCenter: parent ? parent.verticalCenter : undefined
-        color: Style.textSecondary
-        font.family: Style.font
-        font.pixelSize: 11
-        font.weight: Font.DemiBold
-        font.letterSpacing: 0.8
-        elide: Text.ElideRight
-    }
+    contentItem: Item {
+        // Title and close
+        Text {
+            x: Math.round(60 * root.u)
+            y: Math.round(30 * root.u)
+            color: Style.text
+            font.family: Style.font
+            font.pixelSize: Math.max(20, Math.round(48 * root.u))
+            font.weight: Font.Bold
+            text: qsTr("Menú")
+        }
+        Rectangle {
+            x: Math.round((root.portrait ? 760 - 60 - 110 : 2150) * root.u)
+            y: Math.round(30 * root.u)
+            width: Math.round(110 * root.u)
+            height: Math.round(80 * root.u)
+            radius: Math.round(18 * root.u)
+            color: closeMouse.pressed ? Style.buttonPressed : Style.raised
+            border.width: 2
+            border.color: Style.buttonBorder
 
-    contentItem: Flickable {
-        clip: true
-        contentWidth: width
-        contentHeight: content.implicitHeight
-        boundsBehavior: Flickable.StopAtBounds
-
-        Column {
-            id: content
-
-            width: parent.width
-            spacing: 10
-
-            // The mark
-            Row {
-                height: 34
-                spacing: 8
-
-                Image {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 28
-                    height: 28
-                    source: root.recording ? "icons/cutlab_mark_rec.svg" : "icons/cutlab_mark.svg"
-                    sourceSize.width: 96
-                    sourceSize.height: 96
-                }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Style.text
-                    font.family: Style.font
-                    font.pixelSize: 20
-                    font.weight: Font.ExtraBold
-                    font.letterSpacing: -0.6
-                    text: "cutlab"
-                }
+            Image {
+                anchors.centerIn: parent
+                width: Math.round(44 * root.u)
+                height: width
+                source: "icons/close.svg"
+                sourceSize.width: 88
+                sourceSize.height: 88
             }
+            MouseArea {
+                id: closeMouse
 
-            // The quick toggles
-            Row {
-                height: 52
-                spacing: root.gap
+                anchors.fill: parent
+                onClicked: root.close()
+            }
+        }
 
-                RowLabel {
-                    text: qsTr("RÁPIDO")
+        // Landscape: the sections where the design puts them
+        Repeater {
+            model: root.portrait ? [] : root.sections
+
+            Item {
+                id: section
+
+                required property var modelData
+
+                x: Math.round(modelData.x * root.u)
+                y: Math.round(modelData.y * root.u)
+
+                Text {
+                    color: Style.textDim
+                    font.family: Style.font
+                    font.pixelSize: Math.max(10, Math.round(24 * root.u))
+                    font.weight: Font.DemiBold
+                    font.letterSpacing: 0.8
+                    text: section.modelData.label
                 }
                 Repeater {
-                    model: [
-                        {key: "record", icon: "rec", title: root.recording ? qsTr("Grabando") : qsTr("Grabar")},
-                        {key: "autodj", icon: "autodj", title: qsTr("Auto DJ")},
-                        {key: "quantize", icon: "", title: qsTr("Quantize")},
-                        {key: "showmode", icon: "", title: qsTr("Modo show")}
-                    ]
+                    model: section.modelData.items
 
                     MenuButton {
+                        required property int index
                         required property var modelData
 
-                        width: root.cell(4)
-                        height: 52
+                        x: Math.round((index % section.modelData.cols) * (section.modelData.w + 12) * root.u)
+                        y: Math.round((40 + Math.floor(index / section.modelData.cols) * 100) * root.u)
+                        width: Math.round(section.modelData.w * root.u)
+                        height: Math.round(88 * root.u)
                         key: modelData.key
-                        icon: modelData.icon
                         title: modelData.title
-                        on: (modelData.key === "record" && root.recording) || (modelData.key === "quantize" && root.quantize)
-                            || (modelData.key === "showmode" && Mixxx.Cutlab.showMode)
+                        on: root.isOn(modelData.key)
                         onColor: modelData.key === "record" ? Style.danger : (modelData.key === "showmode" ? Style.ok : Style.neutral)
                     }
                 }
             }
+        }
+        // The state card
+        Rectangle {
+            visible: !root.portrait
+            x: Math.round(1540 * root.u)
+            y: Math.round(130 * root.u)
+            width: Math.round(716 * root.u)
+            height: Math.round(548 * root.u)
+            radius: Math.round(24 * root.u)
+            color: Style.panel
 
-            // The waveforms
-            Row {
-                height: 44
-                spacing: root.gap
+            Column {
+                x: Math.round(24 * root.u)
+                y: Math.round(16 * root.u)
+                spacing: Math.round(24 * root.u)
 
-                RowLabel {
-                    text: qsTr("ONDA")
-                }
-                Repeater {
-                    id: waveButtons
-
-                    model: [
-                        {key: "wave_vertical", title: qsTr("Vertical")},
-                        {key: "wave_horizontal", title: qsTr("Horizontal")}
-                    ].concat(root.portrait ? [] : [{key: "wave_extended", title: qsTr("Extendida")}])
-
-                    MenuButton {
-                        required property var modelData
-
-                        width: root.cell(waveButtons.count)
-                        height: 44
-                        key: modelData.key
-                        title: modelData.title
-                        on: root.waveMode === modelData.key.substring(5) || (root.portrait && root.waveMode === "extended" && modelData.key === "wave_horizontal")
-                    }
-                }
-            }
-
-            // The decks and the zoom
-            Row {
-                height: 44
-                spacing: root.gap
-
-                RowLabel {
-                    text: qsTr("PLATO")
+                Text {
+                    color: Style.textDim
+                    font.family: Style.font
+                    font.pixelSize: Math.max(10, Math.round(26 * root.u))
+                    font.weight: Font.DemiBold
+                    text: qsTr("Estado")
                 }
                 Repeater {
                     model: [
-                        {key: "look_dial", title: qsTr("Dial")},
-                        {key: "look_platter", title: qsTr("Bandeja")},
-                        {key: "zoom_out", title: qsTr("Zoom −")},
-                        {key: "zoom_in", title: qsTr("Zoom +")}
+                        {k: "Cutlab", v: Qt.application.version},
+                        {k: qsTr("Grabación"), v: root.recording ? qsTr("grabando") : qsTr("no")},
+                        {k: qsTr("Modo show"), v: Mixxx.Cutlab.showMode ? qsTr("sí") : qsTr("no")}
                     ]
 
-                    MenuButton {
+                    Row {
                         required property var modelData
 
-                        width: root.cell(4)
-                        height: 44
-                        key: modelData.key
-                        title: modelData.title
-                        on: modelData.key.startsWith("look_") && root.deckLook === modelData.key.substring(5)
-                    }
-                }
-            }
+                        spacing: Math.round(16 * root.u)
 
-            // The rest
-            Row {
-                spacing: root.gap
-
-                RowLabel {
-                    anchors.verticalCenter: undefined
-                    topPadding: 18
-                    text: qsTr("APP")
-                }
-                // Cutlab 1.32.2: 4 columns (2 upright), Ajustes takes two
-                // places so no row is left with a hole
-                Flow {
-                    readonly property int columns: content.width > 520 ? 4 : 2
-
-                    width: root.area
-                    spacing: root.gap
-
-                    Repeater {
-                        model: [
-                            {key: "library", icon: "library", title: qsTr("Biblioteca"), detail: qsTr("Cola y listas")},
-                            {key: "folders", icon: "folder", title: qsTr("Carpetas"), detail: qsTr("Tu música")},
-                            root.waveMode === "extended" && !root.portrait ? {key: "pads", icon: "pads", title: qsTr("Pads"), detail: root.padsHidden ? qsTr("Ocultos: más onda") : qsTr("A la vista")} : {key: "pads", icon: "pads", title: qsTr("Pads grandes"), detail: qsTr("Sobre los diales")},
-                            {key: "stems", icon: "stems", title: qsTr("Stems solos"), detail: root.stemsAuto ? qsTr("Prendido") : qsTr("Apagado")},
-                            {key: "diagnostics", icon: "list", title: qsTr("Diagnóstico"), detail: root.diagnostics ? qsTr("Visible") : qsTr("Oculto")},
-                            {key: "sharelog", icon: "more", title: qsTr("Compartir log"), detail: qsTr("Para reportar fallas")},
-                            {key: "settings", icon: "settings", title: qsTr("Ajustes"), detail: qsTr("Sonido, latencia, DVS")}
-                        ]
-
-                        MenuButton {
-                            required property var modelData
-
-                            width: modelData.key === "settings" ? root.cell(parent.columns) * 2 + root.gap : root.cell(parent.columns)
-                            height: 56
-                            key: modelData.key
-                            icon: modelData.icon
-                            title: modelData.title
-                            detail: modelData.detail
-                            on: (modelData.key === "stems" && root.stemsAuto) || (modelData.key === "diagnostics" && root.diagnostics)
+                        Text {
+                            width: Math.round(176 * root.u)
+                            color: Style.textSecondary
+                            font.family: Style.font
+                            font.pixelSize: Math.max(11, Math.round(28 * root.u))
+                            text: parent.modelData.k
+                        }
+                        Text {
+                            color: Style.text
+                            font.family: Style.font
+                            font.pixelSize: Math.max(11, Math.round(28 * root.u))
+                            text: parent.modelData.v
                         }
                     }
                 }
             }
-            Text {
-                width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                color: Style.textDim
-                font.family: Style.font
-                font.pixelSize: 11
-                text: qsTr("Girá BROWSE para moverte · apretalo para elegir · LOAD cierra")
+        }
+        // Upright: the same sections one under the other, two buttons a row
+        Column {
+            visible: root.portrait
+            x: Math.round(60 * root.u)
+            y: Math.round(130 * root.u)
+            width: Math.round(640 * root.u)
+            spacing: Math.round(10 * root.u)
+
+            Repeater {
+                model: root.portrait ? root.sections : []
+
+                Column {
+                    id: pSection
+
+                    required property var modelData
+
+                    width: parent.width
+                    spacing: Math.round(6 * root.u)
+
+                    Text {
+                        color: Style.textDim
+                        font.family: Style.font
+                        font.pixelSize: Math.max(10, Math.round(22 * root.u))
+                        font.weight: Font.DemiBold
+                        text: pSection.modelData.label
+                    }
+                    Grid {
+                        columns: pSection.modelData.cols === 1 ? 1 : 2
+                        spacing: root.colGap
+
+                        Repeater {
+                            model: pSection.modelData.items
+
+                            MenuButton {
+                                required property var modelData
+
+                                width: (pSection.width - (parent.columns - 1) * root.colGap) / parent.columns
+                                height: 50
+                                key: modelData.key
+                                title: modelData.title
+                                on: root.isOn(modelData.key)
+                                onColor: modelData.key === "record" ? Style.danger : (modelData.key === "showmode" ? Style.ok : Style.neutral)
+                            }
+                        }
+                    }
+                }
             }
         }
     }
