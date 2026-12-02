@@ -47,7 +47,7 @@ Item {
         {id: "filter", name: qsTr("Filtro")},
         {id: "flanger", name: qsTr("Flanger")},
         {id: "reverb", name: qsTr("Reverb")},
-        {id: "bitcrush", name: qsTr("Bitcrush")},
+        {id: "bitcrush", name: qsTr("Crush")},
         {id: "phaser", name: qsTr("Phaser")},
         {id: "tremolo", name: qsTr("Tremolo")},
         {id: "autopan", name: qsTr("Auto-pan")},
@@ -397,7 +397,7 @@ Item {
                 readonly property bool isPreset: !isHeader && modelData.preset === true
                 readonly property bool picked: !isHeader && (isPreset ? root.activePreset === modelData.index : root.effect === modelData.id)
 
-                width: isHeader ? headerText.implicitWidth + (index > 0 ? Math.round(10 * root.u) : 0) + Math.round(6 * root.u) : chipText.implicitWidth + Math.round(26 * root.u)
+                width: isHeader ? headerText.implicitWidth + (index > 0 ? Math.round(10 * root.u) : 0) + Math.round(6 * root.u) : chipText.implicitWidth + Math.round(18 * root.u)
                 height: Math.round(36 * root.u)
 
                 Text {
