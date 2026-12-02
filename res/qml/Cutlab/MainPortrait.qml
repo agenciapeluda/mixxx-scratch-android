@@ -27,7 +27,10 @@ Rectangle {
         }
         return root.host.tools1 ? "[Channel1]" : (root.host.tools2 ? "[Channel2]" : "");
     }
-    readonly property bool panelOpen: root.toolsGroup !== "" || root.host.padsBig
+    // Cutlab 1.33.6: the zone under the waveforms is always there, the
+    // same size with the info strips or the pads in it; only the tools
+    // change what it holds. Nothing grows over the waveforms.
+    readonly property bool panelOpen: true
     readonly property real gap: 8
 
     signal libraryRequested(string group)
@@ -98,11 +101,11 @@ Rectangle {
         // waveforms. The tools keep their room
         readonly property real padSide: Math.floor(((width - root.gap) / 2 - 3 * 4) / 4)
         readonly property real padsHeight: Math.min(Math.round(height * 0.44), 26 + 4 + Math.round(padSide * 1.12) * 2 + 4)
-        readonly property real panelHeight: root.toolsGroup !== "" ? Math.round(height * 0.44) : (root.host.padsBig ? padsHeight : 0)
+        readonly property real panelHeight: root.toolsGroup !== "" ? Math.round(height * 0.44) : padsHeight
         readonly property real stageHeight: height - rowHeight - xfaderHeight - panelHeight - root.gap * (root.panelOpen ? 3 : 2)
         // Cutlab 1.33.1: with a panel open (FX, tools, pads) the dials would be
         // tiny and pile up; the waveforms take the room instead
-        readonly property bool showDials: root.horizontal && !root.panelOpen
+        readonly property bool showDials: root.horizontal && root.toolsGroup === ""
         readonly property real dialSize: showDials ? Math.min((width - root.gap) / 2, Math.round(stageHeight * 0.36)) : 0
 
         // ----- The waveforms (and the dials, horizontal) -----
@@ -216,6 +219,20 @@ Rectangle {
                 }
             }
             Repeater {
+                model: root.toolsGroup === "" && !root.host.padsBig ? ["[Channel1]", "[Channel2]"] : []
+
+                DeckInfoStrip {
+                    required property string modelData
+                    required property int index
+
+                    x: index === 0 ? 0 : panel.width - width
+                    width: (panel.width - root.gap) / 2
+                    height: panel.height
+                    group: modelData
+                    mirrored: index === 1
+                }
+            }
+            Repeater {
                 model: root.toolsGroup === "" && root.host.padsBig ? ["[Channel1]", "[Channel2]"] : []
 
                 DeckPadArea {
@@ -254,12 +271,11 @@ Rectangle {
                 id: padsButton
 
                 anchors.verticalCenter: parent.verticalCenter
-                width: 76
+                width: 56
                 height: 44
                 radius: Style.radiusSheet
-                text: qsTr("PADS")
-                fontSize: 13
-                highlighted: root.host.padsBig
+                text: root.host.padsBig ? "▼" : "▲"
+                fontSize: 14
                 onClicked: {
                     if (root.toolsGroup !== "") {
                         root.host.closeTools(root.toolsGroup);

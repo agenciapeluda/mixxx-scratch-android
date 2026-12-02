@@ -45,23 +45,13 @@ Item {
 
             Text {
                 width: parent.width
-                horizontalAlignment: Text.AlignHCenter
-                color: Style.textDim
-                font.family: Style.font
-                font.pixelSize: Style.textLabel
-                font.weight: Style.weightStrong
-                font.letterSpacing: 0.6
-                text: qsTr("PADS")
-            }
-            Text {
-                width: parent.width
                 height: 18
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 color: Style.text
                 font.family: Style.font
                 font.pixelSize: Style.textSmall
-                font.weight: Style.weightBold
+                font.weight: Style.weightMedium
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 7
                 elide: Text.ElideNone
@@ -95,7 +85,7 @@ Item {
             font.pixelSize: Style.textLabel
             font.weight: Style.weightBold
             font.letterSpacing: 0.6
-            text: qsTr("PADS · %1").arg(root.modes[root.mode])
+            text: root.modes[root.mode]
         }
         MouseArea {
             id: pickerMouse

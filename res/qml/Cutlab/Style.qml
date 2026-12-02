@@ -5,10 +5,11 @@ import QtQuick
 // Colors of the Cutlab layout: neutral grays, the Cutlab indigo as accent,
 // green for what is playing and a red playhead.
 QtObject {
-    // Inter Tight for the interface, JetBrains Mono for numbers that change
-    // while playing (BPM, time, pitch): the digits keep their width
+    // Inter Tight for the interface and for the numbers
     readonly property string font: "Inter Tight"
-    readonly property string mono: "JetBrains Mono"
+    // Cutlab 1.33.6: one family for everything, numbers included (the
+    // monospaced one is gone)
+    readonly property string mono: font
 
     readonly property color black: "#000000"
     readonly property color topBar: "#0e0d1a"
@@ -165,9 +166,17 @@ QtObject {
     readonly property var hotcueColors: ["#ff4d5e", "#ffb547", "#2bd67b", "#00c2d8", "#8b85ff", "#ff6fb5", "#ffe066", "#4d8bff"]
     // The automatic hot cue colors of the original palette
     readonly property var autoCueColors: [0xc50a08, 0x32be44, 0x42d4f4, 0xf8d200, 0x0044ff, 0xaf00cc, 0xfca6d7, 0xf2f2ff]
-    // Cutlab 1.33.1: every new cue is orange; the color is changed by hand
+    // Cutlab 1.33.6: the first four cues are the parts of a song, each with
+    // its own soft color; from the fifth on they are all orange. A color
+    // picked by hand still wins.
+    readonly property color cueIntro: "#6f9bff"
+    readonly property color cueVerse: "#e6cb6e"
+    readonly property color cueDrop: "#e5645f"
+    readonly property color cueOutro: "#b08cff"
+    readonly property color cueOrange: "#e5a050"
+    readonly property var cueNames: ["INTRO", "VERSO", "DROP", "OUTRO"]
     function hotcueColor(number) {
-        return "#ffb547";
+        return [cueIntro, cueVerse, cueDrop, cueOutro][number - 1] || cueOrange;
     }
     // Whether the color stored in a cue is only the automatic one
     function isAutoCueColor(value) {

@@ -11,6 +11,9 @@ Rectangle {
     property color padColor: "transparent"
     property bool active: false
     property bool dimmed: false
+    // Cutlab 1.33.6: names in capitals everywhere, but for notes and keys
+    // (C#m): those are letters and keep their case
+    property bool keepCase: false
     // Few big pads (SCRATCH): the name takes the room it has
     property bool large: false
     readonly property alias pressed: touch.pressed
@@ -65,8 +68,8 @@ Rectangle {
         minimumPixelSize: 10
         font.family: Style.font
         font.pixelSize: root.large ? Math.max(Style.textBody, Math.min(Style.textDisplay, root.height * 0.3, root.width * 0.2)) : Math.max(11, Math.min(18, root.height * 0.18, root.width * 0.18))
-        font.weight: root.large ? Style.weightBold : Style.weightRegular
-        text: root.text
+        font.weight: Style.weightMedium
+        text: root.keepCase ? root.text : root.text.toUpperCase()
     }
     Text {
         anchors.left: parent.left

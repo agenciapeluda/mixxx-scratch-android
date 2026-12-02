@@ -5,9 +5,10 @@ import QtQuick
 // - kept: jumps to its phrase and plays
 // - playing: tap to leave (the track carries on from where it is)
 // - hold to clear (SHIFT + pad on a controller)
-// On top: the beats of a new slot and the stem to scratch, in one row or,
-// narrow, in two. Without stems the header hides and the pads go gray with
-// "Separar" (only the progress while it separates).
+// Cutlab 1.33.6: two equal rows, all of them a finger big. On top the beats
+// of a new slot (1 2 4 8); below the four slots; on the right one tall key
+// with the stem to scratch. Without stems the pads go gray with "Separar"
+// (only the progress while it separates).
 Item {
     id: root
 
@@ -16,7 +17,6 @@ Item {
     required property var engine
     property real spacing: Style.padGap
 
-    readonly property real headerHeight: Math.max(26, Math.min(32, root.height * 0.18))
     // The blink of the playing slot
     property bool blink: true
 
@@ -28,103 +28,65 @@ Item {
         onTriggered: root.blink = !root.blink
     }
 
-    // ---- Tiempos [1 2 4 8] · Scratchear: Voz ▾ ----
-    // One row when it fits the width of the deck, else two (Tiempos on top,
-    // the stem below). Hidden when the track has no stems.
     readonly property bool hasStems: !!root.engine && root.engine.hasStems
-    // 1.32.6: always one row, so the pads keep the height; narrow, without
-    // the "Tiempos" label and with the short name of the stem
-    readonly property bool twoRows: false
-    readonly property bool narrow: root.width < 340
-    readonly property real rowHeight: root.headerHeight
+    readonly property real cellWidth: (width - 4 * spacing) / 5
+    readonly property real rowHeight: (height - spacing) / 2
 
     Item {
-        id: header
+        id: pads
 
-        width: parent.width
-        height: !root.hasStems ? 0 : (root.twoRows ? root.rowHeight * 2 + 4 : root.rowHeight)
-        visible: root.hasStems
-        clip: true
+        anchors.fill: parent
+        enabled: !!root.engine && root.engine.hasStems
 
-        Row {
-            id: beatsRow
+        // ---- Beats of a new slot ----
+        Repeater {
+            model: [1, 2, 4, 8]
 
-            width: Math.min(header.width * 0.6, (beatsLabel.visible ? beatsLabel.implicitWidth + 6 : 0) + 4 * (Math.round(root.rowHeight * 1.2) + 6))
-            height: root.rowHeight
-            spacing: 6
+            Pad {
+                required property int modelData
+                required property int index
 
-            Text {
-                id: beatsLabel
-
-                visible: !root.narrow
-                anchors.verticalCenter: parent.verticalCenter
-                color: Style.textSecondary
-                font.family: Style.font
-                font.pixelSize: Style.textSmall
-                text: qsTr("Tiempos")
+                x: index * (root.cellWidth + root.spacing)
+                y: 0
+                width: root.cellWidth
+                height: root.rowHeight
+                large: true
+                text: String(modelData)
+                active: !!root.engine && root.engine.beats === modelData
+                padColor: Style.deckColor(root.group)
+                dimmed: !pads.enabled
+                onClicked: root.engine.setBeats(modelData)
             }
+        }
+        // ---- The stem to scratch: one tall key ----
+        Pad {
+            id: stemKey
+
+            x: 4 * (root.cellWidth + root.spacing)
+            y: 0
+            width: root.cellWidth
+            height: root.height
+            large: true
+            text: (root.engine ? root.engine.stemName(root.engine.scratchStem || root.engine.stem) : "VOICE") + " ▾"
+            dimmed: !pads.enabled
+            onClicked: stemMenu.popup(stemKey, 0, stemKey.height)
+        }
+        CLMenu {
+            id: stemMenu
+
             Repeater {
-                model: [1, 2, 4, 8]
+                model: root.engine ? root.engine.stemLabels : []
 
-                CLButton {
-                    required property int modelData
+                CLMenuItem {
+                    required property string modelData
 
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.max(26, Math.min(Math.round(root.rowHeight * 1.4), (beatsRow.width - (beatsLabel.visible ? beatsLabel.implicitWidth + 6 : 0) - 6 * 4) / 4))
-                    height: root.rowHeight - 4
-                    radius: Style.radiusControl
-                    text: String(modelData)
-                    fontSize: 12
-                    fontWeight: Style.weightBold
-                    highlighted: root.engine && root.engine.beats === modelData
-                    litColor: Style.deckColor(root.group)
-                    onClicked: root.engine.setBeats(modelData)
+                    text: (root.engine.scratchStem === modelData ? "✓  " : "    ") + root.engine.stemName(modelData)
+                    onTriggered: root.engine.setStem(modelData)
                 }
             }
         }
-        CLButton {
-            id: stemButton
-
-            x: root.twoRows ? 0 : beatsRow.width + 8
-            y: root.twoRows ? root.rowHeight + 4 + 2 : 2
-            width: root.twoRows ? header.width : header.width - x
-            height: root.rowHeight - 4
-            radius: Style.radiusControl
-            text: (root.narrow ? "%1 ▾" : qsTr("Scratchear: %1 ▾")).arg(root.engine ? root.engine.stemName(root.engine.scratchStem || root.engine.stem) : qsTr("Voz"))
-            fontSize: 12
-            fontWeight: Style.weightStrong
-            onClicked: stemMenu.popup(stemButton, 0, stemButton.height)
-        }
-    }
-    CLMenu {
-        id: stemMenu
-
+        // ---- The 4 slots ----
         Repeater {
-            model: root.engine ? root.engine.stemLabels : []
-
-            CLMenuItem {
-                required property string modelData
-
-                text: (root.engine.scratchStem === modelData ? "✓  " : "    ") + root.engine.stemName(modelData)
-                onTriggered: root.engine.setStem(modelData)
-            }
-        }
-    }
-
-    // ---- The 8 slots ----
-    Grid {
-        id: pads
-
-        y: header.height > 0 ? header.height + root.spacing : 0
-        width: parent.width
-        height: parent.height - y
-        columns: 4
-        rows: 1
-        spacing: root.spacing
-        enabled: !!root.engine && root.engine.hasStems
-
-        Repeater {
-            // Cutlab 1.33: 4 big slots
             model: 4
 
             Pad {
@@ -134,8 +96,10 @@ Item {
                 readonly property var slot: root.engine ? root.engine.slots[index] : null
                 readonly property int slotState: root.engine ? root.engine.slotState(index) : 0
 
-                width: (pads.width - (pads.columns - 1) * pads.spacing) / pads.columns
-                height: (pads.height - (pads.rows - 1) * pads.spacing) / pads.rows
+                x: index * (root.cellWidth + root.spacing)
+                y: root.rowHeight + root.spacing
+                width: root.cellWidth
+                height: root.rowHeight
                 tag: String(index + 1)
                 large: true
                 text: pad.slot ? (pad.slot.b === 1 ? qsTr("1 tiempo") : qsTr("%1 tiempos").arg(pad.slot.b)) : ""

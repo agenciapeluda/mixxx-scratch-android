@@ -24,7 +24,10 @@ Rectangle {
     property int padMode1: 0
     property int padMode2: 0
     // The pads big, over the stage
+    // Portrait: the pads on show. Landscape: the pads hidden under the
+    // dials (the info strip shows), the same arrow as the extended waves
     property bool padsBig: false
+    property bool padsHiddenDial: false
     // With the extended waveforms the pads are hidden by default (▲ shows
     // them); the choice is kept
     property bool padsHiddenOnda: Mixxx.Application.configValue("[Cutlab]", "pads_hidden_onda", "1") === "1"
@@ -48,7 +51,7 @@ Rectangle {
             return qsTr("Herramienta %1").arg(toolNames[Math.max(0, Math.min(4, tool))]);
         }
         if (root.padsBig) {
-            return qsTr("Pads grandes");
+            return qsTr("Pads");
         }
         if (root.waveMode === "extended") {
             return root.padsHiddenOnda ? qsTr("Onda") : qsTr("Onda + pads");
@@ -929,7 +932,7 @@ Rectangle {
         waveMode: root.waveMode
         portrait: root.portrait
         deckLook: root.deckLook
-        padsHidden: root.padsHiddenOnda
+        padsHidden: root.portrait ? !root.padsBig : (root.waveMode === "extended" ? root.padsHiddenOnda : root.padsHiddenDial)
         quantize: quantize1.value > 0 && quantize2.value > 0
         stemsAuto: root.stemsAuto
         diagnostics: root.showDiagnostics
@@ -955,10 +958,12 @@ Rectangle {
                 toggleRecording.value = 1;
                 toggleRecording.value = 0;
             } else if (key === "pads") {
-                if (root.waveMode === "extended" && !root.portrait) {
+                if (root.portrait) {
+                    root.padsBig = !root.padsBig;
+                } else if (root.waveMode === "extended") {
                     root.setPadsHiddenOnda(!root.padsHiddenOnda);
                 } else {
-                    root.padsBig = !root.padsBig;
+                    root.padsHiddenDial = !root.padsHiddenDial;
                 }
             } else if (key === "library") {
                 root.openLibrary("");

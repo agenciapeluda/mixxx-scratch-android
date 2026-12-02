@@ -1,11 +1,13 @@
 import Mixxx 1.0 as Mixxx
 import QtQuick
 
-// The Stems pads of a deck: Voz · Batería · Bajo · Música, the four stems
-// the separation makes, no more. Two rows (Cutlab 1.33.5):
+// The Stems pads of a deck: VOICE · DRUMS · BASS · INST, the four stems
+// the separation makes, no more. Two rows (Cutlab 1.33.6):
 // - Top: tap turns the stem on or off; hold turns it off only while held.
-// - Bottom: an echo only on that stem (its own quick effect chain); tap
-//   turns it on or off and it stays where it was left.
+// - Bottom: an echo only on that stem (its own quick effect chain) and
+//   INST BREAK, which brakes drums, bass and inst but not the voice; tap
+//   turns it on or off and it stays where it was left. The track keeps
+//   running, so on coming back everything sits with the voice.
 // Gray, with "Separar", when the track has no stems.
 Item {
     id: root
@@ -21,10 +23,10 @@ Item {
     readonly property int holdMs: 300
 
     readonly property var pads: [
-        {name: qsTr("Voz"), labels: ["Vocals"], color: Style.stemVocals},
-        {name: qsTr("Batería"), labels: ["Drums"], color: Style.stemDrums},
-        {name: qsTr("Bajo"), labels: ["Bass"], color: Style.stemBassDrums},
-        {name: qsTr("Música"), labels: ["Other"], color: Style.stemMusic}
+        {name: "VOICE", labels: ["Vocals"], color: Style.stemVocals},
+        {name: "DRUMS", labels: ["Drums"], color: Style.stemDrums},
+        {name: "BASS", labels: ["Bass"], color: Style.stemBassDrums},
+        {name: "INST", labels: ["Other"], color: Style.stemMusic}
     ]
     // Bumped when a mute changes, so the pads read them again
     property int revision: 0
@@ -71,6 +73,7 @@ Item {
             function setMuted(value) {
                 mute.value = value ? 1 : 0;
             }
+            property alias level: volume.value
             onMutedChanged: ++root.revision
 
             Mixxx.ControlProxy {
@@ -79,9 +82,64 @@ Item {
                 group: `${root.prefix}_Stem${stem.index + 1}]`
                 key: "mute"
             }
+            Mixxx.ControlProxy {
+                id: volume
+
+                group: `${root.prefix}_Stem${stem.index + 1}]`
+                key: "volume"
+            }
         }
     }
 
+    // INST BREAK: drums, bass and inst brake to silence (not the voice) and
+    // come back where the track is, since it never stopped.
+    property real breakLevel: 1
+    property bool breaking: false
+    property var breakStems: []
+    function toggleBreak() {
+        if (!root.breaking) {
+            root.breakStems = root.stemsOf(["Drums", "Bass", "Other"]).map(stem => ({stem: stem, base: stem.level}));
+            root.breaking = true;
+            breakAnim.stop();
+            breakAnim.to = 0;
+            breakAnim.start();
+        } else {
+            root.breaking = false;
+            breakAnim.stop();
+            breakAnim.to = 1;
+            breakAnim.start();
+        }
+    }
+    function resetBreak() {
+        breakAnim.stop();
+        root.breakLevel = 1;
+        root.breaking = false;
+        root.breakStems = [];
+    }
+    onBreakLevelChanged: root.breakStems.forEach(item => {
+        item.stem.level = item.base * root.breakLevel;
+    })
+    onHasStemsChanged: {
+        if (!root.hasStems) {
+            root.resetBreak();
+        }
+    }
+    NumberAnimation {
+        id: breakAnim
+
+        target: root
+        property: "breakLevel"
+        duration: root.breaking ? 450 : 140
+        easing.type: root.breaking ? Easing.OutCubic : Easing.OutQuad
+    }
+
+    // The bottom row: echo on a stem, and the brake of the instruments
+    readonly property var fxPads: [
+        {name: "ECO VOICE", labels: ["Vocals"], kind: "echo", color: Style.stemVocals},
+        {name: "ECO DRUMS", labels: ["Drums"], kind: "echo", color: Style.stemDrums},
+        {name: "INST BREAK", labels: ["Drums", "Bass", "Other"], kind: "break", color: Style.stemMusic},
+        {name: "ECO INST", labels: ["Other"], kind: "echo", color: Style.stemMusic}
+    ]
     readonly property real rowHeight: (height - spacing) / 2
     readonly property int echoPreset: {
         root.revision;
@@ -153,26 +211,38 @@ Item {
             spacing: root.spacing
 
             Repeater {
-                model: root.pads
+                model: root.fxPads
 
                 Pad {
                     id: echoPad
 
                     required property var modelData
                     required property int index
-                    readonly property string rack: `[QuickEffectRack1_${root.prefix}_Stem${index + 1}]]`
-                    readonly property bool on: echoEnabled.value > 0 && echoSuper.value > 0
+                    // The rack of the stem this pad names, wherever the file puts it
+                    readonly property bool isBreak: modelData.kind === "break"
+                    readonly property var stemItem: {
+                        root.revision;
+                        root.hasStems;
+                        const list = root.stemsOf(modelData.labels);
+                        return list.length > 0 ? list[0] : null;
+                    }
+                    readonly property string rack: stemItem ? `[QuickEffectRack1_${root.prefix}_Stem${stemItem.index + 1}]]` : ""
+                    readonly property bool on: isBreak ? root.breaking : (echoEnabled.value > 0 && echoSuper.value > 0)
 
                     width: (fxRow.width - 3 * fxRow.spacing) / 4
                     height: fxRow.height
-                    text: qsTr("Eco") + " " + modelData.name
+                    text: modelData.name
                     large: true
-                    padColor: Style.activeBorder
+                    padColor: modelData.color
                     active: echoPad.on
                     dimmed: !echoPad.on
-                    enabled: root.stemsOf(modelData.labels).length > 0
+                    enabled: root.hasStems && root.stemsOf(modelData.labels).length > 0
 
                     onPressedDown: {
+                        if (echoPad.isBreak) {
+                            root.toggleBreak();
+                            return;
+                        }
                         if (echoPad.on) {
                             echoSuper.value = 0;
                             echoEnabled.value = 0;

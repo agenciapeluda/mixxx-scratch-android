@@ -319,7 +319,7 @@ Popup {
                         model: [
                             {key: "library", icon: "library", title: qsTr("Biblioteca"), detail: qsTr("Cola y listas")},
                             {key: "folders", icon: "folder", title: qsTr("Carpetas"), detail: qsTr("Tu música")},
-                            root.waveMode === "extended" && !root.portrait ? {key: "pads", icon: "pads", title: qsTr("Pads"), detail: root.padsHidden ? qsTr("Ocultos: más onda") : qsTr("A la vista")} : {key: "pads", icon: "pads", title: qsTr("Pads grandes"), detail: qsTr("Sobre los diales")},
+                            {key: "pads", icon: "pads", title: qsTr("Pads"), detail: root.padsHidden ? qsTr("Ocultos") : qsTr("A la vista")},
                             {key: "stems", icon: "stems", title: qsTr("Stems solos"), detail: root.stemsAuto ? qsTr("Prendido") : qsTr("Apagado")},
                             {key: "diagnostics", icon: "list", title: qsTr("Diagnóstico"), detail: root.diagnostics ? qsTr("Visible") : qsTr("Oculto")},
                             {key: "sharelog", icon: "more", title: qsTr("Compartir log"), detail: qsTr("Para reportar fallas")},

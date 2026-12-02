@@ -29,6 +29,7 @@ Grid {
 
             width: (root.width - (root.columns - 1) * root.spacing) / root.columns
             height: (root.height - (root.rows - 1) * root.spacing) / root.rows
+            keepCase: true
             text: loaded && track ? (track.title !== "" ? track.title : qsTr("Sample %1").arg(index + 1)) : "+"
             dimmed: !loaded
             active: play.value > 0

@@ -1,12 +1,13 @@
 import Mixxx 1.0 as Mixxx
 import QtQuick
 
-// Hot cues of a deck (Cutlab 1.33.5): 16 pads in two pages of 4x2 that
-// scroll sideways (A: 1-8, B: 9-16), with no buttons on top. An empty pad
-// shows "+" and sets the cue where the deck is; holding an empty pad fills
-// the empty ones from the structure of the track. A set pad is filled with
-// its color and shows its time; a tap jumps to it. Holding a set pad opens
-// its colors and the button to clear it.
+// Hot cues of a deck (Cutlab 1.33.6): 16 pads in two pages of 4x2 that
+// scroll sideways (A: 1-8, B: 9-16), with no buttons on top. The first
+// four are INTRO, VERSO, DROP and OUTRO, each with its color; from the
+// fifth on they are orange and carry no label. An empty pad sets the cue
+// where the deck is; holding an empty pad fills the empty ones from the
+// structure of the track. A tap on a set pad jumps to it. Holding a set pad
+// opens its colors and the button to clear it.
 Item {
     id: root
 
@@ -60,17 +61,33 @@ Item {
             if (type === "intro" && first >= 0) {
                 seconds = first;
             }
-            marks.push({seconds: seconds, color: type === "intro" ? Style.deck2 : (type === "drop" ? Style.danger : (type === "outro" ? Style.deck1 : Style.hueYellow))});
+            marks.push({seconds: seconds, type: type});
         }
         marks.sort((a, b) => a.seconds - b.seconds);
         if (marks.length === 0 || duration.value <= 0) {
             return;
         }
+        // The first four pads are the parts: intro, verse, drop, outro;
+        // what is left goes to the free pads from the fifth on
+        const slotOfType = {intro: 1, drop: 3, outro: 4};
+        const taken = {};
+        const rest = [];
+        for (let i = 0; i < marks.length; ++i) {
+            const mark = marks[i];
+            let slot = slotOfType[mark.type] || (!taken[2] ? 2 : 0);
+            const pad = slot > 0 ? repeater.itemAt(slot - 1) : null;
+            if (pad && !pad.isSet && !taken[slot]) {
+                taken[slot] = true;
+                pad.assign(Math.round(mark.seconds * root.sampleRate * 2));
+            } else {
+                rest.push(mark);
+            }
+        }
         let used = 0;
-        for (let k = 0; k < root.count && used < marks.length; ++k) {
+        for (let k = 4; k < root.count && used < rest.length; ++k) {
             const pad = repeater.itemAt(k);
             if (pad && !pad.isSet) {
-                pad.assign(Math.round(marks[used].seconds * root.sampleRate * 2), marks[used].color);
+                pad.assign(Math.round(rest[used].seconds * root.sampleRate * 2));
                 used += 1;
             }
         }
@@ -126,7 +143,10 @@ Item {
                 height: (pages.height - (root.rows - 1) * root.spacing) / root.rows
                 x: page * pages.step + (slot % root.columns) * (width + root.spacing)
                 y: Math.floor(slot / root.columns) * (height + root.spacing)
-                text: isSet ? root.timeText(position.value) : ""
+                // The first four are named for the parts of a song; the rest
+                // carry no label
+                text: pad.number <= 4 ? Style.cueNames[pad.number - 1] : ""
+                dimmed: !isSet
                 padColor: isSet ? cueColor : "transparent"
                 color: isSet ? (pressed ? Qt.lighter(cueColor, 1.25) : Qt.darker(cueColor, 1.35)) : (pressed ? Style.buttonPressed : "#1f1e36")
                 border.color: isSet ? cueColor : "#34344e"
@@ -146,9 +166,8 @@ Item {
                     }
                 }
 
-                function assign(samples, hex) {
+                function assign(samples) {
                     position.value = samples;
-                    colorControl.value = Style.hexToRgb(hex);
                 }
 
                 Mixxx.ControlProxy {

@@ -25,11 +25,18 @@ Rectangle {
     readonly property string waveMode: root.host.waveMode
     readonly property bool extended: root.waveMode === "extended"
     readonly property bool turntables: root.host.deckLook === "platter"
-    readonly property bool padsBig: root.host.padsBig && !root.extended
-    // Extended waveforms (sideways): the pads can hide, hidden by default;
-    // then each deck shows its info strip (what the dial shows) under its
-    // buttons and the waveforms take the room
-    readonly property bool padsHidden: root.extended && !root.portrait && root.host.padsHiddenOnda
+    // Cutlab 1.33.6: the same room for waveforms and dials in every view.
+    // Under the buttons of a deck there is one fixed zone; the arrow in the
+    // middle swaps what it shows: the info strip (hidden pads) or the pads.
+    // Nothing grows over the waveforms.
+    readonly property bool padsHidden: !root.portrait && (root.extended ? root.host.padsHiddenOnda : root.host.padsHiddenDial)
+    function togglePadsFooter() {
+        if (root.extended) {
+            root.host.setPadsHiddenOnda(!root.host.padsHiddenOnda);
+        } else {
+            root.host.padsHiddenDial = !root.host.padsHiddenDial;
+        }
+    }
     readonly property bool tools1: root.host.tools1
     readonly property bool tools2: root.host.tools2
     readonly property real gap: 8
@@ -110,12 +117,10 @@ Rectangle {
         // The buttons of a deck
         readonly property real deckRowHeight: Math.round(Math.max(38, Math.min(52, height * 0.12)))
         readonly property real infoHeight: Math.round(Math.max(54, Math.min(72, height * 0.16)))
-        // The pads and buttons; big pads take the stage, hidden pads leave
-        // the buttons and the info strip
-        readonly property real controlsHeight: root.padsHidden ? deckRowHeight + root.gap + infoHeight
-            : root.padsBig ? Math.round(height * 0.62)
-            : Math.round(height * (root.portrait ? 0.44 : 0.42))
-        // 1.32.6: big pads leave a strip of waveforms (no dials) above
+        // What goes under the stage: the buttons, then two rows of pads at
+        // the least a finger needs (or the info strip, in the same room)
+        readonly property real padAreaHeight: Math.max(infoHeight, 2 * Style.touchMin + 6)
+        readonly property real controlsHeight: deckRowHeight + root.gap + padAreaHeight
         readonly property real stageHeight: height - controlsHeight - root.gap - (root.portrait ? xfaderHeight + root.gap : 0)
         readonly property real controlsY: height - controlsHeight
         // Where the buttons of a deck end (4 of 5 slots of its half)
@@ -126,8 +131,8 @@ Rectangle {
         // Each half below the stage
         readonly property real halfWidth: (width - root.centerGap) / 2
         // The block of a deck on the stage: pitch strip and dial
-        readonly property real pitchWidth: root.portrait || root.padsBig ? 0 : Math.round(Math.max(46, Math.min(56, width * 0.05)))
-        readonly property real dialSize: root.extended || root.padsBig ? 0 : Math.min(stageHeight, Math.round(width * (root.portrait ? 0.27 : 0.25)))
+        readonly property real pitchWidth: root.portrait ? 0 : Math.round(Math.max(46, Math.min(56, width * 0.05)))
+        readonly property real dialSize: root.extended ? 0 : Math.min(stageHeight, Math.round(width * (root.portrait ? 0.27 : 0.25)))
         readonly property real deckBlock: pitchWidth + (root.extended ? 0 : dialSize + root.gap)
         // Where the waveforms go, between what is on each side
         readonly property real wavesLeft: root.tools1 && !root.portrait ? halfWidth + root.gap : deckBlock
@@ -148,7 +153,7 @@ Rectangle {
                 x: mirrored ? area.width - width : 0
                 width: area.deckBlock
                 height: area.stageHeight
-                visible: !root.padsBig && (root.portrait || !(mirrored ? root.tools2 : root.tools1))
+                visible: (root.portrait || !(mirrored ? root.tools2 : root.tools1))
 
                 PitchStrip {
                     visible: area.pitchWidth > 0
@@ -249,10 +254,9 @@ Rectangle {
                 width: visible ? 48 : 0
                 height: 40
                 radius: Style.radiusSheet
-                text: root.padsBig ? "▼" : "▲"
+                text: root.padsHidden ? "▲" : "▼"
                 fontSize: 14
-                highlighted: root.padsBig
-                onClicked: root.host.padsBig = !root.host.padsBig
+                onClicked: root.togglePadsFooter()
             }
             CLFader {
                 anchors.left: bigPadsUpright.right
@@ -328,29 +332,20 @@ Rectangle {
             }
         }
 
-        // ▲ between the pads, sideways: makes them big; with the extended
-        // waveforms it shows and hides them
+        // ▲ between the pads, sideways: swaps the info strip and the pads
         CLButton {
             visible: !root.portrait
             x: (area.width - width) / 2
             // 1.33.1: with the pads hidden it goes in the strip below the
             // row of buttons (the crossfader is in that row now)
-            y: root.padsHidden ? area.controlsY + area.deckRowHeight + root.gap + (area.infoHeight - height) / 2
-                : area.controlsY + area.deckRowHeight + root.gap + (area.controlsHeight - area.deckRowHeight - root.gap - height) / 2
+            y: area.controlsY + area.deckRowHeight + root.gap + (area.padAreaHeight - height) / 2
             // A tall handle, not a circle: 48 wide and up to 72 high
             width: root.centerGap - 16
-            height: Math.min(72, (root.padsHidden ? area.infoHeight : area.controlsHeight - area.deckRowHeight - root.gap) - 8)
+            height: Math.min(72, area.padAreaHeight - 8)
             radius: Style.radiusPanel
-            text: root.extended ? (root.padsHidden ? "▲" : "▼") : (root.padsBig ? "▼" : "▲")
+            text: root.padsHidden ? "▲" : "▼"
             fontSize: 16
-            highlighted: root.padsBig
-            onClicked: {
-                if (root.extended) {
-                    root.host.setPadsHiddenOnda(!root.host.padsHiddenOnda);
-                } else {
-                    root.host.padsBig = !root.host.padsBig;
-                }
-            }
+            onClicked: root.togglePadsFooter()
         }
 
         // ----- The tools of a deck, in its room -----

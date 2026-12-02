@@ -240,7 +240,9 @@ Rectangle {
     Row {
         id: loopRow
 
-        readonly property real cell: Math.max(Math.round(40 * root.u), Math.min(Math.round(72 * root.u), root.loopFree / 4.2))
+        // Cutlab 1.33.6: as in 1.33.0, a fixed size at the edge of the strip
+        // (it only shrinks when the room is short), never growing toward the time
+        readonly property real cell: Math.max(Math.round(28 * root.u), Math.min(Math.round(42 * root.u), root.loopFree / 3.4))
         readonly property real cellHeight: root.height - 6
 
         anchors.verticalCenter: parent.verticalCenter
@@ -272,7 +274,7 @@ Rectangle {
             }
         }
         Item {
-            width: Math.round(loopRow.cell * 2.2)
+            width: Math.round(loopRow.cell * 1.33)
             height: loopRow.cellHeight
 
             // Icon and size side by side: two digits (16, 32) or 1/2 never

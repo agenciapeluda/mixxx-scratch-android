@@ -26,7 +26,7 @@ ApplicationWindow {
         text: "#f4f5fb"
         button: "#17162a"
         buttonText: "#f4f5fb"
-        highlight: "#005566"
+        highlight: "#2b2766"
         highlightedText: "#ffffff"
         placeholderText: "#6e7390"
         mid: "#2a2940"

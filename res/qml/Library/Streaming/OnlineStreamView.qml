@@ -215,7 +215,7 @@ Item {
                                 width: chipText.implicitWidth + 20
                                 height: 32
                                 radius: 16
-                                color: root.currentGenre === modelData.genre && searchInput.text === "" ? "#00c2d8" : "#17162a"
+                                color: root.currentGenre === modelData.genre && searchInput.text === "" ? "#635bff" : "#17162a"
                                 border.color: root.currentGenre === modelData.genre && searchInput.text === "" ? "#7fe6f2" : "#404040"
                                 border.width: 1
 

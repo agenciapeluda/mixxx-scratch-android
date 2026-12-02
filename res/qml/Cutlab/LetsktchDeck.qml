@@ -67,13 +67,13 @@ Item {
     function stemName(label) {
         switch (label) {
         case "Vocals":
-            return qsTr("Voz");
+            return "VOICE";
         case "Drums":
-            return qsTr("Batería");
+            return "DRUMS";
         case "Bass":
-            return qsTr("Bajo");
+            return "BASS";
         case "Other":
-            return qsTr("Música");
+            return "INST";
         default:
             return label;
         }
