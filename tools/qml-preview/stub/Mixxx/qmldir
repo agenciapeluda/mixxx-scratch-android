@@ -1,0 +1,11 @@
+module Mixxx
+ControlProxy 1.0 S_ControlProxy.qml
+singleton Cutlab 1.0 S_Cutlab.qml
+singleton KeyUtils 1.0 S_KeyUtils.qml
+singleton Application 1.0 S_Application.qml
+singleton PlayerManager 1.0 S_PlayerManager.qml
+singleton Stems 1.0 S_Stems.qml
+WaveformDisplay 1.0 S_WaveformDisplay.qml
+singleton Config 1.0 S_Config.qml
+singleton WaveformOverview 1.0 S_WaveformOverview.qml
+SpinnyPosition 1.0 S_SpinnyPosition.qml

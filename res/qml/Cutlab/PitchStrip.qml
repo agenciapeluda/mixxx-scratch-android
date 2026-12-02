@@ -157,8 +157,12 @@ Item {
         id: menu
 
         parent: Overlay.overlay
-        x: Math.round(Math.max(8, Math.min(parent.width - width - 8, root.mapToItem(parent, modeChip.x + (root.mirrored ? -width - 8 : modeChip.width + 8), 0).x)))
-        y: Math.round(Math.max(8, root.mapToItem(parent, 0, 0).y))
+        // Placed when it opens, next to the chip: toward the waveforms
+        onAboutToShow: {
+            const p = root.mapToItem(parent, modeChip.x + (root.mirrored ? -menu.width - 8 : modeChip.width + 8), 0);
+            menu.x = Math.round(Math.max(8, Math.min(parent.width - menu.width - 8, p.x)));
+            menu.y = Math.round(Math.max(8, Math.min(parent.height - menu.height - 8, p.y)));
+        }
         width: 260
         padding: 12
         modal: false

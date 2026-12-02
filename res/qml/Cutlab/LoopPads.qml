@@ -13,13 +13,13 @@ Grid {
     id: root
 
     required property string group
-    property real spacing: Style.padGap
     readonly property color deckColor: Style.deckColor(root.group)
     readonly property bool locked: scratchActive.value > 0
     readonly property bool looping: loopEnabled.value > 0
     readonly property real size: beatloopSize.value
 
     columns: 4
+    spacing: Style.padGap
     rows: 2
     enabled: !root.locked
     opacity: enabled ? 1 : 0.35

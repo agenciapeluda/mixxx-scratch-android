@@ -40,7 +40,7 @@ Item {
         Column {
             anchors.centerIn: parent
             width: picker.width - 8
-            spacing: 6
+            spacing: Style.padGap
             visible: !root.compact
 
             Text {
@@ -148,7 +148,7 @@ Item {
 
             HotcuePads {
                 group: root.group
-                spacing: 6
+                spacing: Style.padGap
             }
         }
         Component {
@@ -156,7 +156,7 @@ Item {
 
             RollPads {
                 group: root.group
-                spacing: 6
+                spacing: Style.padGap
             }
         }
         Component {
@@ -164,7 +164,7 @@ Item {
 
             LoopPads {
                 group: root.group
-                spacing: 6
+                spacing: Style.padGap
             }
         }
         Component {
@@ -173,7 +173,7 @@ Item {
             ScratchPads {
                 group: root.group
                 engine: root.letsktch ? root.letsktch.deckOf(root.group) : null
-                spacing: 6
+                spacing: Style.padGap
             }
         }
         Component {
@@ -188,7 +188,7 @@ Item {
 
             LyricsPads {
                 group: root.group
-                spacing: 6
+                spacing: Style.padGap
             }
         }
         Component {
@@ -196,7 +196,7 @@ Item {
 
             DvsPads {
                 group: root.group
-                spacing: 6
+                spacing: Style.padGap
             }
         }
         Component {
@@ -204,7 +204,7 @@ Item {
 
             StemPads {
                 group: root.group
-                spacing: 6
+                spacing: Style.padGap
             }
         }
     }

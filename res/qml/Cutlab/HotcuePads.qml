@@ -22,7 +22,7 @@ Item {
     property int picking: 0
     readonly property real barHeight: Style.padBar(height)
     readonly property real sampleRate: Math.max(8000, rate.value)
-    readonly property var palette: ["#ffb547", "#ff4d5e", "#ff6fb5", "#2bd67b", "#00c2d8", "#4d8bff", "#8b85ff", "#ffe066"]
+    readonly property var swatchColors: ["#ffb547", "#ff4d5e", "#ff6fb5", "#2bd67b", "#00c2d8", "#4d8bff", "#8b85ff", "#ffe066"]
 
     function timeText(position) {
         // The position is in samples (two channels)
@@ -261,7 +261,7 @@ Item {
                 spacing: Math.max(4, Math.round(picker.height * 0.06))
 
                 Repeater {
-                    model: root.palette
+                    model: root.swatchColors
 
                     Rectangle {
                         required property string modelData
