@@ -25,9 +25,21 @@ Row {
             return false;
         }
         if (root.playing) {
-            return beatActive.value > 0;
+            return root.beatLit;
         }
         return cueIndicator.value > 0 || blink.on;
+    }
+
+    // The light of the beat is drawn a few ms after the sound reaches the
+    // ear, so it is lit this much earlier (Cutlab 1.33.5; slightly late
+    // before). Taken from the distance to the beat, not from beat_active.
+    readonly property real visualLeadMs: 40
+    readonly property bool beatLit: {
+        if (bpm.value <= 0) {
+            return beatActive.value > 0;
+        }
+        const lead = root.visualLeadMs / (60000 / bpm.value);
+        return (beatDistance.value + lead) % 1 < 0.2;
     }
 
     signal toolsRequested
@@ -58,6 +70,12 @@ Row {
 
         group: root.group
         key: "cue_default"
+    }
+    Mixxx.ControlProxy {
+        id: beatDistance
+
+        group: root.group
+        key: "beat_distance"
     }
     Mixxx.ControlProxy {
         id: beatActive
