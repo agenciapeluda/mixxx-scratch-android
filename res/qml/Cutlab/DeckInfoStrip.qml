@@ -1,5 +1,6 @@
 import Mixxx 1.0 as Mixxx
 import QtQuick
+import QtQuick.Controls
 
 // What the dial shows, in a strip, for the extended waveforms with the pads
 // hidden: the BPM as it plays (big), the track's own BPM and the pitch, the
@@ -211,6 +212,11 @@ Rectangle {
                 font.weight: Font.Bold
                 text: parent.keyText
             }
+            MouseArea {
+                anchors.fill: parent
+                anchors.margins: -8
+                onClicked: keyPopup.open()
+            }
         }
 
         // Time left
@@ -288,6 +294,8 @@ Rectangle {
                             loopActivate.value = 0;
                         }
                     }
+                    // Hold: pick the size from a list (1/2 to 32 beats)
+                    onPressAndHold: loopPicker.open()
                 }
             }
             Item {
@@ -306,6 +314,174 @@ Rectangle {
                     onClicked: {
                         loopDouble.value = 1;
                         loopDouble.value = 0;
+                    }
+                }
+            }
+        }
+    }
+
+    // ---- Key Adjust (tap the key): - / + one semitone and Key Sync ----
+    function keyShiftTo(value) {
+        const clamped = Math.max(-12, Math.min(12, value));
+        const engine = Shots.keyPlayFor(root.group);
+        if (engine) {
+            engine.setShift(clamped);
+        } else {
+            shiftControl.value = clamped;
+        }
+    }
+    Mixxx.ControlProxy {
+        id: syncKeyControl
+
+        group: root.group
+        key: "sync_key"
+    }
+    Popup {
+        id: keyPopup
+
+        parent: Overlay.overlay
+        anchors.centerIn: Overlay.overlay
+        modal: true
+        padding: 16
+        width: Math.min(parent ? parent.width - 32 : 320, 340)
+        background: Rectangle {
+            color: Style.panel
+            radius: 20
+            border.width: 1
+            border.color: Style.buttonBorder
+        }
+        Overlay.modal: Rectangle {
+            color: Qt.rgba(0.03, 0.02, 0.06, 0.6)
+        }
+        contentItem: Column {
+            spacing: 12
+
+            Text {
+                width: parent.width
+                horizontalAlignment: Text.AlignHCenter
+                color: Style.textSecondary
+                font.family: Style.font
+                font.pixelSize: 13
+                font.weight: Font.DemiBold
+                text: qsTr("Tonalidad")
+            }
+            Row {
+                width: parent.width
+                height: 56
+                spacing: 10
+
+                CLButton {
+                    width: 64
+                    height: 56
+                    text: "−"
+                    fontSize: 26
+                    onClicked: root.keyShiftTo(Math.round(shiftControl.value) - 1)
+                }
+                Text {
+                    width: parent.width - 2 * 64 - 2 * 10
+                    height: 56
+                    horizontalAlignment: Text.AlignHCenter
+                    verticalAlignment: Text.AlignVCenter
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 12
+                    color: Style.text
+                    font.family: Style.font
+                    font.pixelSize: 24
+                    font.weight: Font.Bold
+                    text: (root.loaded && Mixxx.KeyUtils.keyIsValid(keyControl.value) ? Mixxx.KeyUtils.keyToString(keyControl.value) : "--")
+                        + (Math.round(shiftControl.value) !== 0 ? "  " + (shiftControl.value > 0 ? "+" : "−") + Math.abs(Math.round(shiftControl.value)) : "")
+                }
+                CLButton {
+                    width: 64
+                    height: 56
+                    text: "+"
+                    fontSize: 26
+                    onClicked: root.keyShiftTo(Math.round(shiftControl.value) + 1)
+                }
+            }
+            Row {
+                width: parent.width
+                spacing: 10
+
+                CLButton {
+                    width: (parent.width - 10) / 2
+                    height: 48
+                    text: qsTr("Key Sync")
+                    fontSize: 15
+                    onClicked: {
+                        syncKeyControl.value = 1;
+                        syncKeyControl.value = 0;
+                    }
+                }
+                CLButton {
+                    width: (parent.width - 10) / 2
+                    height: 48
+                    text: qsTr("Reset")
+                    fontSize: 15
+                    enabled: Math.round(shiftControl.value) !== 0
+                    onClicked: root.keyShiftTo(0)
+                }
+            }
+        }
+    }
+
+    // ---- Loop size picker (hold the loop icon): 1/2 to 32 beats ----
+    Mixxx.ControlProxy {
+        id: loopSizeKey
+
+        group: root.group
+        key: "beatloop_4_activate"
+    }
+    Popup {
+        id: loopPicker
+
+        parent: Overlay.overlay
+        anchors.centerIn: Overlay.overlay
+        modal: true
+        padding: 10
+        width: 120
+        background: Rectangle {
+            color: Style.panel
+            radius: 20
+            border.width: 1
+            border.color: Style.buttonBorder
+        }
+        Overlay.modal: Rectangle {
+            color: Qt.rgba(0.03, 0.02, 0.06, 0.6)
+        }
+        contentItem: Column {
+            spacing: 6
+
+            Repeater {
+                model: [0.5, 1, 2, 4, 8, 16, 32]
+
+                Rectangle {
+                    required property real modelData
+                    readonly property bool on: Math.abs(loopSize.value - modelData) < 0.001
+
+                    width: loopPicker.width - 20
+                    height: 36
+                    radius: 10
+                    color: on ? Style.activeFill : Style.raised
+                    border.width: on ? 2 : 1
+                    border.color: on ? Style.activeBorder : Style.buttonBorder
+
+                    Text {
+                        anchors.centerIn: parent
+                        color: Style.text
+                        font.family: Style.mono
+                        font.pixelSize: 15
+                        font.weight: Font.Bold
+                        text: modelData === 0.5 ? "1/2" : String(modelData)
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        onClicked: {
+                            loopSizeKey.key = "beatloop_" + parent.modelData + "_activate";
+                            loopSizeKey.value = 1;
+                            loopSizeKey.value = 0;
+                            loopPicker.close();
+                        }
                     }
                 }
             }
