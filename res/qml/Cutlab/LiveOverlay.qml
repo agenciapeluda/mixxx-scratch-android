@@ -29,52 +29,19 @@ Rectangle {
     Column {
         anchors.centerIn: parent
         width: parent.width - root.px(16)
-        spacing: root.px(6)
+        spacing: root.px(4)
 
         // Wraps on a narrow lane (upright)
         Flow {
+            // Cutlab 1.33.6: clear of the badges of the lane (A, DVS, EN VIVO)
+            // and compact, so it never runs over the top of the lane
+            leftPadding: root.width > root.px(700) ? root.px(150) : 0
             width: parent.width
-            spacing: root.px(10)
+            spacing: root.px(8)
 
-            // ● EN VIVO
-            Row {
-                height: root.px(40)
-                spacing: root.px(6)
-
-                Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: root.px(10)
-                    height: width
-                    radius: width / 2
-                    color: Style.danger
-
-                    SequentialAnimation on opacity {
-                        running: root.visible
-                        loops: Animation.Infinite
-
-                        NumberAnimation {
-                            to: 0.25
-                            duration: 700
-                        }
-                        NumberAnimation {
-                            to: 1
-                            duration: 700
-                        }
-                    }
-                }
-                Text {
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Style.text
-                    font.family: Style.font
-                    font.pixelSize: root.px(15)
-                    font.weight: Style.weightBold
-                    font.letterSpacing: 0.8
-                    text: qsTr("EN VIVO")
-                }
-            }
             // Beats of a tap
             Row {
-                height: root.px(40)
+                height: Math.max(36, root.px(34))
                 spacing: root.px(4)
 
                 Repeater {
@@ -84,8 +51,8 @@ Rectangle {
                         required property int modelData
 
                         anchors.verticalCenter: parent.verticalCenter
-                        width: Math.max(48, root.px(40))
-                        height: Math.max(48, root.px(34))
+                        width: Math.max(36, root.px(34))
+                        height: Math.max(36, root.px(30))
                         radius: root.px(8)
                         fontSize: root.px(14)
                         text: String(modelData)
@@ -99,7 +66,7 @@ Rectangle {
                 id: captureButton
 
                 width: captureLabel.implicitWidth + root.px(32)
-                height: Math.max(48, root.px(40))
+                height: Math.max(36, root.px(34))
                 radius: height / 2
                 color: captureMouse.pressed ? Style.danger : (root.engine && root.engine.busy ? Style.raised : Style.deckColor(root.group))
 
@@ -147,7 +114,7 @@ Rectangle {
             // Capturar y tocar: the capture goes to the deck, looped, with
             // its waveform
             CLButton {
-                height: Math.max(48, root.px(40))
+                height: Math.max(36, root.px(34))
                 width: Math.max(150, root.px(150))
                 radius: root.px(10)
                 fontSize: root.px(13)
@@ -158,7 +125,7 @@ Rectangle {
             // Out of EN VIVO (also where the screen has no EN VIVO button)
             CLButton {
                 width: Math.max(72, root.px(64))
-                height: Math.max(48, root.px(40))
+                height: Math.max(36, root.px(34))
                 radius: root.px(10)
                 fontSize: root.px(13)
                 text: qsTr("Salir")
@@ -178,7 +145,7 @@ Rectangle {
         // Level of the input: low (no preamp) or hot before capturing
         Rectangle {
             width: parent.width
-            height: root.px(8)
+            height: root.px(6)
             radius: height / 2
             color: Style.raised
 
@@ -218,28 +185,17 @@ Rectangle {
                     : qsTr("Sin BPM en el otro deck: se corta a 120 BPM y el tempo se detecta · mantené: graba mientras apretás");
             }
         }
-        // A turntable straight into the interface, no preamp
-        Rectangle {
+        // A turntable straight into the interface, no preamp (one line)
+        Text {
             visible: !!root.engine && root.engine.noPreamp
             width: parent.width
-            height: noPreText.implicitHeight + root.px(10)
-            radius: root.px(8)
-            color: Qt.rgba(1, 0.3, 0.37, 0.16)
-            border.width: 1
-            border.color: Style.danger
-
-            Text {
-                id: noPreText
-
-                anchors.centerIn: parent
-                width: parent.width - root.px(16)
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.WordWrap
-                color: Style.text
-                font.family: Style.font
-                font.pixelSize: root.px(12)
-                text: qsTr("El plato entra sin pre: sin RIAA la música suena baja y finita. Pasalo por un pre phono (como el de JJ) o una entrada PHONO.")
-            }
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            color: Style.danger
+            font.family: Style.font
+            font.pixelSize: root.px(12)
+            font.weight: Style.weightStrong
+            text: qsTr("SIN PRE PHONO: la música suena baja y finita. Usá un pre o una entrada PHONO.")
         }
     }
 }
