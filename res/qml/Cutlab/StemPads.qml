@@ -1,9 +1,11 @@
 import Mixxx 1.0 as Mixxx
 import QtQuick
 
-// The Stems pads of a deck: one row of 4 big pads over the whole height,
-// Voz · Batería · Bajo · Música: the four stems the separation makes, no more.
-// - Tap turns it on or off; hold turns it off only while held.
+// The Stems pads of a deck: Voz · Batería · Bajo · Música, the four stems
+// the separation makes, no more. Two rows (Cutlab 1.33.5):
+// - Top: tap turns the stem on or off; hold turns it off only while held.
+// - Bottom: an echo only on that stem (its own quick effect chain); tap
+//   turns it on or off and it stays where it was left.
 // Gray, with "Separar", when the track has no stems.
 Item {
     id: root
@@ -80,48 +82,126 @@ Item {
         }
     }
 
-    Row {
-        id: row
+    readonly property real rowHeight: (height - spacing) / 2
+    readonly property int echoPreset: {
+        root.revision;
+        const model = Mixxx.EffectsManager.quickChainPresetModel;
+        return model ? model.indexOfEffect("org.mixxx.effects.echo") : -1;
+    }
+
+    Column {
+        id: rows
 
         anchors.fill: parent
         spacing: root.spacing
         enabled: root.hasStems
 
-        Repeater {
-            model: root.pads
+        Row {
+            id: row
 
-            Pad {
-                id: pad
+            width: rows.width
+            height: root.rowHeight
+            spacing: root.spacing
 
-                required property var modelData
-                property var held: null
-                readonly property bool on: root.hasStems && root.padOn(modelData.labels)
-                readonly property bool present: root.hasStems && root.stemsOf(modelData.labels).length > 0
+            Repeater {
+                model: root.pads
 
-                width: (row.width - 3 * row.spacing) / 4
-                height: row.height
-                text: modelData.name
-                padColor: modelData.color
-                active: pad.on
-                dimmed: !pad.on
-                enabled: pad.present
+                Pad {
+                    id: pad
 
-                // Answers on touch down; a long hold goes back on release
-                onPressedDown: {
-                    const stems = root.stemsOf(modelData.labels);
-                    if (stems.length === 0) {
-                        return;
+                    required property var modelData
+                    property var held: null
+                    readonly property bool on: root.hasStems && root.padOn(modelData.labels)
+                    readonly property bool present: root.hasStems && root.stemsOf(modelData.labels).length > 0
+
+                    width: (row.width - 3 * row.spacing) / 4
+                    height: row.height
+                    text: modelData.name
+                    large: true
+                    padColor: modelData.color
+                    active: pad.on
+                    dimmed: !pad.on
+                    enabled: pad.present
+
+                    // Answers on touch down; a long hold goes back on release
+                    onPressedDown: {
+                        const stems = root.stemsOf(modelData.labels);
+                        if (stems.length === 0) {
+                            return;
+                        }
+                        const was = stems.map(stem => stem.muted);
+                        const mute = pad.on;
+                        stems.forEach(stem => stem.setMuted(mute));
+                        pad.held = {stems: stems, was: was, at: Date.now()};
                     }
-                    const was = stems.map(stem => stem.muted);
-                    const mute = pad.on;
-                    stems.forEach(stem => stem.setMuted(mute));
-                    pad.held = {stems: stems, was: was, at: Date.now()};
+                    onReleased: {
+                        const held = pad.held;
+                        pad.held = null;
+                        if (held && Date.now() - held.at >= root.holdMs) {
+                            held.stems.forEach((stem, i) => stem.setMuted(held.was[i]));
+                        }
+                    }
                 }
-                onReleased: {
-                    const held = pad.held;
-                    pad.held = null;
-                    if (held && Date.now() - held.at >= root.holdMs) {
-                        held.stems.forEach((stem, i) => stem.setMuted(held.was[i]));
+            }
+        }
+        // Echo on one stem only
+        Row {
+            id: fxRow
+
+            width: rows.width
+            height: root.rowHeight
+            spacing: root.spacing
+
+            Repeater {
+                model: root.pads
+
+                Pad {
+                    id: echoPad
+
+                    required property var modelData
+                    required property int index
+                    readonly property string rack: `[QuickEffectRack1_${root.prefix}_Stem${index + 1}]]`
+                    readonly property bool on: echoEnabled.value > 0 && echoSuper.value > 0
+
+                    width: (fxRow.width - 3 * fxRow.spacing) / 4
+                    height: fxRow.height
+                    text: qsTr("Eco") + " " + modelData.name
+                    large: true
+                    padColor: Style.activeBorder
+                    active: echoPad.on
+                    dimmed: !echoPad.on
+                    enabled: root.stemsOf(modelData.labels).length > 0
+
+                    onPressedDown: {
+                        if (echoPad.on) {
+                            echoSuper.value = 0;
+                            echoEnabled.value = 0;
+                            return;
+                        }
+                        if (root.echoPreset >= 0 && Math.round(echoPreset.value) !== root.echoPreset) {
+                            echoPreset.value = root.echoPreset;
+                        }
+                        echoEnabled.value = 1;
+                        echoSuper.value = 1;
+                    }
+
+                    Mixxx.ControlProxy {
+                        id: echoPreset
+
+                        group: echoPad.rack
+                        key: "loaded_chain_preset"
+                    }
+                    Mixxx.ControlProxy {
+                        id: echoEnabled
+
+                        group: echoPad.rack
+                        key: "enabled"
+                    }
+                    Mixxx.ControlProxy {
+                        id: echoSuper
+
+                        group: echoPad.rack
+                        key: "super1"
                     }
                 }
             }

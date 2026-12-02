@@ -126,6 +126,7 @@ Item {
             }
         }
         root.presets = list;
+        console.log("Cutlab FX instant: " + list.length + " presets read of " + count);
     }
     function applyPreset() {
         presetEnabled.value = 1;
@@ -137,6 +138,7 @@ Item {
         presetSuper.parameter = 1;
     }
     function startPreset(index) {
+        console.log("Cutlab FX instant: press on preset", index, "unit", root.unitNumber, "hold", root.hold);
         if (!root.unit) {
             console.warn("Cutlab FX instant: no effect unit for", root.group);
             return;
@@ -340,7 +342,7 @@ Item {
             Pad {
                 anchors.fill: parent
                 anchors.margins: Math.round(3 * root.u)
-                tag: "FX"
+                large: true
                 text: cell.modelData.name
                 active: root.activePreset === cell.modelData.index
                 padColor: root.deckColor

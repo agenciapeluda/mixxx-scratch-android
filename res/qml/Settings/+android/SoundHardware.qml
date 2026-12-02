@@ -803,7 +803,7 @@ Category {
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 38
-                            radius: 10
+                            radius: Cutlab.Style.radiusControl
                             visible: root.activePreset === "custom"
                             color: Cutlab.Style.raised
                             border.color: Cutlab.Style.accentDark
@@ -1399,7 +1399,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 30
                 Layout.preferredWidth: statusText.implicitWidth + 20
-                radius: 10
+                radius: Cutlab.Style.radiusControl
                 color: root.hasChanges ? Cutlab.Style.divider : Cutlab.Style.okFill
                 border.color: root.hasChanges ? Cutlab.Style.warning : Cutlab.Style.ok
                 border.width: 1
@@ -1445,7 +1445,7 @@ Category {
                 id: applyButtonRect
                 Layout.preferredHeight: 40
                 Layout.preferredWidth: 230
-                radius: 10
+                radius: Cutlab.Style.radiusControl
                 color: root.committing ? Cutlab.Style.accent : (applyMouse.containsMouse ? Cutlab.Style.accentDark : Cutlab.Style.accent)
                 border.color: Cutlab.Style.accentText
                 border.width: 1.5

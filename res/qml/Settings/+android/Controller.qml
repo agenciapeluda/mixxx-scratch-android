@@ -156,7 +156,7 @@ Category {
                         Rectangle {
                             Layout.preferredWidth: 230
                             Layout.preferredHeight: 38
-                            radius: 10
+                            radius: Cutlab.Style.radiusControl
                             color: rescanMouse.pressed ? Cutlab.Style.accent : (rescanMouse.containsMouse ? Cutlab.Style.accent : Cutlab.Style.accentDark)
                             border.color: Cutlab.Style.accentText
                             border.width: 1
@@ -460,7 +460,7 @@ Category {
                                 Rectangle {
                                     Layout.preferredWidth: 260
                                     Layout.preferredHeight: 30
-                                    radius: 10
+                                    radius: Cutlab.Style.radiusControl
                                     color: audioBtnMouse.pressed ? "#211b9a" : (audioBtnMouse.containsMouse ? "#8b85ff" : Cutlab.Style.accentDark)
                                     Text {
                                         elide: Text.ElideRight
@@ -550,7 +550,7 @@ Category {
                                     Rectangle {
                                         Layout.preferredWidth: 150
                                         Layout.preferredHeight: 28
-                                        radius: 10
+                                        radius: Cutlab.Style.radiusControl
                                         color: copyMouse.pressed ? "#07008f" : (copyMouse.containsMouse ? "#0800a7" : Cutlab.Style.divider)
 
                                         Text {
@@ -587,7 +587,7 @@ Category {
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 32
-                            radius: 10
+                            radius: Cutlab.Style.radiusControl
                             color: Cutlab.Style.raised
 
                             Text {
@@ -693,7 +693,7 @@ Category {
                     Rectangle {
                         Layout.preferredWidth: 105
                         Layout.preferredHeight: 32
-                        radius: 10
+                        radius: Cutlab.Style.radiusControl
                         color: audioNavMouse.pressed ? "#1a148c" : (audioNavMouse.containsMouse ? Cutlab.Style.accentDark : "#211b9a")
                         border.color: Cutlab.Style.neutral
                         border.width: 1
@@ -719,7 +719,7 @@ Category {
                     Rectangle {
                         Layout.preferredWidth: 90
                         Layout.preferredHeight: 32
-                        radius: 10
+                        radius: Cutlab.Style.radiusControl
                         color: backMouse.pressed ? "#110b8a" : (backMouse.containsMouse ? Cutlab.Style.accent : Cutlab.Style.accent)
                         border.color: Cutlab.Style.accentText
                         border.width: 1
@@ -926,7 +926,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 34
                 Layout.preferredWidth: statusRow.implicitWidth + 24
-                radius: 10
+                radius: Cutlab.Style.radiusControl
                 color: root.dirty ? Cutlab.Style.warningFill : (root.activeDevices.length > 0 ? Cutlab.Style.okFill : Cutlab.Style.raised)
                 border.color: root.dirty ? Cutlab.Style.warning : (root.activeDevices.length > 0 ? Cutlab.Style.ok : Cutlab.Style.buttonBorder)
                 border.width: 1
@@ -978,7 +978,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 38
                 Layout.preferredWidth: 140
-                radius: 10
+                radius: Cutlab.Style.radiusControl
                 visible: !!root.selectedController?.mapping?.hasSettings
                 color: resetMouse.pressed ? Cutlab.Style.dangerFill : (resetMouse.containsMouse ? Cutlab.Style.dangerFill : Cutlab.Style.divider)
                 border.color: Cutlab.Style.danger
@@ -1016,7 +1016,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 38
                 Layout.preferredWidth: 130
-                radius: 10
+                radius: Cutlab.Style.radiusControl
                 visible: root.dirty || root.selectedController !== null
                 color: discardMouse.pressed ? Cutlab.Style.textDim : (discardMouse.containsMouse ? Cutlab.Style.divider : Cutlab.Style.raised)
                 border.color: Cutlab.Style.textDim
@@ -1048,7 +1048,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 40
                 Layout.preferredWidth: 220
-                radius: 10
+                radius: Cutlab.Style.radiusControl
                 color: root.dirty
                        ? (saveMouse.pressed ? Cutlab.Style.accentDark : Cutlab.Style.accent)
                        : (saveMouse.pressed ? Cutlab.Style.accentDark : (saveMouse.containsMouse ? Cutlab.Style.accent : Cutlab.Style.accent))

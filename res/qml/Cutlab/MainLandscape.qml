@@ -366,12 +366,25 @@ Rectangle {
                 // Upright only one: the last one opened
                 readonly property bool shown: open && (!root.portrait || (index === 0 ? !root.tools2 || root.host.lastTools === "[Channel1]" : !root.tools1 || root.host.lastTools === "[Channel2]"))
 
-                x: root.portrait ? 0 : (index === 0 ? 0 : area.width - width)
-                y: root.portrait ? area.controlsY : 0
+                // Cutlab 1.33.5: the tools slide in sideways in the footer of
+                // the deck (the same container as the pads), not over the
+                // whole half of the screen. Taller than the pads so the
+                // knobs fit.
+                property real amount: shown ? 1 : 0
+
+                Behavior on amount {
+                    NumberAnimation {
+                        duration: 180
+                        easing.type: Easing.OutCubic
+                    }
+                }
+
+                x: (root.portrait ? 0 : (index === 0 ? 0 : area.width - width)) + (root.portrait ? 0 : (1 - amount) * (index === 0 ? -width : width))
+                y: root.portrait ? area.controlsY : area.height - height
                 width: root.portrait ? area.width : area.halfWidth
-                height: root.portrait ? area.controlsHeight : area.height
+                height: root.portrait ? area.controlsHeight : Math.max(area.controlsHeight, Math.round(area.height * 0.62))
                 z: 3
-                active: shown
+                active: shown || amount > 0
                 sourceComponent: ToolPanel {
                     radius: Style.radiusPanel
                     group: toolsArea.modelData

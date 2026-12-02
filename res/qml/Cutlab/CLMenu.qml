@@ -10,7 +10,7 @@ Menu {
     // Cutlab 1.33.5: never outside the screen: kept 8 from the edges and
     // scrollable (the list clips) when there are more rows than room
     margins: Style.spaceSm
-    height: Math.min(implicitHeight, (root.Window.window ? root.Window.window.height : 480) - 2 * Style.spaceSm)
+    height: Math.min(implicitHeight, (Overlay.overlay ? Overlay.overlay.height : 480) - 2 * Style.spaceSm)
 
     background: Rectangle {
         implicitWidth: 260

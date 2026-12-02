@@ -431,8 +431,10 @@ void EngineSync::notifyScratching(Syncable* pSyncable, bool scratching) {
     if (scratching) {
         return;
     }
+    // Cutlab 1.33.5: stock Mixxx snaps the deck to the grid when a scratch
+    // ends (requestSyncPhase). A baby scratch must go on from where the
+    // hand let go, so the phase is no longer forced here.
     if (isFollower(pSyncable->getSyncMode())) {
-        pSyncable->getChannel()->getEngineBuffer()->requestSyncPhase();
         return;
     }
     if (isLeader(pSyncable->getSyncMode())) {
@@ -442,10 +444,6 @@ void EngineSync::notifyScratching(Syncable* pSyncable, bool scratching) {
             // reinit the beat distance.
             pOnlyPlayer->notifyUniquePlaying();
             updateLeaderBeatDistance(pOnlyPlayer, pOnlyPlayer->getBeatDistance());
-        } else {
-            // If the Leader isn't the only player, then it will need to sync
-            // phase like followers do.
-            pSyncable->getChannel()->getEngineBuffer()->requestSyncPhase();
         }
     }
 }
