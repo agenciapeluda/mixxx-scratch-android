@@ -473,7 +473,7 @@ Category {
                                 text: qsTr("Quick audio output profiles")
                                 font.pixelSize: Cutlab.Style.textBody
                                 font.weight: Cutlab.Style.weightStrong
-                                color: "#c9ccd8"
+                                color: Cutlab.Style.textSecondary
                             }
                             Item { Layout.fillWidth: true }
                             Text {
@@ -498,8 +498,8 @@ Category {
                                 Layout.preferredHeight: Math.max(96, presetCol1.implicitHeight + 20)
                                 Layout.fillHeight: true
                                 radius: 12
-                                color: root.activePreset === "single" ? "#005566" : (p1Mouse.containsMouse ? Cutlab.Style.divider : Cutlab.Style.raised)
-                                border.color: root.activePreset === "single" ? "#00c2d8" : Cutlab.Style.buttonBorder
+                                color: root.activePreset === "single" ? Cutlab.Style.activeFill : (p1Mouse.containsMouse ? Cutlab.Style.divider : Cutlab.Style.raised)
+                                border.color: root.activePreset === "single" ? Cutlab.Style.activeBorder : Cutlab.Style.buttonBorder
                                 border.width: root.activePreset === "single" ? 2 : 1
 
                                 ColumnLayout {
@@ -525,9 +525,9 @@ Category {
                                             Layout.preferredWidth: 76
                                             Layout.preferredHeight: 22
                                             radius: 11
-                                            color: "#005566"
+                                            color: Cutlab.Style.activeFill
                                             border.width: 1
-                                            border.color: "#00c2d8"
+                                            border.color: Cutlab.Style.activeBorder
 
                                             Text {
                                                 anchors.centerIn: parent
@@ -578,8 +578,8 @@ Category {
                                 Layout.preferredHeight: Math.max(96, presetCol2.implicitHeight + 20)
                                 Layout.fillHeight: true
                                 radius: 12
-                                color: root.activePreset === "splitter" ? "#005566" : (p2Mouse.containsMouse ? Cutlab.Style.divider : Cutlab.Style.raised)
-                                border.color: root.activePreset === "splitter" ? "#00c2d8" : Cutlab.Style.buttonBorder
+                                color: root.activePreset === "splitter" ? Cutlab.Style.activeFill : (p2Mouse.containsMouse ? Cutlab.Style.divider : Cutlab.Style.raised)
+                                border.color: root.activePreset === "splitter" ? Cutlab.Style.activeBorder : Cutlab.Style.buttonBorder
                                 border.width: root.activePreset === "splitter" ? 2 : 1
 
                                 ColumnLayout {
@@ -605,9 +605,9 @@ Category {
                                             Layout.preferredWidth: 76
                                             Layout.preferredHeight: 22
                                             radius: 11
-                                            color: "#005566"
+                                            color: Cutlab.Style.activeFill
                                             border.width: 1
-                                            border.color: "#00c2d8"
+                                            border.color: Cutlab.Style.activeBorder
 
                                             Text {
                                                 anchors.centerIn: parent
@@ -625,7 +625,7 @@ Category {
                                         Layout.minimumWidth: 0
                                         text: qsTr("Splitter cable on the jack: left channel = CUE (your headphones) and right channel = Main (speaker), both in mono.")
                                         font.pixelSize: Cutlab.Style.textLabel
-                                        color: "#c9cce0"
+                                        color: Cutlab.Style.textSecondary
                                         wrapMode: Text.WordWrap
                                         Layout.fillWidth: true
                                     }
@@ -646,8 +646,8 @@ Category {
                                 Layout.preferredHeight: Math.max(96, presetCol3.implicitHeight + 20)
                                 Layout.fillHeight: true
                                 radius: 12
-                                color: root.activePreset === "controller" ? "#005566" : (p3Mouse.containsMouse ? Cutlab.Style.divider : Cutlab.Style.raised)
-                                border.color: root.activePreset === "controller" ? "#00c2d8" : Cutlab.Style.buttonBorder
+                                color: root.activePreset === "controller" ? Cutlab.Style.activeFill : (p3Mouse.containsMouse ? Cutlab.Style.divider : Cutlab.Style.raised)
+                                border.color: root.activePreset === "controller" ? Cutlab.Style.activeBorder : Cutlab.Style.buttonBorder
                                 border.width: root.activePreset === "controller" ? 2 : 1
 
                                 ColumnLayout {
@@ -673,9 +673,9 @@ Category {
                                             Layout.preferredWidth: 76
                                             Layout.preferredHeight: 22
                                             radius: 11
-                                            color: "#005566"
+                                            color: Cutlab.Style.activeFill
                                             border.width: 1
-                                            border.color: "#00c2d8"
+                                            border.color: Cutlab.Style.activeBorder
 
                                             Text {
                                                 anchors.centerIn: parent
@@ -714,8 +714,8 @@ Category {
                                 Layout.preferredHeight: Math.max(96, presetCol4.implicitHeight + 20)
                                 Layout.fillHeight: true
                                 radius: 12
-                                color: root.activePreset === "hybrid" ? "#005566" : (p4Mouse.containsMouse ? Cutlab.Style.divider : Cutlab.Style.raised)
-                                border.color: root.activePreset === "hybrid" ? "#00c2d8" : Cutlab.Style.buttonBorder
+                                color: root.activePreset === "hybrid" ? Cutlab.Style.activeFill : (p4Mouse.containsMouse ? Cutlab.Style.divider : Cutlab.Style.raised)
+                                border.color: root.activePreset === "hybrid" ? Cutlab.Style.activeBorder : Cutlab.Style.buttonBorder
                                 border.width: root.activePreset === "hybrid" ? 2 : 1
 
                                 ColumnLayout {
@@ -741,9 +741,9 @@ Category {
                                             Layout.preferredWidth: 76
                                             Layout.preferredHeight: 22
                                             radius: 11
-                                            color: "#005566"
+                                            color: Cutlab.Style.activeFill
                                             border.width: 1
-                                            border.color: "#00c2d8"
+                                            border.color: Cutlab.Style.activeBorder
 
                                             Text {
                                                 anchors.centerIn: parent
@@ -761,7 +761,7 @@ Category {
                                         Layout.minimumWidth: 0
                                         text: qsTr("Main output through the tablet speakers and CUE pre-listening through the headphones (channels 3-4) of the controller.")
                                         font.pixelSize: Cutlab.Style.textLabel
-                                        color: "#c2c0ed"
+                                        color: Cutlab.Style.accentText
                                         wrapMode: Text.WordWrap
                                         Layout.fillWidth: true
                                     }
@@ -806,7 +806,7 @@ Category {
                             radius: 10
                             visible: root.activePreset === "custom"
                             color: Cutlab.Style.raised
-                            border.color: "#4238f8"
+                            border.color: Cutlab.Style.accentDark
                             border.width: 1
 
                             FormRow {
@@ -821,7 +821,7 @@ Category {
                                     text: qsTr("Custom routing active (virtual cables in the matrix)")
                                     font.pixelSize: Cutlab.Style.textLabel
                                     font.weight: Cutlab.Style.weightStrong
-                                    color: "#4238f8"
+                                    color: Cutlab.Style.accentDark
                                 }
                                 Item { Layout.fillWidth: true }
                                 Text {
@@ -829,7 +829,7 @@ Category {
                                     Layout.minimumWidth: 0
                                     text: qsTr("Manual configuration in use")
                                     font.pixelSize: Cutlab.Style.textLabel
-                                    color: "#a6a6a6"
+                                    color: Cutlab.Style.textSecondary
                                 }
                             }
                         }
@@ -855,14 +855,14 @@ Category {
                                     text: qsTr("How do I connect my speakers and headphones?")
                                     font.pixelSize: Cutlab.Style.textLabel
                                     font.weight: Cutlab.Style.weightStrong
-                                    color: "#9590f9"
+                                    color: Cutlab.Style.accentText
                                 }
 
                                 Text {
                                     Layout.minimumWidth: 0
                                     text: qsTr("• <b>Main output (1-2)</b>: sound for the audience. Connect your speakers to the rear RCA outputs of your controller.<br>• <b>CUE pre-listening (3-4)</b>: private sound. Connect your headphones to the headphone jack of the controller.<br>• <b>Hybrid mode</b>: no external speakers? Choose <i>'Tablet + controller headphones'</i> so the music plays through the tablet and the pre-listening through your headphones.<br>• <b>Important</b>: after choosing your profile, press the blue <b>'Apply and save outputs'</b> button at the bottom.")
                                     font.pixelSize: Cutlab.Style.textLabel
-                                    color: "#c9cce0"
+                                    color: Cutlab.Style.textSecondary
                                     wrapMode: Text.WordWrap
                                     Layout.fillWidth: true
                                 }
@@ -1015,7 +1015,7 @@ Category {
                                         return qsTr("Safe mode: maximum stability if you hear crackles or the phone is slow.");
                                     }
                                     font.pixelSize: Cutlab.Style.textLabel
-                                    color: audioBuffer.currentIndex <= 1 ? "#c9ccd8" : (audioBuffer.currentIndex <= 3 ? Cutlab.Style.ok : Cutlab.Style.warning)
+                                    color: audioBuffer.currentIndex <= 1 ? Cutlab.Style.textSecondary : (audioBuffer.currentIndex <= 3 ? Cutlab.Style.ok : Cutlab.Style.warning)
                                 }
                             }
 
@@ -1205,7 +1205,7 @@ Category {
                                 text: qsTr("Advanced routing matrix (virtual cables)")
                                 font.pixelSize: Cutlab.Style.textBody
                                 font.weight: Cutlab.Style.weightStrong
-                                color: "#c9cce0"
+                                color: Cutlab.Style.textSecondary
                             }
                             Item { Layout.fillWidth: true }
 
@@ -1223,7 +1223,7 @@ Category {
                                     text: root.showAdvancedRouter ? qsTr("Hide matrix") : qsTr("Show full matrix")
                                     font.pixelSize: Cutlab.Style.textLabel
                                     font.weight: Cutlab.Style.weightStrong
-                                    color: "#9590f9"
+                                    color: Cutlab.Style.accentText
                                 }
 
                                 MouseArea {
@@ -1400,7 +1400,7 @@ Category {
                 Layout.preferredHeight: 30
                 Layout.preferredWidth: statusText.implicitWidth + 20
                 radius: 10
-                color: root.hasChanges ? "#303030" : Cutlab.Style.okFill
+                color: root.hasChanges ? Cutlab.Style.divider : Cutlab.Style.okFill
                 border.color: root.hasChanges ? Cutlab.Style.warning : Cutlab.Style.ok
                 border.width: 1
 
@@ -1446,8 +1446,8 @@ Category {
                 Layout.preferredHeight: 40
                 Layout.preferredWidth: 230
                 radius: 10
-                color: root.committing ? Cutlab.Style.accent : (root.hasChanges ? Cutlab.Style.ok : (applyMouse.containsMouse ? "#3429ff" : Cutlab.Style.accent))
-                border.color: root.hasChanges ? Cutlab.Style.ok : "#908aff"
+                color: root.committing ? Cutlab.Style.accent : (applyMouse.containsMouse ? Cutlab.Style.accentDark : Cutlab.Style.accent)
+                border.color: Cutlab.Style.accentText
                 border.width: 1.5
 
                 FormRow {

@@ -704,8 +704,8 @@ Category {
                 Layout.preferredWidth: 110
                 radius: 10
                 visible: root.dirty
-                color: discardMouse.pressed ? "#424242" : (discardMouse.containsMouse ? Cutlab.Style.divider : Cutlab.Style.raised)
-                border.color: "#555555"
+                color: discardMouse.pressed ? Cutlab.Style.textDim : (discardMouse.containsMouse ? Cutlab.Style.divider : Cutlab.Style.raised)
+                border.color: Cutlab.Style.textDim
                 border.width: 1
 
                 Text {
@@ -714,7 +714,7 @@ Category {
                     text: qsTr("Discard")
                     font.weight: Cutlab.Style.weightStrong
                     font.pixelSize: Cutlab.Style.textSmall
-                    color: "#e0e0e0"
+                    color: Cutlab.Style.textSecondary
                 }
 
                 MouseArea {
@@ -735,9 +735,9 @@ Category {
                 Layout.preferredWidth: 230
                 radius: 10
                 color: root.dirty
-                       ? (saveMouse.pressed ? Cutlab.Style.okFill : (saveMouse.containsMouse ? Cutlab.Style.ok : Cutlab.Style.ok))
-                       : (saveMouse.pressed ? "#4a43c9" : (saveMouse.containsMouse ? Cutlab.Style.accent : Cutlab.Style.accent))
-                border.color: root.dirty ? Cutlab.Style.ok : "#908aff"
+                       ? (saveMouse.pressed ? Cutlab.Style.accentDark : Cutlab.Style.accent)
+                       : (saveMouse.pressed ? Cutlab.Style.accentDark : (saveMouse.containsMouse ? Cutlab.Style.accent : Cutlab.Style.accent))
+                border.color: Cutlab.Style.accentText
                 border.width: 1.5
 
                 FormRow {

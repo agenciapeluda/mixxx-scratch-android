@@ -405,7 +405,7 @@ Category {
                                 Layout.minimumWidth: 0
                                 Layout.fillWidth: true
                                 text: qsTr("Choose the views and buttons shown at the top of the screen. At least one view stays visible.")
-                                color: "#8e8e93"
+                                color: Cutlab.Style.textSecondary
                                 font.pixelSize: Cutlab.Style.textLabel
                                 wrapMode: Text.WordWrap
                             }
@@ -487,7 +487,7 @@ Category {
                                 text: qsTr("LIBRARY & COLLECTION")
                                 font.weight: Cutlab.Style.weightStrong
                                 font.pixelSize: Cutlab.Style.textSmall
-                                color: "#a9b3ff"
+                                color: Cutlab.Style.accentText
                             }
 
                             FormRow {
@@ -573,7 +573,7 @@ Category {
                                 text: qsTr("COLOR PALETTES")
                                 font.weight: Cutlab.Style.weightStrong
                                 font.pixelSize: Cutlab.Style.textSmall
-                                color: "#a78bfa"
+                                color: Cutlab.Style.accentText
                             }
 
                             FormRow {
@@ -783,7 +783,7 @@ Category {
                                 text: qsTr("TIME FORMAT & DISPLAY")
                                 font.weight: Cutlab.Style.weightStrong
                                 font.pixelSize: Cutlab.Style.textSmall
-                                color: "#a9b3ff"
+                                color: Cutlab.Style.accentText
                             }
 
                             FormRow {
@@ -955,7 +955,7 @@ Category {
                                 text: qsTr("SPEED / PITCH BEND BUTTON STEPS")
                                 font.weight: Cutlab.Style.weightStrong
                                 font.pixelSize: Cutlab.Style.textSmall
-                                color: "#d1d1d6"
+                                color: Cutlab.Style.text
                             }
 
                             FormRow {
@@ -1136,8 +1136,8 @@ Category {
                 Layout.preferredWidth: 110
                 radius: Cutlab.Style.radiusControl
                 visible: buttonActions.hasChanges
-                color: discardMouse.pressed ? "#424242" : (discardMouse.containsMouse ? "#262a35" : Cutlab.Style.raised)
-                border.color: "#555555"
+                color: discardMouse.pressed ? Cutlab.Style.textDim : (discardMouse.containsMouse ? "#262a35" : Cutlab.Style.raised)
+                border.color: Cutlab.Style.textDim
                 border.width: 1
 
                 Text {
@@ -1146,7 +1146,7 @@ Category {
                     text: qsTr("Discard")
                     font.weight: Cutlab.Style.weightStrong
                     font.pixelSize: Cutlab.Style.textSmall
-                    color: "#e0e0e0"
+                    color: Cutlab.Style.textSecondary
                 }
 
                 MouseArea {
@@ -1174,9 +1174,9 @@ Category {
                 Layout.preferredWidth: 220
                 radius: Cutlab.Style.radiusControl
                 color: buttonActions.hasChanges
-                       ? (saveMouse.pressed ? Cutlab.Style.okFill : (saveMouse.containsMouse ? Cutlab.Style.ok : Cutlab.Style.ok))
+                       ? (saveMouse.pressed ? Cutlab.Style.accentDark : Cutlab.Style.accent)
                        : (saveMouse.pressed ? "#2c47b8" : (saveMouse.containsMouse ? "#4f7cff" : "#4f7cff"))
-                border.color: buttonActions.hasChanges ? Cutlab.Style.ok : "#8aa8ff"
+                border.color: Cutlab.Style.accentText
                 border.width: 1.5
 
                 FormRow {

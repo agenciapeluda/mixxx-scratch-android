@@ -70,7 +70,7 @@ Item {
         anchors.margins: 8
         color: '#0e0d1a'
         radius: 0
-        border.color: root.focused ? "#3429ff" : (root.knownDevice ? Cutlab.Style.ok : Cutlab.Style.buttonBorder)
+        border.color: root.focused ? Cutlab.Style.accentDark : (root.knownDevice ? Cutlab.Style.ok : Cutlab.Style.buttonBorder)
         border.width: root.focused ? 2 : 1
 
         Item {

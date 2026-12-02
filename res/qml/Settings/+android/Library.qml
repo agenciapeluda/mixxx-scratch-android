@@ -209,7 +209,7 @@ Category {
                         text: qsTr("Folders currently added:")
                         font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textLabel
-                        color: "#c9cce0"
+                        color: Cutlab.Style.textSecondary
                     }
 
                     ColumnLayout {
@@ -224,7 +224,7 @@ Category {
                                 Layout.preferredHeight: 48
                                 color: Cutlab.Style.panel
                                 radius: Cutlab.Style.radiusPanel
-                                border.color: "#363636"
+                                border.color: Cutlab.Style.divider
                                 border.width: 1
 
                                 FormRow {
@@ -310,7 +310,7 @@ Category {
                         text: qsTr("Shortcuts (standard Android locations):")
                         font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textLabel
-                        color: "#c9cce0"
+                        color: Cutlab.Style.textSecondary
                     }
 
                     Flow {
@@ -321,8 +321,8 @@ Category {
                             height: 32
                             width: 170
                             activeColor: Cutlab.Style.neutral
-                            backgroundColor: root.isFolderAdded("/storage/emulated/0/Music") ? Cutlab.Style.okFill : Cutlab.Style.raised
-                            normalColor: root.isFolderAdded("/storage/emulated/0/Music") ? Cutlab.Style.ok : Cutlab.Style.white
+                            backgroundColor: root.isFolderAdded("/storage/emulated/0/Music") ? Cutlab.Style.activeFill : Cutlab.Style.raised
+                            normalColor: root.isFolderAdded("/storage/emulated/0/Music") ? Cutlab.Style.activeBorder : Cutlab.Style.white
                             font.weight: Cutlab.Style.weightStrong
                             font.pixelSize: Cutlab.Style.textLabel
                             text: (root.isFolderAdded("/storage/emulated/0/Music") ? "✓ " : "+ ") + qsTr("Music (/sdcard)")
@@ -335,8 +335,8 @@ Category {
                             height: 32
                             width: 180
                             activeColor: Cutlab.Style.neutral
-                            backgroundColor: root.isFolderAdded("/storage/emulated/0/Download") ? Cutlab.Style.okFill : Cutlab.Style.raised
-                            normalColor: root.isFolderAdded("/storage/emulated/0/Download") ? Cutlab.Style.ok : Cutlab.Style.white
+                            backgroundColor: root.isFolderAdded("/storage/emulated/0/Download") ? Cutlab.Style.activeFill : Cutlab.Style.raised
+                            normalColor: root.isFolderAdded("/storage/emulated/0/Download") ? Cutlab.Style.activeBorder : Cutlab.Style.white
                             font.weight: Cutlab.Style.weightStrong
                             font.pixelSize: Cutlab.Style.textLabel
                             text: (root.isFolderAdded("/storage/emulated/0/Download") ? "✓ " : "+ ") + qsTr("Downloads (/Download)")
@@ -349,8 +349,8 @@ Category {
                             height: 32
                             width: 160
                             activeColor: Cutlab.Style.neutral
-                            backgroundColor: root.isFolderAdded("/storage/emulated/0/Mixxx") ? Cutlab.Style.okFill : Cutlab.Style.raised
-                            normalColor: root.isFolderAdded("/storage/emulated/0/Mixxx") ? Cutlab.Style.ok : Cutlab.Style.white
+                            backgroundColor: root.isFolderAdded("/storage/emulated/0/Mixxx") ? Cutlab.Style.activeFill : Cutlab.Style.raised
+                            normalColor: root.isFolderAdded("/storage/emulated/0/Mixxx") ? Cutlab.Style.activeBorder : Cutlab.Style.white
                             font.weight: Cutlab.Style.weightStrong
                             font.pixelSize: Cutlab.Style.textLabel
                             text: (root.isFolderAdded("/storage/emulated/0/Mixxx") ? "✓ " : "+ ") + "Mixxx DJ (/Mixxx)"
@@ -369,7 +369,7 @@ Category {
                             Layout.preferredHeight: 36
                             Layout.preferredWidth: 220
                             activeColor: Cutlab.Style.neutral
-                            backgroundColor: root.showFolderBrowser ? "#262433" : Cutlab.Style.raised
+                            backgroundColor: root.showFolderBrowser ? Cutlab.Style.divider : Cutlab.Style.raised
                             normalColor: Cutlab.Style.textSecondary
                             font.weight: Cutlab.Style.weightStrong
                             font.pixelSize: Cutlab.Style.textLabel
@@ -497,7 +497,7 @@ Category {
                                                 Layout.minimumWidth: 0
                                                 id: dirLabel
                                                 text: modelData
-                                                color: "#e9e9e9"
+                                                color: Cutlab.Style.text
                                                 font.pixelSize: Cutlab.Style.textLabel
                                             }
                                         }
@@ -529,8 +529,8 @@ Category {
                                 Skin.Button {
                                     Layout.preferredHeight: 34
                                     Layout.fillWidth: true
-                                    activeColor: Cutlab.Style.ok
-                                    backgroundColor: Cutlab.Style.okFill
+                                    activeColor: Cutlab.Style.activeBorder
+                                    backgroundColor: Cutlab.Style.activeFill
                                     normalColor: Cutlab.Style.white
                                     font.weight: Cutlab.Style.weightStrong
                                     font.pixelSize: Cutlab.Style.textLabel
@@ -545,8 +545,8 @@ Category {
                                     Layout.preferredHeight: 34
                                     Layout.preferredWidth: 90
                                     activeColor: Cutlab.Style.danger
-                                    backgroundColor: "#363636"
-                                    normalColor: "#c9cce0"
+                                    backgroundColor: Cutlab.Style.divider
+                                    normalColor: Cutlab.Style.textSecondary
                                     font.pixelSize: Cutlab.Style.textLabel
                                     text: qsTr("Close")
                                     onClicked: {
@@ -763,7 +763,7 @@ Category {
                                     Layout.minimumWidth: 0
                                     text: qsTr("Space used:")
                                     font.pixelSize: Cutlab.Style.textLabel
-                                    color: "#c9cce0"
+                                    color: Cutlab.Style.textSecondary
                                 }
 
                                 Text {
@@ -786,7 +786,7 @@ Category {
                                     Layout.minimumWidth: 0
                                     text: qsTr("Path: %1").arg(Mixxx.StreamingManager ? Mixxx.StreamingManager.cacheDirectory : "")
                                     font.pixelSize: Cutlab.Style.textLabel
-                                    color: "#767676"
+                                    color: Cutlab.Style.textDim
                                     elide: Text.ElideMiddle
                                     horizontalAlignment: Text.AlignRight
                                     Layout.fillWidth: true
@@ -853,9 +853,9 @@ Category {
                         Skin.Button {
                             Layout.preferredHeight: 40
                             Layout.preferredWidth: 170
-                            activeColor: Cutlab.Style.ok
-                            backgroundColor: Cutlab.Style.okFill
-                            normalColor: Cutlab.Style.ok
+                            activeColor: Cutlab.Style.activeBorder
+                            backgroundColor: Cutlab.Style.activeFill
+                            normalColor: Cutlab.Style.activeBorder
                             font.weight: Cutlab.Style.weightStrong
                             text: qsTr("Back up now")
                             onClicked: {
@@ -882,7 +882,7 @@ Category {
                         visible: root.backupList.length === 0
                         text: qsTr("No backups yet.")
                         font.pixelSize: Cutlab.Style.textLabel
-                        color: "#767676"
+                        color: Cutlab.Style.textDim
                     }
 
                     Repeater {
@@ -983,7 +983,7 @@ Category {
                             enabled: !Mixxx.MobileLibrary.rekordboxDrivesLoading
                             activeColor: Cutlab.Style.neutral
                             backgroundColor: Cutlab.Style.raised
-                            normalColor: "#ada9ff"
+                            normalColor: Cutlab.Style.accentText
                             font.weight: Cutlab.Style.weightStrong
                             text: Mixxx.MobileLibrary.rekordboxDrivesLoading ? qsTr("Looking…") : qsTr("Find sticks")
                             onClicked: {
@@ -998,7 +998,7 @@ Category {
                             visible: !Mixxx.MobileLibrary.rekordboxDrivesLoading && Mixxx.MobileLibrary.rekordboxDrives.length === 0
                             text: qsTr("Plug in a stick and tap Find sticks.")
                             font.pixelSize: Cutlab.Style.textLabel
-                            color: "#767676"
+                            color: Cutlab.Style.textDim
                             wrapMode: Text.WordWrap
                         }
                     }
@@ -1029,9 +1029,9 @@ Category {
                                 Layout.preferredHeight: 40
                                 Layout.preferredWidth: 130
                                 enabled: !Mixxx.MobileLibrary.driveBackupRunning && driveBackupName.text.trim().length > 0
-                                activeColor: Cutlab.Style.ok
-                                backgroundColor: Cutlab.Style.okFill
-                                normalColor: Cutlab.Style.ok
+                                activeColor: Cutlab.Style.activeBorder
+                                backgroundColor: Cutlab.Style.activeFill
+                                normalColor: Cutlab.Style.activeBorder
                                 font.weight: Cutlab.Style.weightStrong
                                 text: qsTr("BACK UP")
                                 onClicked: {
@@ -1142,7 +1142,7 @@ Category {
                     Rectangle {
                         Layout.fillWidth: true
                         height: 1
-                        color: "#303030"
+                        color: Cutlab.Style.divider
                     }
 
                     FormRow {
@@ -1212,8 +1212,8 @@ Category {
                             Layout.preferredHeight: 38
                             Layout.fillWidth: true
                             Layout.preferredWidth: 1
-                            activeColor: Cutlab.Style.ok
-                            backgroundColor: Cutlab.Style.okFill
+                            activeColor: Cutlab.Style.activeBorder
+                            backgroundColor: Cutlab.Style.activeFill
                             normalColor: Cutlab.Style.white
                             font.weight: Cutlab.Style.weightStrong
                             font.pixelSize: Cutlab.Style.textLabel
@@ -1299,8 +1299,8 @@ Category {
                 Layout.preferredHeight: 38
                 Layout.preferredWidth: 160
                 radius: Cutlab.Style.radiusControl
-                color: rescanMouse.pressed ? Cutlab.Style.accent : (rescanMouse.containsMouse ? Cutlab.Style.accent : "#4a43c9")
-                border.color: "#908aff"
+                color: rescanMouse.pressed ? Cutlab.Style.accent : (rescanMouse.containsMouse ? Cutlab.Style.accent : Cutlab.Style.accentDark)
+                border.color: Cutlab.Style.accentText
                 border.width: 1
 
                 FormRow {
@@ -1337,8 +1337,8 @@ Category {
                 Layout.preferredWidth: 110
                 radius: Cutlab.Style.radiusControl
                 visible: root.dirty
-                color: discardMouse.pressed ? "#424242" : (discardMouse.containsMouse ? Cutlab.Style.divider : Cutlab.Style.raised)
-                border.color: "#555555"
+                color: discardMouse.pressed ? Cutlab.Style.textDim : (discardMouse.containsMouse ? Cutlab.Style.divider : Cutlab.Style.raised)
+                border.color: Cutlab.Style.textDim
                 border.width: 1
 
                 Text {
@@ -1347,7 +1347,7 @@ Category {
                     text: qsTr("Discard")
                     font.weight: Cutlab.Style.weightStrong
                     font.pixelSize: Cutlab.Style.textSmall
-                    color: "#e0e0e0"
+                    color: Cutlab.Style.textSecondary
                 }
 
                 MouseArea {
@@ -1368,9 +1368,9 @@ Category {
                 Layout.preferredWidth: 220
                 radius: Cutlab.Style.radiusControl
                 color: root.dirty
-                       ? (saveMouse.pressed ? Cutlab.Style.okFill : (saveMouse.containsMouse ? Cutlab.Style.ok : Cutlab.Style.ok))
-                       : (saveMouse.pressed ? "#4a43c9" : (saveMouse.containsMouse ? Cutlab.Style.accent : Cutlab.Style.accent))
-                border.color: root.dirty ? Cutlab.Style.ok : "#908aff"
+                       ? (saveMouse.pressed ? Cutlab.Style.accentDark : Cutlab.Style.accent)
+                       : (saveMouse.pressed ? Cutlab.Style.accentDark : (saveMouse.containsMouse ? Cutlab.Style.accent : Cutlab.Style.accent))
+                border.color: Cutlab.Style.accentText
                 border.width: 1.5
 
                 FormRow {
@@ -1444,7 +1444,7 @@ Category {
                 Layout.fillWidth: true
                 text: qsTr("The waveforms, keys and the rest of the analysis are done again in the background. You can keep the beatgrids or analyze them again too.")
                 font.pixelSize: Cutlab.Style.textLabel
-                color: "#c9cce0"
+                color: Cutlab.Style.textSecondary
                 wrapMode: Text.WordWrap
             }
 
@@ -1476,7 +1476,7 @@ Category {
                     Layout.preferredHeight: 40
                     Layout.preferredWidth: 170
                     activeColor: Cutlab.Style.white
-                    backgroundColor: Cutlab.Style.okFill
+                    backgroundColor: Cutlab.Style.activeFill
                     normalColor: Cutlab.Style.white
                     font.weight: Cutlab.Style.weightStrong
                     text: qsTr("KEEP BEATGRIDS")
@@ -1546,7 +1546,7 @@ Category {
                 Layout.fillWidth: true
                 text: qsTr("Your current library and settings are replaced by the backup (a copy of them is kept). Mixxx closes; open it again to finish.")
                 font.pixelSize: Cutlab.Style.textLabel
-                color: "#c9cce0"
+                color: Cutlab.Style.textSecondary
                 wrapMode: Text.WordWrap
             }
 
