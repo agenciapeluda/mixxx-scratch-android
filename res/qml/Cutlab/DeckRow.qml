@@ -109,11 +109,10 @@ Row {
     }
 
     // ---- Vinyl stop and start: the platter loses and gains speed ----
-    // Stopping slows the deck down to a halt in stopMs and starting spins it
-    // up in startMs, instead of cutting the audio. Tapping again while it
-    // ramps jumps straight to the new state.
+    // Stopping slows the deck down to a halt in stopMs, instead of cutting
+    // the audio. Starting is immediate, with no ramp. A tap while it brakes
+    // cancels the stop and the deck goes on at full speed.
     readonly property int stopMs: 350
-    readonly property int startMs: 180
     property real rampElapsed: 0
     property real rampMs: 0
     property real rampFrom: 0
@@ -127,17 +126,11 @@ Row {
 
     function togglePlay() {
         if (rampTimer.running) {
-            // Cutlab 1.33.6: a tap in the middle of the ramp turns it around
-            // from the speed it has now (before, a tap while stopping
-            // finished the stop, and the button kept showing the old state)
-            const from = Math.max(0, root.rampNow);
-            const wasStopping = root.rampStopping;
-            if (wasStopping) {
-                play.value = 1;
-                root.startRamp(from, Math.max(0.1, rateRatio.value), root.startMs, false);
-            } else {
-                root.startRamp(from, 0, root.stopMs, true);
-            }
+            // A tap in the middle of the brake: the deck was still playing,
+            // so dropping the ramp puts it back at full speed
+            rampTimer.stop();
+            scratch.value = 0;
+            scratchEnable.value = 0;
             return;
         }
         if (!root.loaded) {
@@ -147,7 +140,6 @@ Row {
             root.startRamp(Math.max(0.1, rateRatio.value), 0, root.stopMs, true);
         } else {
             play.value = 1;
-            root.startRamp(0, Math.max(0.1, rateRatio.value), root.startMs, false);
         }
     }
     function startRamp(from, to, ms, stopping) {
