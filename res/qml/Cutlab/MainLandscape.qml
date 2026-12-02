@@ -375,6 +375,7 @@ Rectangle {
                 sourceComponent: ToolPanel {
                     radius: 12
                     group: toolsArea.modelData
+                    mirrored: toolsArea.index === 1
                     tool: toolsArea.index === 0 ? root.host.tool1 : root.host.tool2
                     onToolChanged: root.host.setTool(toolsArea.modelData, tool)
                     onCloseRequested: root.host.closeTools(toolsArea.modelData)

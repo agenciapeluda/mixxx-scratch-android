@@ -1,24 +1,28 @@
 import Mixxx 1.0 as Mixxx
 import QtQuick
-import QtQuick.Controls
 
-// Thin, next to the dial: the level of the deck and one control that the chip
-// on top passes through, one tap each: BPM (fader of the tempo), VOL (fader
-// of the channel), RANGO (8, 16, 50 or 100 percent, big buttons) and KEY
-// (key lock). Below it always - and + (nudge of the tempo, or the volume).
+// Cutlab 1.33.5: thin, next to the dial. Top: a chip that switches what the
+// fader moves (BPM or VOL). Middle: the fader and, apart from it, the stereo
+// level meter of the deck (left and right). Bottom: + and - (nudge of the
+// tempo, or of the volume). Nothing else: no menus.
 Item {
     id: root
 
     required property string group
     property bool mirrored: false
-    // 0: tempo (BPM), 1: volume (VOL), 2: range of the tempo, 3: key lock
+    // 0: tempo (BPM), 1: volume (VOL)
     property int mode: 0
     readonly property bool volumeMode: mode === 1
     readonly property var modeNames: ["BPM", "VOL"]
 
-    readonly property real cell: Math.max(36, Math.min(48, root.width * 0.8))
-    readonly property var ranges: [0.08, 0.16, 0.5, 1.0]
     readonly property color accent: Style.deckColor(root.group)
+    readonly property real buttonHeight: Math.max(34, Math.min(42, root.width * 0.8))
+    readonly property real vuWidth: Math.max(4, Math.round(root.width * 0.11))
+    // The meter: two bars (left and right) a little apart
+    readonly property real vuBlock: root.vuWidth * 2 + 2
+    // Clear space between the fader and the meter
+    readonly property real separation: Math.max(6, Math.round(root.width * 0.16))
+    readonly property real faderWidth: root.width - root.vuBlock - root.separation
 
     function nudge(direction) {
         if (root.volumeMode) {
@@ -35,48 +39,20 @@ Item {
         key: "rate"
     }
     Mixxx.ControlProxy {
-        id: rateRange
-
-        group: root.group
-        key: "rateRange"
-    }
-    Mixxx.ControlProxy {
-        id: keylock
-
-        group: root.group
-        key: "keylock"
-    }
-    Mixxx.ControlProxy {
         id: volume
 
         group: root.group
         key: "volume"
     }
 
-    VuBar {
-        id: vu
-
-        x: root.mirrored ? 0 : root.width - width
-        width: Math.max(4, Math.round(root.width * 0.14))
-        height: root.height - 8
-        anchors.verticalCenter: parent.verticalCenter
-        group: root.group
-        segments: 14
-    }
-
-    readonly property real bodyX: root.mirrored ? vu.width + 2 : 0
-    readonly property real bodyWidth: root.width - vu.width - 2
-
-    // The chip: shows what the fader moves and opens the menu (VOL, range, key lock, reset)
+    // The chip: one tap passes from BPM to VOL and back
     Rectangle {
         id: modeChip
 
-        x: root.bodyX
-        y: 0
-        width: root.bodyWidth
+        width: root.width
         height: 46
         radius: 10
-        color: Style.raised
+        color: chipMouse.pressed ? Style.buttonPressed : Style.raised
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.14)
 
@@ -97,35 +73,66 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 7
-            spacing: 4
+            spacing: 5
 
             Repeater {
-                model: 3
+                model: 2
 
                 Rectangle {
-                    width: 4
-                    height: 4
-                    radius: 2
-                    color: Style.textDim
+                    required property int index
+
+                    width: 5
+                    height: 5
+                    radius: 2.5
+                    color: index === root.mode ? root.accent : Style.textDim
                 }
             }
         }
         MouseArea {
+            id: chipMouse
+
             anchors.fill: parent
-            onClicked: menu.opened ? menu.close() : menu.open()
+            onClicked: root.mode = root.mode === 0 ? 1 : 0
         }
     }
 
-    // The fader: tempo or volume
-    Loader {
-        id: faderLoader
+    // The middle: fader and meter, with a clear gap between them
+    Item {
+        id: middle
 
-        x: root.bodyX
-        y: modeChip.height + 6
-        width: root.bodyWidth
-        height: buttons.y - y - 6
-        // The control is chosen when it loads
-        sourceComponent: root.mode === 1 ? volumeFader : tempoFader
+        y: modeChip.height + 8
+        width: root.width
+        height: buttons.y - y - 8
+
+        Loader {
+            id: faderLoader
+
+            x: root.mirrored ? root.vuBlock + root.separation : 0
+            width: root.faderWidth
+            height: parent.height
+            sourceComponent: root.mode === 1 ? volumeFader : tempoFader
+        }
+        Row {
+            x: root.mirrored ? 0 : root.width - root.vuBlock
+            width: root.vuBlock
+            height: parent.height
+            spacing: 2
+
+            VuBar {
+                width: root.vuWidth
+                height: parent.height
+                group: root.group
+                key: "vu_meter_left"
+                segments: 14
+            }
+            VuBar {
+                width: root.vuWidth
+                height: parent.height
+                group: root.group
+                key: "vu_meter_right"
+                segments: 14
+            }
+        }
     }
     Component {
         id: tempoFader
@@ -152,112 +159,13 @@ Item {
         }
     }
 
-    // The menu of the chip: what moves the fader, the range, the key lock and reset
-    Popup {
-        id: menu
-
-        parent: Overlay.overlay
-        // Placed when it opens, next to the chip: toward the waveforms
-        onAboutToShow: {
-            const p = root.mapToItem(parent, modeChip.x + (root.mirrored ? -menu.width - 8 : modeChip.width + 8), 0);
-            menu.x = Math.round(Math.max(8, Math.min(parent.width - menu.width - 8, p.x)));
-            menu.y = Math.round(Math.max(8, Math.min(parent.height - menu.height - 8, p.y)));
-        }
-        width: 260
-        padding: 12
-        modal: false
-        closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
-        background: Rectangle {
-            color: Style.panel
-            radius: 12
-            border.width: 1
-            border.color: Style.buttonBorder
-        }
-
-        Column {
-            spacing: Style.padGap
-            width: menu.availableWidth
-
-            // The fader: BPM or VOL
-            Row {
-                spacing: Style.padGap
-                width: parent.width
-
-                Repeater {
-                    model: root.modeNames
-
-                    CLButton {
-                        required property int index
-                        required property string modelData
-
-                        width: (parent.width - Style.padGap) / 2
-                        height: 48
-                        radius: 10
-                        text: modelData
-                        highlighted: root.mode === index
-                        onClicked: root.mode = index
-                    }
-                }
-            }
-            Text {
-                color: Style.textDim
-                font.family: Style.font
-                font.pixelSize: 11
-                text: qsTr("RANGO")
-            }
-            Grid {
-                columns: 2
-                spacing: Style.padGap
-                width: parent.width
-
-                Repeater {
-                    model: root.ranges
-
-                    CLButton {
-                        required property real modelData
-
-                        width: (parent.width - Style.padGap) / 2
-                        height: 48
-                        radius: 10
-                        text: "±" + Math.round(modelData * 100)
-                        highlighted: Math.abs(rateRange.value - modelData) < 0.001
-                        onClicked: rateRange.value = modelData
-                    }
-                }
-            }
-            Row {
-                spacing: Style.padGap
-                width: parent.width
-
-                CLButton {
-                    width: (parent.width - Style.padGap) / 2
-                    height: 48
-                    radius: 10
-                    text: keylock.value > 0 ? qsTr("♪ Key lock") : qsTr("♪ libre")
-                    highlighted: keylock.value > 0
-                    onClicked: keylock.value = keylock.value > 0 ? 0 : 1
-                }
-                CLButton {
-                    width: (parent.width - Style.padGap) / 2
-                    height: 48
-                    radius: 10
-                    text: qsTr("Reset")
-                    onClicked: rate.parameter = 0.5
-                }
-            }
-        }
-    }
-
-    // + and - under every page, one over the other: wide to hit
+    // + and -, one over the other: wide to hit
     Column {
         id: buttons
 
-        x: root.bodyX
-        width: root.bodyWidth
+        width: root.width
         anchors.bottom: parent.bottom
         spacing: 4
-        // RANGO and KEY use the whole column: nothing to nudge there
-        visible: true
 
         Repeater {
             model: [1, -1]
@@ -266,7 +174,7 @@ Item {
                 required property int modelData
 
                 width: buttons.width
-                height: Math.max(34, Math.min(42, root.cell))
+                height: root.buttonHeight
                 radius: 10
                 color: nudgeMouse.pressed ? Style.buttonPressed : Style.raised
                 border.width: 1

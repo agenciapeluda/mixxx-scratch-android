@@ -7,6 +7,8 @@ Rectangle {
     id: root
 
     required property string group
+    // The panel of the right deck: its close button is on the right, where its tools button is
+    property bool mirrored: false
     // 0 stems, 1 hot cues, 2 loops, 3 effects, 4 mixer (volume, EQ,
     // filter)
     // 1.32.10: only Tono (1), FX (3) and Mezcla (4) are shown; stems, cues
@@ -113,8 +115,10 @@ Rectangle {
 
         Row {
             anchors.verticalCenter: parent.verticalCenter
-            anchors.right: closeButton.left
-            anchors.rightMargin: 12
+            // 1.33.5: the close button is where the panel was opened from
+            // (the button of the deck's tools): the tabs go on the other side
+            anchors.left: root.mirrored ? parent.left : closeButton.right
+            anchors.leftMargin: root.mirrored ? 12 : 12
             spacing: 4
 
             Repeater {
@@ -139,7 +143,9 @@ Rectangle {
         CLButton {
             id: closeButton
 
-            anchors.right: parent.right
+            anchors.left: root.mirrored ? undefined : parent.left
+            anchors.right: root.mirrored ? parent.right : undefined
+            anchors.leftMargin: 12
             anchors.rightMargin: 12
             anchors.verticalCenter: parent.verticalCenter
             width: toolbar.height - 10
