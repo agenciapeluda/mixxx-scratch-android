@@ -56,6 +56,36 @@ Item {
         key: "duration"
     }
 
+    Mixxx.ControlProxy {
+        id: playPos
+
+        group: root.group
+        key: "playposition"
+    }
+
+    // Where the DROP cue goes: the next drop the analysis found ahead of the
+    // deck, or the first one; -1 when the track has none
+    function dropSamples() {
+        if (duration.value <= 0) {
+            return -1;
+        }
+        const sections = Mixxx.Cutlab.sections(root.group);
+        let first = -1;
+        for (let i = 0; i < sections.length; ++i) {
+            if (sections[i].type !== "drop") {
+                continue;
+            }
+            if (first < 0) {
+                first = sections[i].start;
+            }
+            if (sections[i].start >= playPos.value) {
+                first = sections[i].start;
+                break;
+            }
+        }
+        return first < 0 ? -1 : Math.round(first * duration.value * root.sampleRate * 2);
+    }
+
     // Cues from the structure of the track (intro, breaks, drops, outro),
     // into the empty pads
     function autoCues() {
@@ -165,7 +195,21 @@ Item {
                 tag: isSet ? "" : "+"
                 // A hold on a set pad opens its colors and the clear
                 // button; a hold on an empty one fills the empty pads
-                onPressedDown: activate.value = 1
+                // An empty DROP goes where the track has its drop, not where
+                // the deck is; a cue made here always gets its own color
+                // and name
+                property bool fresh: false
+                onPressedDown: {
+                    if (!isSet) {
+                        pad.fresh = true;
+                        const drop = number === 3 ? root.dropSamples() : -1;
+                        if (drop >= 0) {
+                            position.value = drop;
+                            return;
+                        }
+                    }
+                    activate.value = 1;
+                }
                 onReleased: activate.value = 0
                 onPressAndHold: {
                     activate.value = 0;
@@ -182,18 +226,20 @@ Item {
                     if (!isSet) {
                         return;
                     }
-                    if (Style.isAutoCueColor(colorControl.value)) {
+                    if (pad.fresh || Style.isAutoCueColor(colorControl.value)) {
                         colorControl.value = Style.hexToRgb(Style.hotcueColor(number));
                     }
                     if (number <= 4 && root.track
-                            && Mixxx.Library.deckHotcueLabel(root.track, number) === "") {
+                            && (pad.fresh || Mixxx.Library.deckHotcueLabel(root.track, number) === "")) {
                         Mixxx.Library.setDeckHotcueLabel(root.track, number, Style.cueNames[number - 1]);
                     }
+                    pad.fresh = false;
                 }
                 onIsSetChanged: Qt.callLater(pad.stamp)
                 Component.onCompleted: Qt.callLater(pad.stamp)
 
                 function assign(samples) {
+                    pad.fresh = true;
                     position.value = samples;
                 }
 
