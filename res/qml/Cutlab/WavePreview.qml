@@ -27,7 +27,7 @@ Item {
 
                 width: parent.width
                 height: (root.height - 4) / 2
-                radius: 6
+                radius: Style.radiusControl
                 color: Style.panelDark
 
                 Canvas {
@@ -104,7 +104,7 @@ Item {
                     anchors.margins: 4
                     color: Style.text
                     font.family: Style.font
-                    font.pixelSize: 10
+                    font.pixelSize: Style.textLabel
                     font.weight: Font.Bold
                     style: Text.Outline
                     styleColor: Style.background

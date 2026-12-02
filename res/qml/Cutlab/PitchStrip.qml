@@ -3,8 +3,9 @@ import QtQuick
 
 // Cutlab 1.33.5: thin, next to the dial. Top: a chip that switches what the
 // fader moves (BPM or VOL). Middle: the fader and, apart from it, the stereo
-// level meter of the deck (left and right). Bottom: + and - (nudge of the
-// tempo, or of the volume). Nothing else: no menus.
+// level meter of the deck (left and right). The fader takes all the height
+// that is left: a long throw to play with the thumb, no + / - buttons and no
+// menus.
 Item {
     id: root
 
@@ -16,21 +17,12 @@ Item {
     readonly property var modeNames: ["BPM", "VOL"]
 
     readonly property color accent: Style.deckColor(root.group)
-    readonly property real buttonHeight: Math.max(34, Math.min(42, root.width * 0.8))
     readonly property real vuWidth: Math.max(4, Math.round(root.width * 0.11))
     // The meter: two bars (left and right) a little apart
     readonly property real vuBlock: root.vuWidth * 2 + 2
     // Clear space between the fader and the meter
     readonly property real separation: Math.max(6, Math.round(root.width * 0.16))
     readonly property real faderWidth: root.width - root.vuBlock - root.separation
-
-    function nudge(direction) {
-        if (root.volumeMode) {
-            volume.parameter = Math.max(0, Math.min(1, volume.parameter + direction * 0.05));
-        } else {
-            rate.parameter = Math.max(0, Math.min(1, rate.parameter + direction * 0.01));
-        }
-    }
 
     Mixxx.ControlProxy {
         id: rate
@@ -51,7 +43,7 @@ Item {
 
         width: root.width
         height: 46
-        radius: 10
+        radius: Style.radiusControl
         color: chipMouse.pressed ? Style.buttonPressed : Style.raised
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.14)
@@ -66,7 +58,7 @@ Item {
             color: root.accent
             font.family: Style.font
             font.weight: Font.Bold
-            font.pixelSize: 12
+            font.pixelSize: Style.textSmall
             text: root.modeNames[root.mode]
         }
         Row {
@@ -102,7 +94,8 @@ Item {
 
         y: modeChip.height + 8
         width: root.width
-        height: buttons.y - y - 8
+        // The whole rest of the strip: a long throw for the finger
+        height: root.height - y
 
         Loader {
             id: faderLoader
@@ -143,7 +136,7 @@ Item {
             sensitivity: 0.5
             ticks: 5
             handleLength: width * 0.9
-            handleThickness: Math.max(18, Math.min(26, faderLoader.height * 0.12))
+            handleThickness: Math.max(22, Math.min(32, faderLoader.height * 0.12))
         }
     }
     Component {
@@ -155,46 +148,7 @@ Item {
             sensitivity: 1
             ticks: 5
             handleLength: width * 0.9
-            handleThickness: Math.max(18, Math.min(26, faderLoader.height * 0.12))
-        }
-    }
-
-    // + and -, one over the other: wide to hit
-    Column {
-        id: buttons
-
-        width: root.width
-        anchors.bottom: parent.bottom
-        spacing: 4
-
-        Repeater {
-            model: [1, -1]
-
-            Rectangle {
-                required property int modelData
-
-                width: buttons.width
-                height: root.buttonHeight
-                radius: 10
-                color: nudgeMouse.pressed ? Style.buttonPressed : Style.raised
-                border.width: 1
-                border.color: Qt.rgba(1, 1, 1, 0.14)
-
-                Text {
-                    anchors.centerIn: parent
-                    color: Style.text
-                    font.family: Style.font
-                    font.weight: Font.Bold
-                    font.pixelSize: 22
-                    text: parent.modelData < 0 ? "−" : "+"
-                }
-                MouseArea {
-                    id: nudgeMouse
-
-                    anchors.fill: parent
-                    onClicked: root.nudge(parent.modelData)
-                }
-            }
+            handleThickness: Math.max(22, Math.min(32, faderLoader.height * 0.12))
         }
     }
 }

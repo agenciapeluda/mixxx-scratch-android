@@ -24,7 +24,7 @@ Rectangle {
         color: root.close ? "#ffffff" : Style.sectionDrop
         font.family: Style.mono
         font.weight: Font.Bold
-        font.pixelSize: 11
+        font.pixelSize: Style.textLabel
         text: qsTr("DROP EN %1").arg(root.bars)
     }
 }

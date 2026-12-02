@@ -13,12 +13,12 @@ MenuItem {
         color: root.enabled ? Style.text : Style.textDim
         elide: Text.ElideRight
         font.family: Style.font
-        font.pixelSize: 15
+        font.pixelSize: Style.textBody
         text: root.text
         verticalAlignment: Text.AlignVCenter
     }
     background: Rectangle {
-        radius: 8
+        radius: Style.radiusControl
         color: root.highlighted || root.down ? Style.buttonPressed : "transparent"
     }
 }

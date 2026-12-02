@@ -620,7 +620,7 @@ Item {
                         anchors.bottomMargin: 30
                         color: parent.live ? Style.text : Style.textSecondary
                         font.family: Style.mono
-                        font.pixelSize: 13
+                        font.pixelSize: Style.textBody
                         font.weight: Font.Bold
                         text: root.fractionText(parent.modelData)
                     }
@@ -649,7 +649,7 @@ Item {
             id: flashRect
 
             anchors.fill: parent
-            radius: 14
+            radius: Style.radiusPanel
             color: root.deckColor
             opacity: 0
 

@@ -1199,6 +1199,7 @@ Item {
         anchors.centerIn: parent
         width: Math.min(640, parent.width - 20)
         height: Math.min(stemsQueueColumn.implicitHeight + 40, parent.height - 20)
+        margins: 8
         modal: true
         padding: 16
 

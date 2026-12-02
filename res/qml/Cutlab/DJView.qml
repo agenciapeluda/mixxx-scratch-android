@@ -888,7 +888,7 @@ Rectangle {
         anchors.bottomMargin: 72
         width: Math.min(parent.width - 32, 440)
         height: letsktchToastText.implicitHeight + 24
-        radius: 12
+        radius: Style.radiusPanel
         z: 50
         color: Style.panel
         border.width: 1
@@ -909,7 +909,7 @@ Rectangle {
             width: parent.width - 32
             color: Style.text
             font.family: Style.font
-            font.pixelSize: 14
+            font.pixelSize: Style.textBody
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
         }
@@ -1001,7 +1001,7 @@ Rectangle {
         anchors.topMargin: 12
         width: Math.min(parent.width - 24, 640)
         height: 56
-        radius: 12
+        radius: Style.radiusPanel
         z: 45
         visible: false
         color: Style.panel
@@ -1019,7 +1019,7 @@ Rectangle {
             elide: Text.ElideRight
             color: Style.text
             font.family: Style.font
-            font.pixelSize: 13
+            font.pixelSize: Style.textBody
             text: crashBanner.message
         }
         Row {
@@ -1092,7 +1092,7 @@ Rectangle {
         anchors.bottomMargin: 16
         width: Math.min(parent.width - 24, 640)
         height: 56
-        radius: 12
+        radius: Style.radiusPanel
         z: 45
         visible: false
         color: Style.panel
@@ -1110,7 +1110,7 @@ Rectangle {
             elide: Text.ElideRight
             color: Style.text
             font.family: Style.font
-            font.pixelSize: 13
+            font.pixelSize: Style.textBody
             text: headphonesBanner.plugged
                 ? qsTr("Conectaste auriculares. Reiniciá Cutlab para que el sonido salga por ahí.")
                 : qsTr("Desconectaste los auriculares. Reiniciá Cutlab para volver al parlante.")

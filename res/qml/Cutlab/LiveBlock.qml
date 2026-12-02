@@ -11,7 +11,7 @@ Rectangle {
 
     visible: live
     color: Qt.rgba(0.03, 0.02, 0.06, 0.82)
-    radius: 10
+    radius: Style.radiusControl
     z: 50
 
     MouseArea {
@@ -25,7 +25,7 @@ Rectangle {
         wrapMode: Text.WordWrap
         color: Style.textSecondary
         font.family: Style.font
-        font.pixelSize: 13
+        font.pixelSize: Style.textBody
         text: qsTr("En vivo: hot cues, loops, sync y pads bloqueados. Capturá un loop y apagá EN VIVO para usarlos.")
     }
 }

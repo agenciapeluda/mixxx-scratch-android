@@ -14,7 +14,7 @@ Rectangle {
     visible: group !== ""
     width: label.implicitWidth + 18
     height: 24
-    radius: 12
+    radius: Style.radiusPanel
     z: 10
     color: Style.stemVocals
 
@@ -24,7 +24,7 @@ Rectangle {
         anchors.centerIn: parent
         color: Style.background
         font.family: Style.font
-        font.pixelSize: 11
+        font.pixelSize: Style.textLabel
         font.weight: Font.Bold
         text: qsTr("letsktch! %1  ✕").arg(root.group === "[Channel2]" ? "B" : "A")
     }

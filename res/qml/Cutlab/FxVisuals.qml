@@ -185,7 +185,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: "transparent"
-        radius: 14
+        radius: Style.radiusPanel
         border.width: root.beat ? 4 : 2
         border.color: Qt.rgba(root.color.r, root.color.g, root.color.b, root.beat ? 0.9 : 0.35)
 

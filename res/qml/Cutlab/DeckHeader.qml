@@ -69,7 +69,7 @@ Item {
         anchors.bottomMargin: 6
         x: root.coverOnRight ? root.width - width - 8 : 8
         width: height
-        radius: 8
+        radius: Style.radiusControl
         color: "#1d1d1f"
         clip: true
 
@@ -159,7 +159,7 @@ Item {
                 anchors.fill: parent
                 anchors.margins: -3
                 z: -1
-                radius: 6
+                radius: Style.radiusControl
                 color: "transparent"
                 border.width: 1
                 border.color: keyText.color

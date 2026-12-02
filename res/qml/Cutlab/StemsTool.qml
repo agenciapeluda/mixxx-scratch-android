@@ -246,7 +246,7 @@ Item {
             width: parent.width
             color: Style.text
             font.family: Style.font
-            font.pixelSize: 17
+            font.pixelSize: Style.textTitle
             horizontalAlignment: Text.AlignHCenter
             text: trackLoaded.value > 0 ? qsTr("This track has no stems yet") : qsTr("Load a track to use its stems")
             wrapMode: Text.WordWrap
@@ -255,7 +255,7 @@ Item {
             width: parent.width
             color: Style.textSecondary
             font.family: Style.font
-            font.pixelSize: 13
+            font.pixelSize: Style.textBody
             horizontalAlignment: Text.AlignHCenter
             text: Mixxx.Stems.pendingCount > 0
                 ? qsTr("Separando: %1% (%2 en la cola). Cuando termine pasa solo a los stems.").arg(Math.round(Mixxx.Stems.progress * 100)).arg(Mixxx.Stems.pendingCount)

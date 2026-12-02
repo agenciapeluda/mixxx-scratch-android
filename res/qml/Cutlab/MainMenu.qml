@@ -140,7 +140,7 @@ Popup {
                     visible: button.detail !== ""
                     color: Style.textSecondary
                     font.family: Style.font
-                    font.pixelSize: 11
+                    font.pixelSize: Style.textLabel
                     text: button.detail
                 }
             }

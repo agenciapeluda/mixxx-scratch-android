@@ -168,17 +168,35 @@ Popup {
                         property alias input: searchInput
 
                         Layout.fillWidth: true
-                        color: Theme.midGray
-                        height: 32
-                        radius: 4
+                        color: "#17162a"
+                        height: 44
+                        radius: 10
+                        border.width: active ? 2 : 1
+                        border.color: active ? "#00c2d8" : "#2a2940"
 
+                        Image {
+                            id: searchIcon
+
+                            anchors.left: parent.left
+                            anchors.leftMargin: 12
+                            anchors.verticalCenter: parent.verticalCenter
+                            width: 18
+                            height: 18
+                            source: "Cutlab/icons/search.svg"
+                            sourceSize.width: 48
+                            sourceSize.height: 48
+                            opacity: 0.7
+                        }
                         Text {
                             id: searchInputPlaceholder
-                            anchors.left: parent.left
+                            anchors.left: searchIcon.right
                             anchors.leftMargin: 8
+                            anchors.right: parent.right
+                            anchors.rightMargin: 12
                             anchors.verticalCenter: parent.verticalCenter
-                            color: "#9e9e9e"
-                            font.pixelSize: 12
+                            elide: Text.ElideRight
+                            color: "#6e7390"
+                            font.pixelSize: 13
                             text: qsTr("Search settings...")
                             visible: !parent.active && searchInput.text.length === 0
                         }
@@ -187,13 +205,14 @@ Popup {
                             id: searchInput
                             focus: false
                             activeFocusOnTab: false
-                            anchors.left: parent.left
+                            anchors.left: searchIcon.right
                             anchors.right: clearSearchBtn.visible ? clearSearchBtn.left : parent.right
                             anchors.leftMargin: 8
-                            anchors.rightMargin: 4
+                            anchors.rightMargin: 8
                             anchors.verticalCenter: parent.verticalCenter
+                            clip: true
                             color: Theme.white
-                            font.pixelSize: 12
+                            font.pixelSize: 13
                             visible: parent.active || text.length > 0
 
                             onTextEdited: {
@@ -201,19 +220,26 @@ Popup {
                             }
                         }
 
-                        Text {
+                        Item {
                             id: clearSearchBtn
                             anchors.right: parent.right
-                            anchors.rightMargin: 8
+                            anchors.rightMargin: 4
                             anchors.verticalCenter: parent.verticalCenter
-                            color: "#bebbfb"
-                            font.pixelSize: 12
-                            font.weight: Font.DemiBold
-                            text: "✕"
+                            width: 36
+                            height: 36
                             visible: parent.active || searchInput.text.length > 0
+
+                            Image {
+                                anchors.centerIn: parent
+                                width: 14
+                                height: 14
+                                source: "Cutlab/icons/close.svg"
+                                sourceSize.width: 48
+                                sourceSize.height: 48
+                                opacity: 0.8
+                            }
                             MouseArea {
                                 anchors.fill: parent
-                                anchors.margins: -6
                                 onClicked: {
                                     root.resetSearch();
                                 }

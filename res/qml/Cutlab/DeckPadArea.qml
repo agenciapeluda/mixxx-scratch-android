@@ -32,7 +32,7 @@ Item {
         x: root.compact ? 0 : (root.mirrored ? root.width - width : 0)
         width: root.compact ? root.width : Math.round(Math.max(54, Math.min(84, root.width * 0.16)))
         height: root.compact ? 26 : root.height
-        radius: 10
+        radius: Style.radiusControl
         color: pickerMouse.pressed ? Style.buttonPressed : Style.raised
 
         // Sideways, like upright: a box with the current mode; a tap goes
@@ -48,7 +48,7 @@ Item {
                 horizontalAlignment: Text.AlignHCenter
                 color: Style.textDim
                 font.family: Style.font
-                font.pixelSize: 9
+                font.pixelSize: Style.textLabel
                 font.weight: Font.DemiBold
                 font.letterSpacing: 0.6
                 text: qsTr("PADS")
@@ -60,7 +60,7 @@ Item {
                 verticalAlignment: Text.AlignVCenter
                 color: Style.text
                 font.family: Style.font
-                font.pixelSize: 12
+                font.pixelSize: Style.textSmall
                 font.weight: Font.Bold
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 7
@@ -92,7 +92,7 @@ Item {
             visible: root.compact
             color: Style.text
             font.family: Style.font
-            font.pixelSize: 11
+            font.pixelSize: Style.textLabel
             font.weight: Font.Bold
             font.letterSpacing: 0.6
             text: qsTr("PADS · %1").arg(root.modes[root.mode])
@@ -122,7 +122,7 @@ Item {
             visible: pads.framed
             width: parent.width
             height: Style.padBar(parent.height) - 4
-            radius: 10
+            radius: Style.radiusControl
             color: "transparent"
             border.width: 1
             border.color: Style.buttonBorder
@@ -134,7 +134,7 @@ Item {
                 elide: Text.ElideRight
                 color: Style.textSecondary
                 font.family: Style.font
-                font.pixelSize: 12
+                font.pixelSize: Style.textSmall
                 text: root.mode === 1 ? qsTr("Mantené el pad: el roll sigue mientras lo tengas") : (root.mode === 2 ? qsTr("Tocá para entrar al loop, otra vez para salir") : qsTr("Captura"))
             }
         }

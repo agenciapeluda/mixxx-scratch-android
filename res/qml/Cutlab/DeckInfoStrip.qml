@@ -20,7 +20,7 @@ Rectangle {
     property real remaining: 0
     readonly property real u: Math.max(0.7, Math.min(1.3, height / 64))
 
-    radius: 10
+    radius: Style.radiusControl
     color: Style.raised
 
     function read() {
@@ -235,7 +235,8 @@ Rectangle {
         Row {
             id: loopRow
 
-            readonly property real cell: Math.round(34 * root.u)
+            readonly property real cell: Math.round(42 * root.u)
+            readonly property real cellHeight: root.height - 6
 
             anchors.verticalCenter: parent.verticalCenter
             spacing: 0
@@ -245,7 +246,7 @@ Rectangle {
 
             Item {
                 width: loopRow.cell
-                height: Math.round(44 * root.u)
+                height: loopRow.cellHeight
 
                 Text {
                     anchors.centerIn: parent
@@ -263,8 +264,8 @@ Rectangle {
                 }
             }
             Item {
-                width: Math.round(48 * root.u)
-                height: Math.round(44 * root.u)
+                width: Math.round(56 * root.u)
+                height: loopRow.cellHeight
 
                 Image {
                     anchors.centerIn: parent
@@ -300,7 +301,7 @@ Rectangle {
             }
             Item {
                 width: loopRow.cell
-                height: Math.round(44 * root.u)
+                height: loopRow.cellHeight
 
                 Text {
                     anchors.centerIn: parent
@@ -341,10 +342,12 @@ Rectangle {
         anchors.centerIn: Overlay.overlay
         modal: true
         padding: 10
-        width: 120
+        margins: Style.spaceSm
+        width: Math.min(120, parent.width - 2 * Style.spaceSm)
+        height: Math.min(implicitHeight, parent.height - 2 * Style.spaceSm)
         background: Rectangle {
             color: Style.panel
-            radius: 20
+            radius: Style.radiusSheet
             border.width: 1
             border.color: Style.buttonBorder
         }
@@ -363,7 +366,7 @@ Rectangle {
 
                     width: loopPicker.width - 20
                     height: 36
-                    radius: 10
+                    radius: Style.radiusControl
                     color: on ? Style.activeFill : Style.raised
                     border.width: on ? 2 : 1
                     border.color: on ? Style.activeBorder : Style.buttonBorder
@@ -372,7 +375,7 @@ Rectangle {
                         anchors.centerIn: parent
                         color: Style.text
                         font.family: Style.mono
-                        font.pixelSize: 15
+                        font.pixelSize: Style.textBody
                         font.weight: Font.Bold
                         text: modelData === 0.5 ? "1/2" : String(modelData)
                     }

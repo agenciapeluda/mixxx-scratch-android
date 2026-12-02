@@ -40,7 +40,7 @@ Item {
 
                 width: parent.width
                 height: (root.height - 12 - 4) / 2
-                radius: 10
+                radius: Style.radiusControl
                 color: Style.panel
                 clip: true
 
@@ -73,7 +73,7 @@ Item {
                         color: Style.background
                         font.family: Style.mono
                         font.weight: Font.Bold
-                        font.pixelSize: 12
+                        font.pixelSize: Style.textSmall
                         text: Style.deckLetter(lane.modelData)
                     }
                 }

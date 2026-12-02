@@ -30,7 +30,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: 40
         height: 40
-        radius: 6
+        radius: Style.radiusControl
         color: Style.raised
 
         Image {
@@ -52,7 +52,7 @@ Rectangle {
         color: Style.text
         elide: Text.ElideRight
         font.family: Style.font
-        font.pixelSize: 16
+        font.pixelSize: Style.textTitle
         text: root.text
     }
     Image {

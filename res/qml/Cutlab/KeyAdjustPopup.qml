@@ -25,10 +25,12 @@ Popup {
     anchors.centerIn: Overlay.overlay
     modal: true
     padding: 16
+    margins: Style.spaceSm
     width: Math.min(parent ? parent.width - 32 : 320, 340)
+    height: Math.min(implicitHeight, parent ? parent.height - 2 * Style.spaceSm : implicitHeight)
     background: Rectangle {
         color: Style.panel
-        radius: 20
+        radius: Style.radiusSheet
         border.width: 1
         border.color: Style.buttonBorder
     }
@@ -69,7 +71,7 @@ Popup {
             horizontalAlignment: Text.AlignHCenter
             color: Style.textSecondary
             font.family: Style.font
-            font.pixelSize: 13
+            font.pixelSize: Style.textBody
             font.weight: Font.DemiBold
             text: qsTr("Tonalidad")
         }

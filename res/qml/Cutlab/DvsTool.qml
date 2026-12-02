@@ -61,7 +61,7 @@ Item {
         Rectangle {
             width: parent.width
             height: Math.max(40, Math.min(52, root.height * 0.15))
-            radius: 12
+            radius: Style.radiusPanel
             color: root.dvsOn ? Qt.darker(root.deckColor, 1.5) : Style.raised
             border.width: root.dvsOn ? 2 : 1
             border.color: root.dvsOn ? root.deckColor : Style.buttonBorder
@@ -72,7 +72,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 color: root.dvsOn ? "#ffffff" : Style.text
                 font.family: Style.font
-                font.pixelSize: 17
+                font.pixelSize: Style.textTitle
                 font.weight: Font.Bold
                 text: root.dvsOn ? qsTr("DVS activado") : qsTr("DVS apagado")
             }
@@ -124,7 +124,7 @@ Item {
 
                     width: (modes.width - 3 * modes.spacing) / 4
                     height: modes.height
-                    radius: 10
+                    radius: Style.radiusControl
                     color: on ? Qt.darker(root.deckColor, 1.5) : (modeMouse.pressed ? Style.buttonPressed : Style.raised)
                     border.width: on ? 2 : 1
                     border.color: on ? root.deckColor : Style.buttonBorder
@@ -159,7 +159,7 @@ Item {
             width: parent.width
             wrapMode: Text.WordWrap
             font.family: Style.font
-            font.pixelSize: 12
+            font.pixelSize: Style.textSmall
             color: root.live && root.live.needsInput ? Style.danger : Style.textSecondary
             text: root.live && root.live.needsInput ? qsTr("No hay entrada de audio: elegila en Ajustes › Hardware › Entrada.")
                 : root.thru ? qsTr("THRU: el plato suena directo por el canal (EN VIVO).")
@@ -177,7 +177,7 @@ Item {
             Rectangle {
                 width: parent.width * 0.38
                 height: 40
-                radius: 10
+                radius: Style.radiusControl
                 color: Style.raised
                 border.width: 1
                 border.color: Style.buttonBorder
@@ -190,7 +190,7 @@ Item {
                     minimumPixelSize: 9
                     color: root.raw > 0 ? Style.text : Style.textDim
                     font.family: Style.font
-                    font.pixelSize: 15
+                    font.pixelSize: Style.textBody
                     font.weight: Font.DemiBold
                     text: root.raw > 0 ? root.raw.toFixed(2) + " RPM" : qsTr("sin señal")
                 }
@@ -219,7 +219,7 @@ Item {
             width: parent.width
             color: Style.textDim
             font.family: Style.font
-            font.pixelSize: 11
+            font.pixelSize: Style.textLabel
             font.weight: Font.DemiBold
             font.letterSpacing: 0.6
             text: qsTr("CAPTURA · guarda lo último que entra y lo dispara como sampler")

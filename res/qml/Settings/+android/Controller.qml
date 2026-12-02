@@ -155,7 +155,7 @@ Category {
                         Rectangle {
                             Layout.preferredWidth: 230
                             Layout.preferredHeight: 38
-                            radius: 0
+                            radius: 10
                             color: rescanMouse.pressed ? "#635bff" : (rescanMouse.containsMouse ? "#635bff" : "#4a43c9")
                             border.color: "#908aff"
                             border.width: 1
@@ -459,7 +459,7 @@ Category {
                                 Rectangle {
                                     Layout.preferredWidth: 260
                                     Layout.preferredHeight: 30
-                                    radius: 0
+                                    radius: 10
                                     color: audioBtnMouse.pressed ? "#211b9a" : (audioBtnMouse.containsMouse ? "#8b85ff" : "#261fa2")
                                     Text {
                                         elide: Text.ElideRight
@@ -549,7 +549,7 @@ Category {
                                     Rectangle {
                                         Layout.preferredWidth: 150
                                         Layout.preferredHeight: 28
-                                        radius: 0
+                                        radius: 10
                                         color: copyMouse.pressed ? "#07008f" : (copyMouse.containsMouse ? "#0800a7" : "#262433")
 
                                         Text {
@@ -586,7 +586,7 @@ Category {
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 32
-                            radius: 0
+                            radius: 10
                             color: "#17162a"
 
                             Text {
@@ -692,7 +692,7 @@ Category {
                     Rectangle {
                         Layout.preferredWidth: 105
                         Layout.preferredHeight: 32
-                        radius: 0
+                        radius: 10
                         color: audioNavMouse.pressed ? "#1a148c" : (audioNavMouse.containsMouse ? "#261fa2" : "#211b9a")
                         border.color: "#e6e7ee"
                         border.width: 1
@@ -718,7 +718,7 @@ Category {
                     Rectangle {
                         Layout.preferredWidth: 90
                         Layout.preferredHeight: 32
-                        radius: 0
+                        radius: 10
                         color: backMouse.pressed ? "#110b8a" : (backMouse.containsMouse ? "#635bff" : "#635bff")
                         border.color: "#9590f9"
                         border.width: 1
@@ -925,7 +925,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 34
                 Layout.preferredWidth: statusRow.implicitWidth + 24
-                radius: 0
+                radius: 10
                 color: root.dirty ? "#2e2616" : (root.activeDevices.length > 0 ? "#1d2a21" : "#17162a")
                 border.color: root.dirty ? "#ffb547" : (root.activeDevices.length > 0 ? "#2bd67b" : "#2b21f3")
                 border.width: 1
@@ -933,6 +933,8 @@ Category {
                 FormRow {
                     id: statusRow
                     anchors.centerIn: parent
+
+                    width: Math.min(implicitWidth, parent.width - 16)
                     spacing: 8
                     Text {
                         elide: Text.ElideRight
@@ -975,7 +977,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 38
                 Layout.preferredWidth: 140
-                radius: 0
+                radius: 10
                 visible: !!root.selectedController?.mapping?.hasSettings
                 color: resetMouse.pressed ? "#2e1c1c" : (resetMouse.containsMouse ? "#2e1c1c" : "#1d1b33")
                 border.color: "#ff4d5e"
@@ -983,6 +985,8 @@ Category {
 
                 FormRow {
                     anchors.centerIn: parent
+
+                    width: Math.min(implicitWidth, parent.width - 16)
                     spacing: 6
                     Text { text: "↺"; color: "#ff4d5e"; font.pixelSize: 13; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                     Text {
@@ -1011,7 +1015,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 38
                 Layout.preferredWidth: 130
-                radius: 0
+                radius: 10
                 visible: root.dirty || root.selectedController !== null
                 color: discardMouse.pressed ? "#424242" : (discardMouse.containsMouse ? "#1d1b33" : "#17162a")
                 border.color: "#555555"
@@ -1043,7 +1047,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 40
                 Layout.preferredWidth: 220
-                radius: 0
+                radius: 10
                 color: root.dirty
                        ? (saveMouse.pressed ? "#1d2a21" : (saveMouse.containsMouse ? "#2bd67b" : "#2bd67b"))
                        : (saveMouse.pressed ? "#4a43c9" : (saveMouse.containsMouse ? "#635bff" : "#635bff"))
@@ -1052,6 +1056,8 @@ Category {
 
                 FormRow {
                     anchors.centerIn: parent
+
+                    width: Math.min(implicitWidth, parent.width - 16)
                     spacing: 8
 
                     Text {

@@ -49,7 +49,7 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: 6
+        radius: Style.radiusControl
         color: "#b0141418"
     }
     Column {
@@ -61,7 +61,7 @@ Item {
             width: parent.width
             color: Style.textSecondary
             font.family: Style.font
-            font.pixelSize: 13
+            font.pixelSize: Style.textBody
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.WordWrap
             text: !root.loaded ? qsTr("Cargá un tema")
@@ -76,7 +76,7 @@ Item {
             visible: root.loaded && root.job === ""
             width: Math.min(parent.width, 180)
             height: 40
-            radius: 20
+            radius: Style.radiusSheet
             text: root.ready ? qsTr("Usar stems") : qsTr("Separar")
             highlighted: true
             onClicked: root.ready ? root.useStems() : stemsPopup.openFor(root.track.trackLocationUrl)

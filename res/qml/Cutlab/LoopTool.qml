@@ -37,7 +37,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 color: root.mode === index ? Style.deckColor(root.group) : Style.textSecondary
                 font.family: Style.font
-                font.pixelSize: 15
+                font.pixelSize: Style.textBody
                 text: modelData
 
                 MouseArea {
@@ -78,7 +78,7 @@ Item {
             CLControlButton {
                 width: parent.width / 2
                 height: parent.height
-                radius: 10
+                radius: Style.radiusControl
                 group: root.group
                 key: "loop_in"
                 mode: "push"
@@ -90,7 +90,7 @@ Item {
             CLControlButton {
                 width: parent.width / 2
                 height: parent.height
-                radius: 10
+                radius: Style.radiusControl
                 group: root.group
                 key: "loop_out"
                 mode: "push"
@@ -115,7 +115,7 @@ Item {
         visible: root.locked
         width: lockText.implicitWidth + 32
         height: 40
-        radius: 20
+        radius: Style.radiusSheet
         color: Style.raised
         border.color: Style.deckColor(root.group)
         border.width: 1
@@ -126,7 +126,7 @@ Item {
             anchors.centerIn: parent
             color: Style.text
             font.family: Style.font
-            font.pixelSize: 14
+            font.pixelSize: Style.textBody
             font.weight: Font.DemiBold
             text: qsTr("Loop en uso por Scratch")
         }

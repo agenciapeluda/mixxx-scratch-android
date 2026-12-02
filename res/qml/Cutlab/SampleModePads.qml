@@ -54,7 +54,7 @@ Item {
                         minimumPixelSize: 8
                         color: parent.on ? "#ffffff" : Style.textSecondary
                         font.family: Style.font
-                        font.pixelSize: 12
+                        font.pixelSize: Style.textSmall
                         font.weight: Font.DemiBold
                         text: parent.modelData
                     }
@@ -79,7 +79,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 color: Style.textDim
                 font.family: Style.font
-                font.pixelSize: 10
+                font.pixelSize: Style.textLabel
                 font.weight: Font.DemiBold
                 text: qsTr("CUE")
             }
@@ -118,7 +118,7 @@ Item {
                         anchors.centerIn: parent
                         color: parent.on ? "#ffffff" : Style.text
                         font.family: Style.font
-                        font.pixelSize: 11
+                        font.pixelSize: Style.textLabel
                         font.weight: Font.Bold
                         text: parent.index + 1
                     }

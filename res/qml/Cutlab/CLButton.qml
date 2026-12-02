@@ -13,7 +13,7 @@ Item {
     property color litColor: Style.neutral
     property color fillColor: Style.button
     property color textColor: Style.text
-    property real radius: 10
+    property real radius: Style.radiusControl
     property bool bordered: true
     // Whether being lit also colors the border, or only the label
     property bool litBorder: true

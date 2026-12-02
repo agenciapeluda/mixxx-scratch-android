@@ -618,7 +618,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 34
                 Layout.preferredWidth: statusRow.implicitWidth + 24
-                radius: 0
+                radius: 10
                 color: root.dirty ? "#2e2616" : "#1d2a21"
                 border.color: root.dirty ? "#ffb547" : "#2bd67b"
                 border.width: 1
@@ -626,6 +626,8 @@ Category {
                 FormRow {
                     id: statusRow
                     anchors.centerIn: parent
+
+                    width: Math.min(implicitWidth, parent.width - 16)
                     spacing: 8
                     Text {
                         elide: Text.ElideRight
@@ -664,13 +666,15 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 38
                 Layout.preferredWidth: 140
-                radius: 0
+                radius: 10
                 color: resetMouse.pressed ? "#2e1c1c" : (resetMouse.containsMouse ? "#2e1c1c" : "#1d1b33")
                 border.color: "#ff4d5e"
                 border.width: 1
 
                 FormRow {
                     anchors.centerIn: parent
+
+                    width: Math.min(implicitWidth, parent.width - 16)
                     spacing: 6
                     Text { text: "↺"; color: "#ff4d5e"; font.pixelSize: 13; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                     Text {
@@ -698,7 +702,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 38
                 Layout.preferredWidth: 110
-                radius: 0
+                radius: 10
                 visible: root.dirty
                 color: discardMouse.pressed ? "#424242" : (discardMouse.containsMouse ? "#1d1b33" : "#17162a")
                 border.color: "#555555"
@@ -729,7 +733,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 40
                 Layout.preferredWidth: 230
-                radius: 0
+                radius: 10
                 color: root.dirty
                        ? (saveMouse.pressed ? "#1d2a21" : (saveMouse.containsMouse ? "#2bd67b" : "#2bd67b"))
                        : (saveMouse.pressed ? "#4a43c9" : (saveMouse.containsMouse ? "#635bff" : "#635bff"))
@@ -738,6 +742,8 @@ Category {
 
                 FormRow {
                     anchors.centerIn: parent
+
+                    width: Math.min(implicitWidth, parent.width - 16)
                     spacing: 8
 
                     Text {

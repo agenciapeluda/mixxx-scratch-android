@@ -62,7 +62,7 @@ Item {
         wrapMode: Text.WordWrap
         color: Style.textSecondary
         font.family: Style.font
-        font.pixelSize: 12
+        font.pixelSize: Style.textSmall
         text: qsTr("La perilla de filtro suma el efecto cuanto más se aleja del centro.")
     }
 }

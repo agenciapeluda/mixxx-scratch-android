@@ -57,6 +57,33 @@ QtObject {
     // design): a bar on top and two rows of four pads under it, the same
     // gap everywhere
     readonly property real padGap: 6
+
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.5: one scale for everything that is not a pad. A radius
+    // is one of three, a space one of four, a text one of five: components
+    // take them from here, never a number of their own.
+    // Radii: a control (button, chip, field), a panel (card, bar, popup)
+    // and a sheet (full screen menus, big surfaces)
+    readonly property real radiusControl: 10
+    readonly property real radiusPanel: 14
+    readonly property real radiusSheet: 18
+    // Spaces (dp)
+    readonly property real spaceXs: 4
+    readonly property real spaceSm: 8
+    readonly property real spaceMd: 12
+    readonly property real spaceLg: 16
+    // Texts (px): label (caps, hints), small, body, title, display
+    readonly property real textLabel: 11
+    readonly property real textSmall: 12
+    readonly property real textBody: 14
+    readonly property real textTitle: 18
+    readonly property real textDisplay: 28
+    // Borders: hairline for cards, strong for what is on
+    readonly property real borderHair: 1
+    readonly property real borderStrong: 2
+    // Least size of what a finger plays
+    readonly property real touchMin: 44
+    // [AI-generated text, Claude (Anthropic) — end]
     function padBar(blockHeight) {
         return Math.max(30, Math.min(38, blockHeight * 0.16));
     }

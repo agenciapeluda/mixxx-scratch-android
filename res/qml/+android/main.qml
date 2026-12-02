@@ -175,6 +175,8 @@ ApplicationWindow {
 
         anchors.centerIn: Overlay.overlay
         width: Math.min(460, root.width - 40)
+        height: Math.min(implicitHeight, root.height - 16)
+        margins: 8
         modal: true
         dim: true
         padding: 18

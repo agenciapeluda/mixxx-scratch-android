@@ -75,7 +75,7 @@ Item {
             Rectangle {
                 width: strip.cell * 1.25
                 height: 34
-                radius: 10
+                radius: Style.radiusControl
                 color: Style.raised
                 border.width: 1
                 border.color: root.semitones !== 0 ? root.deckColor : Style.buttonBorder
@@ -88,7 +88,7 @@ Item {
                     minimumPixelSize: 9
                     color: Style.text
                     font.family: Style.font
-                    font.pixelSize: 16
+                    font.pixelSize: Style.textTitle
                     font.weight: Font.Bold
                     text: (root.semitones > 0 ? "+" : root.semitones < 0 ? "−" : "") + Math.abs(root.semitones) + " st"
                 }
@@ -136,7 +136,7 @@ Item {
                 width: 40
                 color: Style.textDim
                 font.family: Style.font
-                font.pixelSize: 11
+                font.pixelSize: Style.textLabel
                 font.weight: Font.DemiBold
                 text: qsTr("LOOP")
             }
@@ -149,7 +149,7 @@ Item {
 
                     width: 34
                     height: 34
-                    radius: 10
+                    radius: Style.radiusControl
                     color: on ? Qt.darker(root.deckColor, 1.5) : Style.raised
                     border.width: on ? 2 : 1
                     border.color: on ? root.deckColor : Style.buttonBorder
@@ -158,7 +158,7 @@ Item {
                         anchors.centerIn: parent
                         color: parent.on ? "#ffffff" : Style.text
                         font.family: Style.font
-                        font.pixelSize: 14
+                        font.pixelSize: Style.textBody
                         font.weight: Font.Bold
                         text: String(parent.modelData)
                     }
@@ -180,7 +180,7 @@ Item {
 
                     width: loopRow.optionWidth
                     height: 34
-                    radius: 10
+                    radius: Style.radiusControl
                     color: modelData.on ? Qt.darker(root.deckColor, 1.5) : Style.raised
                     border.width: modelData.on ? 2 : 1
                     border.color: modelData.on ? root.deckColor : Style.buttonBorder
@@ -193,7 +193,7 @@ Item {
                         minimumPixelSize: 8
                         color: modelData.on ? "#ffffff" : Style.text
                         font.family: Style.font
-                        font.pixelSize: 12
+                        font.pixelSize: Style.textSmall
                         font.weight: Font.DemiBold
                         text: modelData.label
                     }

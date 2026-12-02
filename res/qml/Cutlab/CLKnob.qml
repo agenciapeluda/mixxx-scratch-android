@@ -102,7 +102,7 @@ Item {
         anchors.topMargin: 2
         color: Style.textSecondary
         font.family: Style.font
-        font.pixelSize: 11
+        font.pixelSize: Style.textLabel
         font.weight: Font.Medium
         text: root.label
         visible: root.label !== ""

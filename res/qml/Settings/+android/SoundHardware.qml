@@ -496,9 +496,9 @@ Category {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: Math.max(96, presetCol1.implicitHeight + 20)
                                 Layout.fillHeight: true
-                                radius: 0
-                                color: root.activePreset === "single" ? "#25225b" : (p1Mouse.containsMouse ? "#1d1b33" : "#17162a")
-                                border.color: root.activePreset === "single" ? "#4b42f5" : "#414141"
+                                radius: 12
+                                color: root.activePreset === "single" ? "#005566" : (p1Mouse.containsMouse ? "#1d1b33" : "#17162a")
+                                border.color: root.activePreset === "single" ? "#00c2d8" : "#2a2940"
                                 border.width: root.activePreset === "single" ? 2 : 1
 
                                 ColumnLayout {
@@ -507,9 +507,9 @@ Category {
                                     anchors.margins: 10
                                     spacing: 4
 
-                                    FormRow {
+                                    RowLayout {
                                         Layout.fillWidth: true
-                                        Text { text: ""; font.pixelSize: 14; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                        spacing: 8
                                         Text {
                                             Layout.minimumWidth: 0
                                             Layout.fillWidth: true
@@ -519,13 +519,25 @@ Category {
                                             font.weight: Font.DemiBold
                                             color: root.activePreset === "single" ? "#ffffff" : "#f4f5fb"
                                         }
-                                        Text {
-                                            elide: Text.ElideRight
-                                            Layout.minimumWidth: 0
-                                            text: root.activePreset === "single" ? qsTr("✓ ACTIVE") : ""
-                                            font.pixelSize: 10
-                                            font.weight: Font.DemiBold
-                                            color: "#c9ccd8"
+                                        Rectangle {
+                                            visible: root.activePreset === "single"
+                                            Layout.preferredWidth: 76
+                                            Layout.preferredHeight: 22
+                                            radius: 11
+                                            color: "#005566"
+                                            border.width: 1
+                                            border.color: "#00c2d8"
+
+                                            Text {
+                                                anchors.centerIn: parent
+                                                width: parent.width - 8
+                                                horizontalAlignment: Text.AlignHCenter
+                                                elide: Text.ElideRight
+                                                text: qsTr("✓ ACTIVE")
+                                                font.pixelSize: 10
+                                                font.weight: Font.DemiBold
+                                                color: "#f4f5fb"
+                                            }
                                         }
                                     }
                                     Text {
@@ -564,9 +576,9 @@ Category {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: Math.max(96, presetCol2.implicitHeight + 20)
                                 Layout.fillHeight: true
-                                radius: 0
-                                color: root.activePreset === "splitter" ? "#303030" : (p2Mouse.containsMouse ? "#17162a" : "#0e0d1a")
-                                border.color: root.activePreset === "splitter" ? "#ff4d5e" : "#3e3e3e"
+                                radius: 12
+                                color: root.activePreset === "splitter" ? "#005566" : (p2Mouse.containsMouse ? "#1d1b33" : "#17162a")
+                                border.color: root.activePreset === "splitter" ? "#00c2d8" : "#2a2940"
                                 border.width: root.activePreset === "splitter" ? 2 : 1
 
                                 ColumnLayout {
@@ -575,9 +587,9 @@ Category {
                                     anchors.margins: 10
                                     spacing: 4
 
-                                    FormRow {
+                                    RowLayout {
                                         Layout.fillWidth: true
-                                        Text { text: ""; font.pixelSize: 14; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                        spacing: 8
                                         Text {
                                             Layout.minimumWidth: 0
                                             Layout.fillWidth: true
@@ -587,13 +599,25 @@ Category {
                                             font.weight: Font.DemiBold
                                             color: root.activePreset === "splitter" ? "#ffffff" : "#f4f5fb"
                                         }
-                                        Text {
-                                            elide: Text.ElideRight
-                                            Layout.minimumWidth: 0
-                                            text: root.activePreset === "splitter" ? qsTr("✓ ACTIVE") : ""
-                                            font.pixelSize: 10
-                                            font.weight: Font.DemiBold
-                                            color: "#ff4d5e"
+                                        Rectangle {
+                                            visible: root.activePreset === "splitter"
+                                            Layout.preferredWidth: 76
+                                            Layout.preferredHeight: 22
+                                            radius: 11
+                                            color: "#005566"
+                                            border.width: 1
+                                            border.color: "#00c2d8"
+
+                                            Text {
+                                                anchors.centerIn: parent
+                                                width: parent.width - 8
+                                                horizontalAlignment: Text.AlignHCenter
+                                                elide: Text.ElideRight
+                                                text: qsTr("✓ ACTIVE")
+                                                font.pixelSize: 10
+                                                font.weight: Font.DemiBold
+                                                color: "#f4f5fb"
+                                            }
                                         }
                                     }
                                     Text {
@@ -620,9 +644,9 @@ Category {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: Math.max(96, presetCol3.implicitHeight + 20)
                                 Layout.fillHeight: true
-                                radius: 0
-                                color: root.activePreset === "controller" ? "#1d2a21" : (p3Mouse.containsMouse ? "#17162a" : "#0e0d1a")
-                                border.color: root.activePreset === "controller" ? "#2bd67b" : "#3d3d3d"
+                                radius: 12
+                                color: root.activePreset === "controller" ? "#005566" : (p3Mouse.containsMouse ? "#1d1b33" : "#17162a")
+                                border.color: root.activePreset === "controller" ? "#00c2d8" : "#2a2940"
                                 border.width: root.activePreset === "controller" ? 2 : 1
 
                                 ColumnLayout {
@@ -631,9 +655,9 @@ Category {
                                     anchors.margins: 10
                                     spacing: 4
 
-                                    FormRow {
+                                    RowLayout {
                                         Layout.fillWidth: true
-                                        Text { text: ""; font.pixelSize: 14; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                        spacing: 8
                                         Text {
                                             Layout.minimumWidth: 0
                                             Layout.fillWidth: true
@@ -643,13 +667,25 @@ Category {
                                             font.weight: Font.DemiBold
                                             color: root.activePreset === "controller" ? "#ffffff" : "#f4f5fb"
                                         }
-                                        Text {
-                                            elide: Text.ElideRight
-                                            Layout.minimumWidth: 0
-                                            text: root.activePreset === "controller" ? qsTr("✓ ACTIVE") : ""
-                                            font.pixelSize: 10
-                                            font.weight: Font.DemiBold
-                                            color: "#2bd67b"
+                                        Rectangle {
+                                            visible: root.activePreset === "controller"
+                                            Layout.preferredWidth: 76
+                                            Layout.preferredHeight: 22
+                                            radius: 11
+                                            color: "#005566"
+                                            border.width: 1
+                                            border.color: "#00c2d8"
+
+                                            Text {
+                                                anchors.centerIn: parent
+                                                width: parent.width - 8
+                                                horizontalAlignment: Text.AlignHCenter
+                                                elide: Text.ElideRight
+                                                text: qsTr("✓ ACTIVE")
+                                                font.pixelSize: 10
+                                                font.weight: Font.DemiBold
+                                                color: "#f4f5fb"
+                                            }
                                         }
                                     }
                                     Text {
@@ -676,9 +712,9 @@ Category {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: Math.max(96, presetCol4.implicitHeight + 20)
                                 Layout.fillHeight: true
-                                radius: 0
-                                color: root.activePreset === "hybrid" ? "#211b92" : (p4Mouse.containsMouse ? "#1d1b33" : "#0e0d1a")
-                                border.color: root.activePreset === "hybrid" ? "#8e88ff" : "#2d27a0"
+                                radius: 12
+                                color: root.activePreset === "hybrid" ? "#005566" : (p4Mouse.containsMouse ? "#1d1b33" : "#17162a")
+                                border.color: root.activePreset === "hybrid" ? "#00c2d8" : "#2a2940"
                                 border.width: root.activePreset === "hybrid" ? 2 : 1
 
                                 ColumnLayout {
@@ -687,9 +723,9 @@ Category {
                                     anchors.margins: 10
                                     spacing: 4
 
-                                    FormRow {
+                                    RowLayout {
                                         Layout.fillWidth: true
-                                        Text { text: ""; font.pixelSize: 14; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                        spacing: 8
                                         Text {
                                             Layout.minimumWidth: 0
                                             Layout.fillWidth: true
@@ -699,13 +735,25 @@ Category {
                                             font.weight: Font.DemiBold
                                             color: root.activePreset === "hybrid" ? "#ffffff" : "#f4f5fb"
                                         }
-                                        Text {
-                                            elide: Text.ElideRight
-                                            Layout.minimumWidth: 0
-                                            text: root.activePreset === "hybrid" ? qsTr("✓ ACTIVE") : ""
-                                            font.pixelSize: 10
-                                            font.weight: Font.DemiBold
-                                            color: "#8e88ff"
+                                        Rectangle {
+                                            visible: root.activePreset === "hybrid"
+                                            Layout.preferredWidth: 76
+                                            Layout.preferredHeight: 22
+                                            radius: 11
+                                            color: "#005566"
+                                            border.width: 1
+                                            border.color: "#00c2d8"
+
+                                            Text {
+                                                anchors.centerIn: parent
+                                                width: parent.width - 8
+                                                horizontalAlignment: Text.AlignHCenter
+                                                elide: Text.ElideRight
+                                                text: qsTr("✓ ACTIVE")
+                                                font.pixelSize: 10
+                                                font.weight: Font.DemiBold
+                                                color: "#f4f5fb"
+                                            }
                                         }
                                     }
                                     Text {
@@ -754,7 +802,7 @@ Category {
                         Rectangle {
                             Layout.fillWidth: true
                             Layout.preferredHeight: 38
-                            radius: 0
+                            radius: 10
                             visible: root.activePreset === "custom"
                             color: "#17162a"
                             border.color: "#4238f8"
@@ -1350,7 +1398,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 30
                 Layout.preferredWidth: statusText.implicitWidth + 20
-                radius: 0
+                radius: 10
                 color: root.hasChanges ? "#303030" : "#1d2a21"
                 border.color: root.hasChanges ? "#ffb547" : "#2bd67b"
                 border.width: 1
@@ -1396,13 +1444,15 @@ Category {
                 id: applyButtonRect
                 Layout.preferredHeight: 40
                 Layout.preferredWidth: 230
-                radius: 0
+                radius: 10
                 color: root.committing ? "#635bff" : (root.hasChanges ? "#2bd67b" : (applyMouse.containsMouse ? "#3429ff" : "#635bff"))
                 border.color: root.hasChanges ? "#2bd67b" : "#908aff"
                 border.width: 1.5
 
                 FormRow {
                     anchors.centerIn: parent
+
+                    width: Math.min(implicitWidth, parent.width - 16)
                     spacing: 8
 
                     Text {

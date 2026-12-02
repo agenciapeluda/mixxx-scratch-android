@@ -291,6 +291,8 @@ Item {
 
         anchors.centerIn: parent
         width: Math.min(460, root.width - 20)
+        height: Math.min(implicitHeight, root.height - 16)
+        margins: 8
         modal: true
         padding: 16
 

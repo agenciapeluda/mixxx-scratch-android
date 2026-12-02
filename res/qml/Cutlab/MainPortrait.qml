@@ -207,7 +207,7 @@ Rectangle {
                 anchors.fill: parent
                 active: root.toolsGroup !== ""
                 sourceComponent: ToolPanel {
-                    radius: 12
+                    radius: Style.radiusPanel
                     group: root.toolsGroup
                     tool: root.toolsGroup === "[Channel2]" ? root.host.tool2 : root.host.tool1
                     onToolChanged: root.host.setTool(root.toolsGroup, tool)
@@ -256,7 +256,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 76
                 height: 44
-                radius: 22
+                radius: Style.radiusSheet
                 text: qsTr("PADS")
                 fontSize: 13
                 highlighted: root.host.padsBig

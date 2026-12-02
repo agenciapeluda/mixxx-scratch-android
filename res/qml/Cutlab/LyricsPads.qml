@@ -90,7 +90,7 @@ Item {
     Rectangle {
         anchors.fill: parent
         color: Style.panelDark
-        radius: 10
+        radius: Style.radiusControl
         border.width: 1
         border.color: Style.divider
         clip: true
@@ -191,7 +191,7 @@ Item {
                 anchors.centerIn: parent
                 color: Style.textDim
                 font.family: Style.font
-                font.pixelSize: 9
+                font.pixelSize: Style.textLabel
                 text: root.source === "lrclib" ? "LRCLIB" : (root.source === "file" ? ".lrc" : qsTr("guardada"))
             }
         }

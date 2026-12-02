@@ -902,7 +902,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: 44
             height: 44
-            radius: 10
+            radius: Style.radiusControl
             icon: "back"
             iconSize: 18
             fillColor: "transparent"
@@ -920,7 +920,7 @@ Rectangle {
                 color: Style.textSecondary
                 font.family: Style.font
                 font.weight: Font.DemiBold
-                font.pixelSize: 11
+                font.pixelSize: Style.textLabel
                 text: root.section === 0 ? qsTr("Tus carpetas") : root.section === 1 ? qsTr("Géneros") : root.section === 2 ? qsTr("Listas") : root.section === 3 ? qsTr("Cola") : root.section === 4 ? qsTr("Recientes") : qsTr("MicroSD o pendrive")
             }
             Text {
@@ -929,7 +929,7 @@ Rectangle {
                 color: Style.text
                 font.family: Style.font
                 font.weight: Font.Bold
-                font.pixelSize: 17
+                font.pixelSize: Style.textTitle
                 text: root.page ? root.page.title : ""
             }
         }
@@ -941,7 +941,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: Math.max(52, Math.round(52 * root.u))
             height: width
-            radius: 12
+            radius: Style.radiusPanel
             icon: root.wide ? "close" : "more"
             iconSize: width * 0.46
             bordered: !root.wide
@@ -1181,7 +1181,7 @@ Rectangle {
 
                         width: chipLabel.implicitWidth + 24
                         height: 34
-                        radius: 17
+                        radius: Style.radiusPanel
                         color: on ? Style.neutralDark : "transparent"
                         border.width: 1
                         border.color: on ? Style.neutral : Qt.rgba(1, 1, 1, 0.14)
@@ -1193,7 +1193,7 @@ Rectangle {
                             color: parent.on ? "#ffffff" : Style.text
                             font.family: Style.font
                             font.weight: Font.DemiBold
-                            font.pixelSize: 13
+                            font.pixelSize: Style.textBody
                             text: parent.modelData
                         }
                         MouseArea {
@@ -1409,7 +1409,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 36
                 height: 36
-                radius: 10
+                radius: Style.radiusControl
                 icon: root.searchOpen ? "close" : "search"
                 iconSize: 16
                 fillColor: "transparent"
@@ -1927,7 +1927,7 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         color: Style.textSecondary
                         font.family: Style.font
-                        font.pixelSize: 12
+                        font.pixelSize: Style.textSmall
                         text: qsTr("con temas que pegan con %1").arg(Style.deckLetter(root.versusGroup))
                     }
                 }
@@ -1970,7 +1970,7 @@ Rectangle {
                 horizontalAlignment: Text.AlignHCenter
                 color: Style.textSecondary
                 font.family: Style.font
-                font.pixelSize: 15
+                font.pixelSize: Style.textBody
                 wrapMode: Text.WordWrap
                 visible: root.page && root.page.showTracks && trackView.count === 0
                 text: searchField.text !== "" || root.compatible ? qsTr("Nada coincide. Probá sin «Compatibles» o con otra búsqueda.")
@@ -2049,7 +2049,7 @@ Rectangle {
 
                     width: (loadBar.width - 24 - 8) / 2
                     height: 52
-                    radius: 12
+                    radius: Style.radiusPanel
                     color: main ? Style.deckColor(modelData) : "transparent"
                     border.width: main ? 0 : 1
                     border.color: Style.deckColor(modelData)
@@ -2060,7 +2060,7 @@ Rectangle {
                         color: parent.main ? Style.background : Style.text
                         font.family: Style.font
                         font.weight: Font.Bold
-                        font.pixelSize: 14
+                        font.pixelSize: Style.textBody
                         text: qsTr("Cargar en %1").arg(Style.deckLetter(parent.modelData))
                     }
                     MouseArea {
@@ -2078,7 +2078,7 @@ Rectangle {
             color: Style.textSecondary
             font.family: Style.font
             font.weight: Font.Medium
-            font.pixelSize: 11
+            font.pixelSize: Style.textLabel
             text: root.pickedLists.length > 0 ? qsTr("También en: %1").arg(root.pickedLists.join(" · ")) : qsTr("Con la controladora: girá BROWSE y apretá LOAD")
         }
     }
@@ -2215,13 +2215,15 @@ Rectangle {
 
         anchors.centerIn: parent
         width: Math.min(root.width - 40, 440)
+        height: Math.min(implicitHeight, root.height - 2 * Style.spaceSm)
+        margins: Style.spaceSm
         modal: true
         focus: true
         padding: 20
         closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
         background: Rectangle {
             color: Style.panel
-            radius: 16
+            radius: Style.radiusPanel
             border.width: 1
             border.color: Style.danger
         }
@@ -2233,7 +2235,7 @@ Rectangle {
                 width: parent.width
                 color: Style.text
                 font.family: Style.font
-                font.pixelSize: 18
+                font.pixelSize: Style.textTitle
                 font.weight: Font.Bold
                 text: qsTr("¿Borrar del teléfono?")
             }
@@ -2242,7 +2244,7 @@ Rectangle {
                 wrapMode: Text.WordWrap
                 color: Style.text
                 font.family: Style.font
-                font.pixelSize: 15
+                font.pixelSize: Style.textBody
                 text: deleteDialog.name
             }
             Text {
@@ -2250,7 +2252,7 @@ Rectangle {
                 wrapMode: Text.WordWrap
                 color: Style.textSecondary
                 font.family: Style.font
-                font.pixelSize: 13
+                font.pixelSize: Style.textBody
                 text: qsTr("Se borra el archivo del teléfono y sale de la biblioteca y de todas las listas. No se puede deshacer.")
             }
             Row {
@@ -2321,6 +2323,8 @@ Rectangle {
 
         anchors.centerIn: parent
         width: Math.min(root.width - 40, 420)
+        height: Math.min(implicitHeight, root.height - 2 * Style.spaceSm)
+        margins: Style.spaceSm
         modal: true
         focus: true
         padding: 20
@@ -2329,7 +2333,7 @@ Rectangle {
         onClosed: Qt.inputMethod.hide()
         background: Rectangle {
             color: Style.panel
-            radius: 16
+            radius: Style.radiusPanel
             border.width: 1
             border.color: Style.buttonBorder
         }
@@ -2340,14 +2344,14 @@ Rectangle {
             Text {
                 color: Style.text
                 font.family: Style.font
-                font.pixelSize: 18
+                font.pixelSize: Style.textTitle
                 font.weight: Font.Bold
                 text: nameDialog.kind === "crate" ? qsTr("Nueva caja") : qsTr("Nueva lista")
             }
             Rectangle {
                 width: parent.width
                 height: 44
-                radius: 10
+                radius: Style.radiusControl
                 color: Style.raised
 
                 TextField {
@@ -2358,7 +2362,7 @@ Rectangle {
                     anchors.rightMargin: 12
                     color: Style.text
                     font.family: Style.font
-                    font.pixelSize: 15
+                    font.pixelSize: Style.textBody
                     placeholderText: nameDialog.kind === "crate" ? qsTr("Nombre de la caja") : qsTr("Nombre de la lista")
                     placeholderTextColor: Style.textSecondary
                     background: Item {
@@ -2421,7 +2425,7 @@ Rectangle {
             width: Math.min(implicitWidth, root.width - 64)
             color: Style.text
             font.family: Style.font
-            font.pixelSize: 14
+            font.pixelSize: Style.textBody
             font.weight: Font.Medium
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter

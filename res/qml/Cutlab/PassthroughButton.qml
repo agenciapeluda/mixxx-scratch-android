@@ -12,7 +12,7 @@ Rectangle {
     visible: !!engine && (engine.inputReady || on)
     width: label.implicitWidth + 26
     height: 28
-    radius: 14
+    radius: Style.radiusPanel
     color: on ? Style.danger : (mouse.pressed ? Style.buttonPressed : "#1c1c1e")
     border.width: 1
     border.color: on ? Style.danger : Style.buttonBorder
@@ -34,7 +34,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             color: Style.text
             font.family: Style.font
-            font.pixelSize: 12
+            font.pixelSize: Style.textSmall
             font.weight: Font.DemiBold
             text: qsTr("EN VIVO")
         }

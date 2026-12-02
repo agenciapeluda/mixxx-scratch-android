@@ -48,7 +48,7 @@ Rectangle {
         width: Math.min(parent.width - 32, 520)
         height: column.implicitHeight + 40
         color: Style.panel
-        radius: 12
+        radius: Style.radiusPanel
         border.width: 1
         border.color: Style.buttonBorder
 
@@ -77,7 +77,7 @@ Rectangle {
                 wrapMode: Text.WordWrap
                 color: Style.textSecondary
                 font.family: Style.font
-                font.pixelSize: 13
+                font.pixelSize: Style.textBody
                 text: qsTr("Mientras Cutlab está abierta: No molestar, las otras apps que suenan se pausan, la pantalla no se apaga, el análisis y las búsquedas en internet esperan. Al salir, todo vuelve como estaba.")
             }
 
@@ -111,7 +111,7 @@ Rectangle {
                             elide: Text.ElideRight
                             color: Style.text
                             font.family: Style.font
-                            font.pixelSize: 15
+                            font.pixelSize: Style.textBody
                             text: modelData.title
                         }
                         Text {
@@ -119,7 +119,7 @@ Rectangle {
                             elide: Text.ElideRight
                             color: Style.textDim
                             font.family: Style.font
-                            font.pixelSize: 12
+                            font.pixelSize: Style.textSmall
                             text: modelData.detail
                         }
                     }
@@ -130,7 +130,7 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 130
                         height: 42
-                        radius: 8
+                        radius: Style.radiusControl
                         text: modelData.ok ? modelData.okText : modelData.action
                         lit: modelData.ok
                         litColor: Style.ok
@@ -160,7 +160,7 @@ Rectangle {
                 CLButton {
                     width: (parent.width - 12) / 2
                     height: 48
-                    radius: 8
+                    radius: Style.radiusControl
                     text: Mixxx.Cutlab.showMode ? qsTr("Apagar modo show") : qsTr("Prender modo show")
                     lit: Mixxx.Cutlab.showMode
                     litColor: Style.ok
@@ -169,7 +169,7 @@ Rectangle {
                 CLButton {
                     width: (parent.width - 12) / 2
                     height: 48
-                    radius: 8
+                    radius: Style.radiusControl
                     text: qsTr("Listo")
                     onClicked: root.closeRequested()
                 }

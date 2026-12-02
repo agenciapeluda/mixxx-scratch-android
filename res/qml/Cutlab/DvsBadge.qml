@@ -16,7 +16,7 @@ Rectangle {
     visible: active
     width: row.implicitWidth + 18
     height: 28
-    radius: 14
+    radius: Style.radiusPanel
     color: "#1c1c1e"
     border.color: statusColor()
     border.width: 1
@@ -76,7 +76,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             color: Style.text
             font.family: Style.font
-            font.pixelSize: 12
+            font.pixelSize: Style.textSmall
             font.weight: Font.Medium
             text: "DVS " + root.modes[Math.max(0, Math.min(2, Math.round(mode.value)))]
         }

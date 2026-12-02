@@ -213,6 +213,16 @@ Rectangle {
                 }
             }
 
+            // Cutlab 1.33.5: the lyrics, always on screen (when there are)
+            LyricsRibbon {
+                anchors.horizontalCenter: parent.horizontalCenter
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: 6
+                width: Math.min(parent.width - 16, 520)
+                height: implicitHeight
+                z: 3
+                visible: root.waveMode !== "vertical" && (synced && lines.length > 0)
+            }
             LetsktchChip {
                 anchors.right: parent.right
                 anchors.rightMargin: 8
@@ -248,7 +258,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 width: visible ? 48 : 0
                 height: 40
-                radius: 20
+                radius: Style.radiusSheet
                 text: root.padsBig ? "▼" : "▲"
                 fontSize: 14
                 highlighted: root.padsBig
@@ -340,7 +350,7 @@ Rectangle {
             // A tall handle, not a circle: 48 wide and up to 72 high
             width: root.centerGap - 16
             height: Math.min(72, (root.padsHidden ? area.infoHeight : area.controlsHeight - area.deckRowHeight - root.gap) - 8)
-            radius: 12
+            radius: Style.radiusPanel
             text: root.extended ? (root.padsHidden ? "▲" : "▼") : (root.padsBig ? "▼" : "▲")
             fontSize: 16
             highlighted: root.padsBig
@@ -373,7 +383,7 @@ Rectangle {
                 z: 3
                 active: shown
                 sourceComponent: ToolPanel {
-                    radius: 12
+                    radius: Style.radiusPanel
                     group: toolsArea.modelData
                     mirrored: toolsArea.index === 1
                     tool: toolsArea.index === 0 ? root.host.tool1 : root.host.tool2

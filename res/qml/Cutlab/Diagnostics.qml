@@ -22,7 +22,7 @@ Rectangle {
 
     implicitWidth: column.implicitWidth + 20
     implicitHeight: column.implicitHeight + 51
-    radius: 10
+    radius: Style.radiusControl
     color: Qt.rgba(0.03, 0.02, 0.06, 0.88)
     border.width: 1
     border.color: Style.buttonBorder
@@ -217,13 +217,13 @@ Rectangle {
                     width: 150
                     color: Style.textSecondary
                     font.family: Style.font
-                    font.pixelSize: 12
+                    font.pixelSize: Style.textSmall
                     text: modelData.label
                 }
                 Text {
                     color: modelData.good ? Style.ok : Style.cue
                     font.family: Style.mono
-                    font.pixelSize: 12
+                    font.pixelSize: Style.textSmall
                     font.weight: Font.Bold
                     text: modelData.value
                 }
@@ -236,7 +236,7 @@ Rectangle {
             topPadding: 4
             color: Style.textSecondary
             font.family: Style.font
-            font.pixelSize: 11
+            font.pixelSize: Style.textLabel
             font.weight: Font.DemiBold
             text: qsTr("POR PANTALLA · peor cuadro · tarde")
         }
@@ -252,14 +252,14 @@ Rectangle {
                     width: 150
                     color: modelData.name === root.stats.screen ? Style.text : Style.textSecondary
                     font.family: Style.font
-                    font.pixelSize: 12
+                    font.pixelSize: Style.textSmall
                     elide: Text.ElideRight
                     text: modelData.name
                 }
                 Text {
                     color: modelData.worstMs <= 1.6 * root.frameMs ? Style.ok : Style.cue
                     font.family: Style.mono
-                    font.pixelSize: 12
+                    font.pixelSize: Style.textSmall
                     font.weight: Font.Bold
                     text: Number(modelData.worstMs).toFixed(1) + " ms · " + Number(modelData.latePct).toFixed(1) + " %"
                 }
@@ -269,14 +269,14 @@ Rectangle {
             width: 230
             color: Style.textDim
             font.family: Style.font
-            font.pixelSize: 10
+            font.pixelSize: Style.textLabel
             wrapMode: Text.WordWrap
             text: qsTr("Tiempos: promedio / peor del último segundo. Quieto, la pantalla descansa y los fps bajan: es normal.")
         }
         Rectangle {
             width: zeroLabel.implicitWidth + 24
             height: 32
-            radius: 8
+            radius: Style.radiusControl
             color: zeroMouse.pressed ? Style.buttonPressed : Style.raised
 
             Text {
@@ -285,7 +285,7 @@ Rectangle {
                 anchors.centerIn: parent
                 color: Style.text
                 font.family: Style.font
-                font.pixelSize: 13
+                font.pixelSize: Style.textBody
                 font.weight: Font.DemiBold
                 text: qsTr("Poner en cero los cortes")
             }
@@ -299,7 +299,7 @@ Rectangle {
         Rectangle {
             width: shareLabel.implicitWidth + 24
             height: 32
-            radius: 8
+            radius: Style.radiusControl
             color: shareMouse.pressed ? Style.accentDark : Style.accent
 
             Text {
@@ -308,7 +308,7 @@ Rectangle {
                 anchors.centerIn: parent
                 color: "#ffffff"
                 font.family: Style.font
-                font.pixelSize: 13
+                font.pixelSize: Style.textBody
                 font.weight: Font.DemiBold
                 text: shareMouse.failed ? qsTr("No hay log para compartir") : qsTr("Compartir log")
             }
@@ -325,7 +325,7 @@ Rectangle {
         Rectangle {
             width: clearLabel.implicitWidth + 24
             height: 32
-            radius: 8
+            radius: Style.radiusControl
             color: clearMouse.pressed ? Qt.rgba(1, 1, 1, 0.16) : Qt.rgba(1, 1, 1, 0.08)
 
             Text {
@@ -334,7 +334,7 @@ Rectangle {
                 anchors.centerIn: parent
                 color: Style.text
                 font.family: Style.font
-                font.pixelSize: 13
+                font.pixelSize: Style.textBody
                 font.weight: Font.DemiBold
                 text: clearMouse.cleared < 0 ? qsTr("Borrar logs") : qsTr("Borrados: %1").arg(clearMouse.cleared)
             }

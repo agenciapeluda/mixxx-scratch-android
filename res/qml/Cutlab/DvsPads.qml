@@ -38,8 +38,19 @@ Item {
         key: "vinylcontrol_quality"
     }
 
-    Row {
+    // Cutlab 1.33.5: 4 pads in view in every mode; the fifth is a swipe away
+    Flickable {
         anchors.fill: parent
+        clip: true
+        contentWidth: dvsRow.width
+        contentHeight: height
+        flickableDirection: Flickable.HorizontalFlick
+        boundsBehavior: Flickable.StopAtBounds
+
+    Row {
+        id: dvsRow
+
+        height: parent.height
         spacing: root.spacing
 
         Repeater {
@@ -67,9 +78,9 @@ Item {
                 }
                 readonly property bool usable: kind === "dvs" || kind === "thru" ? true : root.dvsOn
 
-                width: (root.width - 4 * root.spacing) / 5
+                width: (root.width - 3 * root.spacing) / 4
                 height: root.height
-                radius: 10
+                radius: Style.radiusControl
                 color: on ? Qt.darker(root.deckColor, 1.5) : (mouse.pressed ? Style.buttonPressed : Style.raised)
                 border.width: on ? 2 : 1
                 border.color: on ? root.deckColor : Style.buttonBorder
@@ -134,5 +145,6 @@ Item {
                 }
             }
         }
+    }
     }
 }

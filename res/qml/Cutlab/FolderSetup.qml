@@ -155,7 +155,7 @@ Rectangle {
                 width: parent.width
                 color: Style.textSecondary
                 font.family: Style.font
-                font.pixelSize: 15
+                font.pixelSize: Style.textBody
                 lineHeight: 1.3
                 wrapMode: Text.WordWrap
                 text: qsTr("Encontramos estas carpetas con música. Prendé las que tengan temas para pasar: cada subcarpeta se vuelve una caja que se actualiza sola.")
@@ -165,7 +165,7 @@ Rectangle {
                 visible: root.restoreName !== "" && !root.restoreDismissed
                 width: column.width
                 height: visible ? restoreColumn.implicitHeight + 28 : 0
-                radius: 14
+                radius: Style.radiusPanel
                 color: Style.panel
                 border.width: 2
                 border.color: Style.neutral
@@ -183,7 +183,7 @@ Rectangle {
                         color: Style.text
                         font.family: Style.font
                         font.weight: Font.Bold
-                        font.pixelSize: 17
+                        font.pixelSize: Style.textTitle
                         wrapMode: Text.WordWrap
                         text: qsTr("Hay una copia de tu biblioteca")
                     }
@@ -191,7 +191,7 @@ Rectangle {
                         width: parent.width
                         color: Style.textSecondary
                         font.family: Style.font
-                        font.pixelSize: 13
+                        font.pixelSize: Style.textBody
                         lineHeight: 1.3
                         wrapMode: Text.WordWrap
                         text: qsTr("Del %1. Restaurala y no hace falta volver a escanear ni analizar: vuelven las carpetas, el BPM, la tonalidad, los cues, los loops, los slots de letsktch! y las playlists.").arg(root.backupDate(root.restoreName))
@@ -201,7 +201,7 @@ Rectangle {
                         width: parent.width
                         color: Style.neutral
                         font.family: Style.font
-                        font.pixelSize: 13
+                        font.pixelSize: Style.textBody
                         wrapMode: Text.WordWrap
                         text: root.restoreMessage
                     }
@@ -212,7 +212,7 @@ Rectangle {
                         CLButton {
                             width: 200
                             height: 46
-                            radius: 12
+                            radius: Style.radiusPanel
                             fillColor: Style.accent
                             bordered: false
                             fontSize: 15
@@ -225,7 +225,7 @@ Rectangle {
                         CLButton {
                             width: 150
                             height: 46
-                            radius: 12
+                            radius: Style.radiusPanel
                             fontSize: 15
                             text: qsTr("Empezar de cero")
                             onClicked: root.restoreDismissed = true
@@ -237,7 +237,7 @@ Rectangle {
                 visible: root.searching
                 color: Style.neutral
                 font.family: Style.font
-                font.pixelSize: 15
+                font.pixelSize: Style.textBody
                 text: qsTr("Buscando música en el teléfono…")
             }
             Repeater {
@@ -252,7 +252,7 @@ Rectangle {
 
                     width: column.width
                     height: 66
-                    radius: 14
+                    radius: Style.radiusPanel
                     color: root.knobIndex === index ? Style.raised : Style.panel
                     border.width: 2
                     border.color: on ? Style.neutral : "transparent"
@@ -264,7 +264,7 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 40
                         height: 40
-                        radius: 10
+                        radius: Style.radiusControl
                         color: folderRow.on ? Style.neutralDark : Style.buttonBorder
 
                         Image {
@@ -289,14 +289,14 @@ Rectangle {
                             color: Style.text
                             elide: Text.ElideMiddle
                             font.family: Style.font
-                            font.pixelSize: 15
+                            font.pixelSize: Style.textBody
                             font.weight: Font.DemiBold
                             text: folderRow.modelData.name
                         }
                         Text {
                             color: Style.textSecondary
                             font.family: Style.font
-                            font.pixelSize: 12
+                            font.pixelSize: Style.textSmall
                             text: folderRow.modelData.count >= 0 ? qsTr("%n temas", "", folderRow.modelData.count) : qsTr("elegida a mano")
                         }
                     }
@@ -308,7 +308,7 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 46
                         height: 28
-                        radius: 14
+                        radius: Style.radiusPanel
                         color: folderRow.on ? Style.neutralDark : Style.buttonBorder
 
                         Rectangle {
@@ -316,7 +316,7 @@ Rectangle {
                             x: folderRow.on ? parent.width - width - 3 : 3
                             width: 22
                             height: 22
-                            radius: 11
+                            radius: Style.radiusControl
                             color: "#ffffff"
 
                             Behavior on x {
@@ -342,7 +342,7 @@ Rectangle {
                 width: parent.width
                 color: Style.textSecondary
                 font.family: Style.font
-                font.pixelSize: 14
+                font.pixelSize: Style.textBody
                 wrapMode: Text.WordWrap
                 text: qsTr("No encontramos música. Revisá que Cutlab tenga permiso para leer tus archivos en los ajustes de Android.")
             }
@@ -350,7 +350,7 @@ Rectangle {
             Rectangle {
                 width: column.width
                 height: 48
-                radius: 12
+                radius: Style.radiusPanel
                 color: otherMouse.pressed ? Style.raised : "transparent"
                 border.width: 1
                 border.color: Qt.rgba(1, 1, 1, 0.22)
@@ -360,7 +360,7 @@ Rectangle {
                     color: Style.text
                     font.family: Style.font
                     font.weight: Font.DemiBold
-                    font.pixelSize: 14
+                    font.pixelSize: Style.textBody
                     text: qsTr("+ Elegir otra carpeta")
                 }
                 MouseArea {
@@ -373,7 +373,7 @@ Rectangle {
             Rectangle {
                 width: column.width
                 height: excludedColumn.implicitHeight + 24
-                radius: 14
+                radius: Style.radiusPanel
                 color: Style.panel
 
                 Column {
@@ -388,7 +388,7 @@ Rectangle {
                         color: Style.textSecondary
                         font.family: Style.font
                         font.weight: Font.DemiBold
-                        font.pixelSize: 11
+                        font.pixelSize: Style.textLabel
                         font.letterSpacing: 0.7
                         text: qsTr("QUEDAN AFUERA SOLOS")
                     }
@@ -396,7 +396,7 @@ Rectangle {
                         width: parent.width
                         color: Style.text
                         font.family: Style.font
-                        font.pixelSize: 13
+                        font.pixelSize: Style.textBody
                         lineHeight: 1.3
                         wrapMode: Text.WordWrap
                         text: qsTr("Audios de WhatsApp, grabaciones de voz, videos y todo lo que dure menos de 45 segundos.")
@@ -406,7 +406,7 @@ Rectangle {
             Rectangle {
                 width: column.width
                 height: usbText.implicitHeight + 24
-                radius: 14
+                radius: Style.radiusPanel
                 color: Style.panel
 
                 Text {
@@ -417,7 +417,7 @@ Rectangle {
                     width: parent.width - 56
                     color: Style.text
                     font.family: Style.font
-                    font.pixelSize: 13
+                    font.pixelSize: Style.textBody
                     lineHeight: 1.3
                     wrapMode: Text.WordWrap
                     text: qsTr("Un pendrive aparece solo en la biblioteca cuando lo conectás.")
@@ -428,7 +428,7 @@ Rectangle {
                     color: Style.deck2
                     font.family: Style.mono
                     font.weight: Font.Bold
-                    font.pixelSize: 16
+                    font.pixelSize: Style.textTitle
                     text: "⏏"
                 }
             }
@@ -443,7 +443,7 @@ Rectangle {
         anchors.horizontalCenter: parent.horizontalCenter
         width: Math.min(parent.width - 40, 640)
         height: 54
-        radius: 14
+        radius: Style.radiusPanel
         fillColor: Style.accent
         bordered: false
         fontSize: 16
@@ -497,7 +497,7 @@ Rectangle {
             CLButton {
                 width: 44
                 height: 44
-                radius: 10
+                radius: Style.radiusControl
                 icon: "back"
                 iconSize: 18
                 fillColor: "transparent"
@@ -517,13 +517,13 @@ Rectangle {
                 color: Style.text
                 font.family: Style.font
                 font.weight: Font.Bold
-                font.pixelSize: 16
+                font.pixelSize: Style.textTitle
                 text: picker.path.replace("/storage/emulated/0", qsTr("Teléfono"))
             }
             CLButton {
                 width: 150
                 height: 44
-                radius: 10
+                radius: Style.radiusControl
                 text: qsTr("Usar esta")
                 highlighted: true
                 onClicked: {
