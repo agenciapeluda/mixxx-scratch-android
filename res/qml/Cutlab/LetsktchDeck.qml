@@ -201,6 +201,11 @@ Item {
             start: main.loopStart.value,
             end: main.loopEnd.value
         };
+        // The mutes of the STEMS pads, kept once per scratch (changing pad
+        // or stem inside it does not overwrite them)
+        if (!root.active) {
+            root.mutesBefore = mainStems.snapshot();
+        }
         // The loop of the pad replaces the one of the deck (kept as marks)
         if (main.loopEnabled.value > 0) {
             main.reloop.value = 1;
@@ -264,7 +269,9 @@ Item {
             main.reloop.value = 0;
         }
         const before = root.before;
-        mainStems.muteAllBut("");
+        // Back as the STEMS pads had them, not all unmuted
+        mainStems.restore(root.mutesBefore);
+        root.mutesBefore = null;
         root.activeSlot = -1;
         activeControl.value = 0;
         root.before = null;
@@ -297,6 +304,7 @@ Item {
         root.activeSlot = -1;
         root.beatPending = false;
         root.before = null;
+        root.mutesBefore = null;
         activeControl.value = 0;
     }
     onTrackUrlChanged: {
@@ -326,6 +334,7 @@ Item {
     // that could cut the deck that plays. So it waits: 4 s after the track
     // is loaded, and then until the audio engine has room (under 60% of its
     // time, at most 20 s more). A press of a Scratch pad loads it at once.
+    property var mutesBefore: null
     property int preloadWaits: 0
     function preload(now) {
         root.preloadWaits = 0;
@@ -631,6 +640,24 @@ Item {
                 }
             }
         }
+        // Cutlab 1.33.6: the mutes the deck had (the STEMS pads write the same
+        // controls), to give them back when the scratch ends
+        function snapshot() {
+            const list = [];
+            for (let i = 0; i < stemRepeater.count; ++i) {
+                const stem = stemRepeater.itemAt(i);
+                list.push(stem ? stem.isMuted : false);
+            }
+            return list;
+        }
+        function restore(list) {
+            for (let i = 0; i < stemRepeater.count; ++i) {
+                const stem = stemRepeater.itemAt(i);
+                if (stem) {
+                    stem.setMuted(!!list && !!list[i]);
+                }
+            }
+        }
         // Only `label` muted
         function muteOnly(label) {
             for (let i = 0; i < stemRepeater.count; ++i) {
@@ -651,6 +678,8 @@ Item {
 
                 required property int index
                 required property string label
+
+                readonly property bool isMuted: mute.value > 0
 
                 function setMuted(value) {
                     mute.value = value ? 1 : 0;
