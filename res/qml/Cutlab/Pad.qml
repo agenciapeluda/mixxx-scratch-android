@@ -11,6 +11,8 @@ Rectangle {
     property color padColor: "transparent"
     property bool active: false
     property bool dimmed: false
+    // Few big pads (SCRATCH): the name takes the room it has
+    property bool large: false
     readonly property alias pressed: touch.pressed
 
     signal pressedDown
@@ -20,7 +22,7 @@ Rectangle {
 
     // Cutlab 1.33.1: rounded, with a soft edge (the flat square one looked
     // blocky on the loop pads)
-    radius: Math.round(Math.min(width, height) * 0.2)
+    radius: Style.radiusControl
     antialiasing: true
     color: active ? Qt.darker(padColor.a > 0 ? padColor : Style.neutral, 1.6) : (touch.pressed ? Style.buttonPressed : "#1f1e36")
     border.color: active ? (padColor.a > 0 ? padColor : Style.neutral) : "#34344e"
@@ -62,7 +64,8 @@ Rectangle {
         fontSizeMode: Text.HorizontalFit
         minimumPixelSize: 10
         font.family: Style.font
-        font.pixelSize: Math.max(11, Math.min(18, root.height * 0.18, root.width * 0.18))
+        font.pixelSize: root.large ? Math.max(Style.textBody, Math.min(Style.textDisplay, root.height * 0.3, root.width * 0.2)) : Math.max(11, Math.min(18, root.height * 0.18, root.width * 0.18))
+        font.weight: root.large ? Style.weightBold : Style.weightRegular
         text: root.text
     }
     Text {

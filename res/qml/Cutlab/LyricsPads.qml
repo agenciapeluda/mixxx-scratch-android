@@ -118,11 +118,11 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             x: 12
             width: parent.width - 24
-            spacing: Math.max(2, parent.height * 0.03)
+            spacing: Style.spaceXs
             visible: root.synced && root.lines.length > 0
 
-            readonly property real big: Math.max(14, Math.min(30, root.height * 0.2))
-            readonly property real small: Math.max(11, syncedView.big * 0.6)
+            readonly property real big: Math.max(Style.textBody, Math.min(Style.textTitle, root.height * 0.13))
+            readonly property real small: Style.textSmall
 
             Repeater {
                 // One before, the one playing, two after
@@ -140,7 +140,7 @@ Item {
                     color: modelData === 0 ? root.deckColor : (modelData < 0 ? Style.textDim : Style.textSecondary)
                     opacity: modelData === 0 ? 1 : (modelData === 2 ? 0.5 : 0.75)
                     font.family: Style.font
-                    font.weight: modelData === 0 ? Font.Bold : Font.Medium
+                    font.weight: modelData === 0 ? Style.weightBold : Style.weightMedium
                     font.pixelSize: modelData === 0 ? syncedView.big : syncedView.small
                     text: line >= 0 && line < root.lines.length ? (root.lines[line].text !== "" ? root.lines[line].text : "♪")
                         : (modelData === 0 && root.current < 0 ? "♪" : " ")
@@ -176,7 +176,7 @@ Item {
             anchors.right: parent.right
             anchors.bottom: parent.bottom
             anchors.margins: Style.spaceXs
-            visible: root.source !== ""
+            visible: root.source === "lrclib" || root.source === "file"
             z: 2
             width: sourceText.implicitWidth + 10
             height: sourceText.implicitHeight + 4

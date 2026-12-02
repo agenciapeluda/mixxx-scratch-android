@@ -391,19 +391,35 @@ Item {
         id: scratchHandler
 
         property real anchorX: 0
+        // Cutlab 1.33.5: the song is only held once the finger really drags.
+        // Resting a finger to pinch or just touching no longer stops it.
+        property bool engaged: false
+        readonly property real dragThreshold: 10
 
         acceptedButtons: Qt.LeftButton
         // Do not scratch while the user is pinching to zoom.
         enabled: !zoomPinchHandler.active
 
+        function release() {
+            if (scratchHandler.engaged) {
+                scratchPositionEnableControl.value = 0;
+                scratchPositionControl.value = 0;
+            }
+            scratchHandler.engaged = false;
+        }
+
         onActiveChanged: {
             if (scratchHandler.active) {
                 scratchHandler.anchorX = scratchHandler.point.position.x;
-                scratchPositionControl.value = 0;
-                scratchPositionEnableControl.value = 1;
+                scratchHandler.engaged = false;
             } else {
-                scratchPositionEnableControl.value = 0;
-                scratchPositionControl.value = 0;
+                scratchHandler.release();
+            }
+        }
+
+        onEnabledChanged: {
+            if (!scratchHandler.enabled) {
+                scratchHandler.release();
             }
         }
 
@@ -412,6 +428,16 @@ Item {
                 return;
             }
             const diff = scratchHandler.point.position.x - scratchHandler.anchorX;
+            if (!scratchHandler.engaged) {
+                if (Math.abs(diff) < scratchHandler.dragThreshold) {
+                    return;
+                }
+                scratchHandler.engaged = true;
+                scratchHandler.anchorX = scratchHandler.point.position.x;
+                scratchPositionControl.value = 0;
+                scratchPositionEnableControl.value = 1;
+                return;
+            }
             // TODO: Calculate position properly
             scratchPositionControl.value = -diff * zoomControl.value * 200;
         }

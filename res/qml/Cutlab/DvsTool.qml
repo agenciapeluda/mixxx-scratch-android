@@ -155,17 +155,16 @@ Item {
                 }
             }
         }
+        // Only a real problem is written; no text explains how a mode works
         Text {
             width: parent.width
+            visible: !!(root.live && root.live.needsInput)
+            height: visible ? implicitHeight : 0
             wrapMode: Text.WordWrap
             font.family: Style.font
             font.pixelSize: Style.textSmall
-            color: root.live && root.live.needsInput ? Style.danger : Style.textSecondary
-            text: root.live && root.live.needsInput ? qsTr("No hay entrada de audio: elegila en Ajustes › Hardware › Entrada.")
-                : root.thru ? qsTr("THRU: el plato suena directo por el canal (EN VIVO).")
-                : root.mode === 0 ? qsTr("ABS: la aguja marca la posición del tema.")
-                : root.mode === 1 ? qsTr("REL: sigue el movimiento del disco, sin saltar.")
-                : qsTr("INT: el tema sigue solo, sin depender de la aguja.")
+            color: Style.danger
+            text: qsTr("No hay entrada de audio: elegila en Ajustes › Hardware › Entrada.")
         }
 
         // Speed read from the timecode and its calibration
@@ -222,7 +221,7 @@ Item {
             font.pixelSize: Style.textLabel
             font.weight: Style.weightStrong
             font.letterSpacing: 0.6
-            text: qsTr("CAPTURA · guarda lo último que entra y lo dispara como sampler")
+            text: qsTr("CAPTURA")
             elide: Text.ElideRight
         }
         CapturePads {

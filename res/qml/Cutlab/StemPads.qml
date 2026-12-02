@@ -2,9 +2,8 @@ import Mixxx 1.0 as Mixxx
 import QtQuick
 
 // The Stems pads of a deck: one row of 4 big pads over the whole height,
-// Voz · Batería · Melodía · Bajo+Batería.
+// Voz · Batería · Bajo · Música: the four stems the separation makes, no more.
 // - Tap turns it on or off; hold turns it off only while held.
-// - Bajo+Batería turns the bass and the drums on or off together.
 // Gray, with "Separar", when the track has no stems.
 Item {
     id: root
@@ -22,8 +21,8 @@ Item {
     readonly property var pads: [
         {name: qsTr("Voz"), labels: ["Vocals"], color: Style.stemVocals},
         {name: qsTr("Batería"), labels: ["Drums"], color: Style.stemDrums},
-        {name: qsTr("Melodía"), labels: ["Other"], color: Style.stemMusic},
-        {name: qsTr("Bajo + Batería"), labels: ["Bass", "Drums"], color: Style.stemBassDrums}
+        {name: qsTr("Bajo"), labels: ["Bass"], color: Style.stemBassDrums},
+        {name: qsTr("Música"), labels: ["Other"], color: Style.stemMusic}
     ]
     // Bumped when a mute changes, so the pads read them again
     property int revision: 0

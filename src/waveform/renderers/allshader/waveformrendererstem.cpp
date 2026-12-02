@@ -1,5 +1,7 @@
 #include "waveform/renderers/allshader/waveformrendererstem.h"
 
+#include <cmath>
+
 #include <QFont>
 #include <QImage>
 #include <QOpenGLTexture>
@@ -239,7 +241,11 @@ bool WaveformRendererStem::preprocessInner() {
                 }
 
                 // Cast to float
-                float max = static_cast<float>(u8max) * allGain;
+                // Each stem's peak is only a fraction of the full mix peak, so on
+                // linear scale the waveform looks tiny. A square-root curve lifts
+                // low levels so a lone stem (vocals, bass) stays readable.
+                float max = m_maxValue *
+                        std::sqrt(static_cast<float>(u8max) / m_maxValue) * allGain;
 
                 // Apply the gains
                 if (layerIdx) {

@@ -73,7 +73,7 @@ Item {
         case "Bass":
             return qsTr("Bajo");
         case "Other":
-            return qsTr("Melodía");
+            return qsTr("Música");
         default:
             return label;
         }

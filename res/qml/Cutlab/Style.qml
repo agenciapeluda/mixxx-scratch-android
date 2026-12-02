@@ -203,9 +203,9 @@ QtObject {
         waveColors = colors;
         Mixxx.Application.setConfigValue("[Cutlab]", "wave_colors", colors);
     }
-    readonly property color waveLow: "#f2566f"
-    readonly property color waveMid: "#4fd69c"
-    readonly property color waveHigh: "#62b6f0"
+    readonly property color waveLow: "#e5533d"
+    readonly property color waveMid: "#f0a24a"
+    readonly property color waveHigh: "#f4f1ea"
 
     // The colors of the waveform of `group` for the colors `mode` and the
     // waveform `type` (Mixxx.WaveformDisplay.Type): {low, mid, high, simple}

@@ -75,7 +75,7 @@ Item {
                     radius: Style.radiusControl
                     text: String(modelData)
                     fontSize: 12
-                    fontWeight: Font.Bold
+                    fontWeight: Style.weightBold
                     highlighted: root.engine && root.engine.beats === modelData
                     litColor: Style.deckColor(root.group)
                     onClicked: root.engine.setBeats(modelData)
@@ -92,7 +92,7 @@ Item {
             radius: Style.radiusControl
             text: (root.narrow ? "%1 ▾" : qsTr("Scratchear: %1 ▾")).arg(root.engine ? root.engine.stemName(root.engine.scratchStem || root.engine.stem) : qsTr("Voz"))
             fontSize: 12
-            fontWeight: Font.DemiBold
+            fontWeight: Style.weightStrong
             onClicked: stemMenu.popup(stemButton, 0, stemButton.height)
         }
     }
@@ -137,7 +137,8 @@ Item {
                 width: (pads.width - (pads.columns - 1) * pads.spacing) / pads.columns
                 height: (pads.height - (pads.rows - 1) * pads.spacing) / pads.rows
                 tag: String(index + 1)
-                text: pad.slot ? qsTr("%1 t").arg(pad.slot.b) : ""
+                large: true
+                text: pad.slot ? (pad.slot.b === 1 ? qsTr("1 tiempo") : qsTr("%1 tiempos").arg(pad.slot.b)) : ""
                 detail: pad.slotState === 2 && root.engine.beatPending ? qsTr("cargando…") : ""
                 padColor: pad.slotState > 0 ? Style.deckColor(root.group) : "transparent"
                 active: pad.slotState === 2 && root.blink

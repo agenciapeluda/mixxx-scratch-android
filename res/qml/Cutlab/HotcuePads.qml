@@ -1,26 +1,25 @@
 import Mixxx 1.0 as Mixxx
 import QtQuick
 
-// Hot cues of a deck (Cutlab 1.33.1): 8 pads per bank, A (1-8) and B
-// (9-16). An empty pad shows "+" and sets the cue where the deck is; a set
-// pad is filled with its color and shows its time; a tap jumps to it (and
-// plays while held when stopped). Holding a set pad opens a row of colors
-// and the button to clear it.
+// Hot cues of a deck (Cutlab 1.33.5): 16 pads in two pages of 4x2 that
+// scroll sideways (A: 1-8, B: 9-16), with no buttons on top. An empty pad
+// shows "+" and sets the cue where the deck is; holding an empty pad fills
+// the empty ones from the structure of the track. A set pad is filled with
+// its color and shows its time; a tap jumps to it. Holding a set pad opens
+// its colors and the button to clear it.
 Item {
     id: root
 
     required property string group
-    property int count: 8
+    property int count: 16
+    readonly property int perPage: 8
     property real spacing: Style.padGap
     // Size of a color swatch: two rows of five that always fit the pads area
-    readonly property real swatch: Math.max(22, Math.min(56, (grid.height - 3 * Math.max(4, Math.round(grid.height * 0.06))) / 2, (width - 6 * Math.max(4, Math.round(grid.height * 0.06))) / 5.8))
+    readonly property real swatch: Math.max(22, Math.min(56, (pages.height - 3 * Math.max(4, Math.round(pages.height * 0.06))) / 2, (width - 6 * Math.max(4, Math.round(pages.height * 0.06))) / 5.8))
     property int columns: 4
-    readonly property int rows: Math.ceil(count / columns)
-    // 0: bank A, 1: bank B
-    property int bank: 0
+    readonly property int rows: Math.ceil(perPage / columns)
     // The cue whose colors are open, 0 if none
     property int picking: 0
-    readonly property real barHeight: Style.padBar(height)
     readonly property real sampleRate: Math.max(8000, rate.value)
     readonly property var swatchColors: [Style.warning, Style.danger, Style.huePink, Style.ok, Style.deck2, Style.hueBlue, Style.deck1, Style.hueYellow]
 
@@ -39,25 +38,15 @@ Item {
         key: "track_samplerate"
     }
 
-    property bool editing: false
-    property string autoLabel: qsTr("AUTO")
-    onEditingChanged: root.picking = 0
-
     Mixxx.ControlProxy {
         id: duration
 
         group: root.group
         key: "duration"
     }
-    Timer {
-        id: autoReset
-
-        interval: 1600
-        onTriggered: root.autoLabel = qsTr("AUTO")
-    }
 
     // Cues from the structure of the track (intro, breaks, drops, outro),
-    // into the empty pads of this bank
+    // into the empty pads
     function autoCues() {
         const sections = Mixxx.Cutlab.sections(root.group);
         const first = Mixxx.Cutlab.firstBeat(root.group);
@@ -75,8 +64,6 @@ Item {
         }
         marks.sort((a, b) => a.seconds - b.seconds);
         if (marks.length === 0 || duration.value <= 0) {
-            root.autoLabel = qsTr("SIN DATOS");
-            autoReset.restart();
             return;
         }
         let used = 0;
@@ -87,67 +74,38 @@ Item {
                 used += 1;
             }
         }
-        root.autoLabel = used + " ✓";
-        autoReset.restart();
     }
 
-    // Bank A / B, automatic cues and the edit mode (color, clear)
-    Row {
-        id: bankBar
+    // Two pages side by side; a swipe snaps to the nearest one
+    Flickable {
+        id: pages
 
-        readonly property real unit: (width - 3 * spacing) / 5
+        readonly property real step: width + root.spacing
 
-        width: parent.width
-        height: root.barHeight - 4
-        spacing: root.spacing
+        anchors.fill: parent
+        contentWidth: step * 2 - root.spacing
+        contentHeight: height
+        flickableDirection: Flickable.HorizontalFlick
+        boundsBehavior: Flickable.StopAtBounds
+        flickDeceleration: 4000
+        maximumFlickVelocity: 2500
+        clip: true
+        onMovementEnded: snapAnim.to = Math.round(contentX / step) * step, snapAnim.restart()
 
-        Repeater {
-            model: ["A", "B"]
+        NumberAnimation {
+            id: snapAnim
 
-            CLButton {
-                required property int index
-                required property string modelData
-
-                width: bankBar.unit
-                height: bankBar.height
-                radius: Style.radiusControl
-                text: modelData
-                highlighted: root.bank === index
-                onClicked: {
-                    root.bank = index;
-                    root.picking = 0;
-                }
-            }
+            target: pages
+            property: "contentX"
+            duration: 180
+            easing.type: Easing.OutCubic
         }
-        CLButton {
-            width: bankBar.unit * 2
-            height: bankBar.height
-            radius: Style.radiusControl
-            text: root.autoLabel
-            fontSize: 12
-            onClicked: root.autoCues()
-        }
-        CLButton {
-            width: bankBar.unit
-            height: bankBar.height
-            radius: Style.radiusControl
-            icon: "pencil"
-            iconSize: Math.min(20, bankBar.height * 0.5)
-            lit: root.editing
-            litColor: Style.neutral
-            onClicked: root.editing = !root.editing
-        }
-    }
 
-    Grid {
-        id: grid
+        Item {
+            id: grid
 
-        y: root.barHeight
-        width: parent.width
-        height: parent.height - root.barHeight
-        columns: root.columns
-        rows: root.rows
-        spacing: root.spacing
+            width: pages.contentWidth
+            height: pages.height
 
         Repeater {
             id: repeater
@@ -158,36 +116,33 @@ Item {
                 id: pad
 
                 required property int index
-                readonly property int number: index + 1 + root.bank * 8
+                readonly property int number: index + 1
+                readonly property int page: Math.floor(index / root.perPage)
+                readonly property int slot: index % root.perPage
                 readonly property bool isSet: status.value !== 0
                 readonly property color cueColor: Style.cueColor(pad.number, colorControl.value)
 
-                width: (grid.width - (root.columns - 1) * root.spacing) / root.columns
-                height: (grid.height - (root.rows - 1) * root.spacing) / root.rows
+                width: (pages.width - (root.columns - 1) * root.spacing) / root.columns
+                height: (pages.height - (root.rows - 1) * root.spacing) / root.rows
+                x: page * pages.step + (slot % root.columns) * (width + root.spacing)
+                y: Math.floor(slot / root.columns) * (height + root.spacing)
                 text: isSet ? root.timeText(position.value) : ""
                 padColor: isSet ? cueColor : "transparent"
                 color: isSet ? (pressed ? Qt.lighter(cueColor, 1.25) : Qt.darker(cueColor, 1.35)) : (pressed ? Style.buttonPressed : "#1f1e36")
                 border.color: isSet ? cueColor : "#34344e"
                 border.width: isSet ? 2 : 1
 
-                tag: isSet ? (root.editing ? qsTr("editar") : "") : "+"
-                // While editing a set pad does not jump: a tap opens its
-                // colors and the clear button
-                onPressedDown: {
-                    if (!(root.editing && isSet)) {
-                        activate.value = 1;
-                    }
-                }
+                tag: isSet ? "" : "+"
+                // A hold on a set pad opens its colors and the clear
+                // button; a hold on an empty one fills the empty pads
+                onPressedDown: activate.value = 1
                 onReleased: activate.value = 0
-                onClicked: {
-                    if (root.editing && isSet) {
-                        root.picking = number;
-                    }
-                }
                 onPressAndHold: {
                     activate.value = 0;
                     if (isSet) {
                         root.picking = number;
+                    } else {
+                        root.autoCues();
                     }
                 }
 
@@ -224,11 +179,13 @@ Item {
         }
     }
 
+    }
+
     // The colors of a cue, and clear it
     Rectangle {
         id: picker
 
-        anchors.fill: grid
+        anchors.fill: pages
         visible: root.picking > 0
         z: 5
         radius: Style.radiusControl

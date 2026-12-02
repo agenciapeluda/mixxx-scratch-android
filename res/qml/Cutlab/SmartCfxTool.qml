@@ -51,6 +51,7 @@ Item {
     }
     Text {
         id: hint
+        visible: false
 
         anchors.left: parent.left
         anchors.right: parent.right

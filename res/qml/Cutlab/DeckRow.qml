@@ -143,7 +143,7 @@ Row {
         // the leader carries a dot under the label)
         text: "SYNC"
         fontSize: Math.max(10, Math.min(14, height * 0.3, root.buttonWidth * 0.24))
-        fontWeight: sync.value > 0 ? Font.Bold : Font.Medium
+        fontWeight: sync.value > 0 ? Style.weightBold : Style.weightMedium
         litColor: Style.deckColor(root.group)
         textColor: sync.value > 0 ? Style.background : Style.text
         highlighted: sync.value > 0

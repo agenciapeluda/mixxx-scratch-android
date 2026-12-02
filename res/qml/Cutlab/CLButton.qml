@@ -18,7 +18,7 @@ Item {
     // Whether being lit also colors the border, or only the label
     property bool litBorder: true
     property int fontSize: Math.max(11, Math.min(16, Math.round(height * 0.28)))
-    property int fontWeight: Font.Medium
+    property int fontWeight: Style.weightMedium
     property bool round: false
     readonly property alias pressed: touch.pressed
 

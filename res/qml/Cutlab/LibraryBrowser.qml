@@ -1051,7 +1051,7 @@ Rectangle {
                         elide: Text.ElideRight
                         color: sourceRow.current ? Style.white : Style.text
                         font.family: Style.font
-                        font.weight: sourceRow.current ? Font.DemiBold : Font.Medium
+                        font.weight: sourceRow.current ? Style.weightStrong : Style.weightMedium
                         font.pixelSize: root.fs(14)
                         text: sourceRow.modelData.kind === "queue" && queueCount.count > 0 ? qsTr("Cola · %1").arg(queueCount.count) : sourceRow.modelData.name
                     }
@@ -1394,7 +1394,7 @@ Rectangle {
                     anchors.centerIn: parent
                     color: root.wide ? Style.text : Style.textSecondary
                     font.family: Style.font
-                    font.weight: root.wide ? Font.DemiBold : Font.Medium
+                    font.weight: root.wide ? Style.weightStrong : Style.weightMedium
                     font.pixelSize: root.fs(root.wide ? 13 : 12)
                     text: qsTr("Orden: %1").arg(root.sortNames[root.sortId]) + (root.sortAscending ? " ↑" : " ↓")
                 }

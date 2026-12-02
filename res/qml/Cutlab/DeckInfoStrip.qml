@@ -240,7 +240,7 @@ Rectangle {
     Row {
         id: loopRow
 
-        readonly property real cell: Math.max(Math.round(40 * root.u), Math.min(Math.round(72 * root.u), root.loopFree / 3.5))
+        readonly property real cell: Math.max(Math.round(40 * root.u), Math.min(Math.round(72 * root.u), root.loopFree / 4.2))
         readonly property real cellHeight: root.height - 6
 
         anchors.verticalCenter: parent.verticalCenter
@@ -272,25 +272,32 @@ Rectangle {
             }
         }
         Item {
-            width: Math.round(loopRow.cell * 1.5)
+            width: Math.round(loopRow.cell * 2.2)
             height: loopRow.cellHeight
 
-            Image {
+            // Icon and size side by side: two digits (16, 32) or 1/2 never
+            // fight the icon for its small inside
+            Row {
                 anchors.centerIn: parent
-                width: Math.round(44 * root.u)
-                height: width
-                source: loopEnabled.value > 0 ? "icons/loop_on.svg" : "icons/loop.svg"
-                sourceSize.width: 96
-                sourceSize.height: 96
-                opacity: loopEnabled.value > 0 ? 1 : 0.85
-            }
-            Text {
-                anchors.centerIn: parent
-                color: loopEnabled.value > 0 ? Style.ok : Style.text
-                font.family: Style.mono
-                font.pixelSize: Math.round(13 * root.u)
-                font.weight: Style.weightBold
-                text: Style.beatsText(loopSize.value)
+                spacing: Style.spaceSm
+
+                Image {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.round(36 * root.u)
+                    height: width
+                    source: loopEnabled.value > 0 ? "icons/loop_on.svg" : "icons/loop.svg"
+                    sourceSize.width: 96
+                    sourceSize.height: 96
+                    opacity: loopEnabled.value > 0 ? 1 : 0.85
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: loopEnabled.value > 0 ? Style.ok : Style.text
+                    font.family: Style.mono
+                    font.pixelSize: Math.round(18 * root.u)
+                    font.weight: Style.weightBold
+                    text: Style.beatsText(loopSize.value)
+                }
             }
             MouseArea {
                 anchors.fill: parent

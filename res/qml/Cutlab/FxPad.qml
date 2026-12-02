@@ -711,6 +711,7 @@ Item {
                 : qsTr("Tocá y arrastrá")
         }
         Text {
+            visible: false
             anchors.left: parent.left
             anchors.bottom: parent.bottom
             anchors.margins: Math.round(14 * root.u)
