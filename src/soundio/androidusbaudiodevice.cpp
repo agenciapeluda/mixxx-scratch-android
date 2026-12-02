@@ -616,6 +616,7 @@ void AndroidUsbAudioDevice::startEventThread() {
         return;
     }
     m_eventThreadRunning = true;
+    m_eventThreadEnded = false;
     m_eventThread = std::thread([this]() {
         pthread_setname_np(pthread_self(), "MixxxUsbAudio");
         raiseThreadPriority();
@@ -626,6 +627,7 @@ void AndroidUsbAudioDevice::startEventThread() {
                     m_pContext, &timeout, nullptr);
             if (error == LIBUSB_ERROR_NO_DEVICE) {
                 markDisconnected();
+                m_eventThreadEnded = true;
                 break;
             }
             if (error < 0 && error != LIBUSB_ERROR_INTERRUPTED &&
@@ -657,8 +659,22 @@ void AndroidUsbAudioDevice::markDisconnected() {
         qInfo() << "USB audio device" << m_productName << "disconnected";
         m_outputRunning = false;
         m_midiInRunning = false;
-        mixxx::android::notifyDevicesChanged();
+        mixxx::android::notifyDeviceRemoved();
     }
+}
+
+void AndroidUsbAudioDevice::logTransferProblem(int transferStatus, int packetStatus) {
+    // Counted always, written at most twice a second
+    ++m_transferProblems;
+    const auto now = std::chrono::steady_clock::now().time_since_epoch();
+    const int64_t nowMillis = std::chrono::duration_cast<std::chrono::milliseconds>(now).count();
+    int64_t last = m_lastProblemLogMillis;
+    if (nowMillis - last < 500 || !m_lastProblemLogMillis.compare_exchange_strong(last, nowMillis)) {
+        return;
+    }
+    qWarning() << "USB audio transfer problem on" << m_productName << "status" << transferStatus
+               << "packet status" << packetStatus << "total" << m_transferProblems.load()
+               << "frames in flight" << m_framesInFlight.load();
 }
 
 void AndroidUsbAudioDevice::markOutputFailed() {
@@ -928,6 +944,21 @@ void AndroidUsbAudioDevice::outputTransferCallback(libusb_transfer* pTransfer) {
     if (pTransfer->status == LIBUSB_TRANSFER_NO_DEVICE) {
         pThis->markDisconnected();
     }
+    // Cutlab 1.33.6: leave a trace when the USB controller drops audio
+    // (the log of 2-dec showed xruns without saying which side failed)
+    if (pTransfer->status != LIBUSB_TRANSFER_COMPLETED &&
+            pTransfer->status != LIBUSB_TRANSFER_CANCELLED &&
+            pTransfer->status != LIBUSB_TRANSFER_NO_DEVICE) {
+        pThis->logTransferProblem(static_cast<int>(pTransfer->status), -1);
+    } else if (pTransfer->status == LIBUSB_TRANSFER_COMPLETED) {
+        for (int p = 0; p < pTransfer->num_iso_packets; ++p) {
+            const int packetStatus = static_cast<int>(pTransfer->iso_packet_desc[p].status);
+            if (packetStatus != LIBUSB_TRANSFER_COMPLETED) {
+                pThis->logTransferProblem(static_cast<int>(pTransfer->status), packetStatus);
+                break;
+            }
+        }
+    }
     if (pThis->m_outputRunning && pTransfer->status != LIBUSB_TRANSFER_CANCELLED &&
             pTransfer->status != LIBUSB_TRANSFER_NO_DEVICE) {
         pThis->fillOutputTransfer(pTransfer, false);
@@ -1049,7 +1080,11 @@ void AndroidUsbAudioDevice::cancelAndFree(
     const auto deadline = std::chrono::steady_clock::now() +
             std::chrono::milliseconds(kStopTimeoutMillis);
     while (*pPending > 0 && std::chrono::steady_clock::now() < deadline) {
-        if (m_eventThreadRunning) {
+        // Cutlab 1.33.6: when the device went away the event thread is gone
+        // but the flag stays set; nobody handled the cancelled transfers and
+        // every set waited the whole timeout (seconds with the engine
+        // stopped). Handle them here then.
+        if (m_eventThreadRunning && !m_eventThreadEnded) {
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
         } else {
             timeval timeout{0, 10000};

@@ -40,6 +40,9 @@ Rectangle {
     readonly property bool tools1: root.host.tools1
     readonly property bool tools2: root.host.tools2
     readonly property real gap: 8
+    // Cutlab 1.33.6 (tablet): the waveforms run behind the dials and a dark
+    // gradient, more closed at the dial, keeps the dial readable
+    readonly property bool behindDial: !root.portrait && root.host.tablet && !root.extended
     readonly property real centerGap: root.portrait ? 0 : 64
 
     signal libraryRequested(string group)
@@ -153,7 +156,33 @@ Rectangle {
                 x: mirrored ? area.width - width : 0
                 width: area.deckBlock
                 height: area.stageHeight
+                z: 2
                 visible: (root.portrait || !(mirrored ? root.tools2 : root.tools1))
+
+                Rectangle {
+                    // A layer of opacity, not a blur (a blur costs GPU)
+                    visible: root.behindDial
+                    anchors.top: parent.top
+                    anchors.bottom: parent.bottom
+                    x: deckStage.mirrored ? -Style.spaceSm : 0
+                    width: parent.width + Style.spaceSm + root.gap
+                    z: -1
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop {
+                            position: 0
+                            color: deckStage.mirrored ? Qt.alpha(Style.background, 0) : Qt.alpha(Style.background, 0.9)
+                        }
+                        GradientStop {
+                            position: 0.55
+                            color: Qt.alpha(Style.background, 0.8)
+                        }
+                        GradientStop {
+                            position: 1
+                            color: deckStage.mirrored ? Qt.alpha(Style.background, 0.9) : Qt.alpha(Style.background, 0)
+                        }
+                    }
+                }
 
                 PitchStrip {
                     visible: area.pitchWidth > 0
@@ -196,9 +225,10 @@ Rectangle {
         Item {
             id: waves
 
-            x: area.wavesLeft
-            width: area.width - area.wavesLeft - area.wavesRight
+            x: root.behindDial ? 0 : area.wavesLeft
+            width: root.behindDial ? area.width : area.width - area.wavesLeft - area.wavesRight
             height: area.wavesHeight
+            z: 1
 
             Loader {
                 anchors.fill: parent

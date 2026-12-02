@@ -50,8 +50,20 @@ SoundManagerAndroid::SoundManagerAndroid(SoundManager* pSoundManager)
             this,
             &SoundManagerAndroid::slotUsbDevicesChanged);
     m_usbListenerId = mixxx::android::addDevicesChangedListener([this]() {
+        // Cutlab 1.33.6: a card pulled out (the clock of the engine may be
+        // gone) is handled right away; a plug-in waits a second for the
+        // device to settle, and further events don't push that wait back
+        const bool removed = mixxx::android::takeDeviceRemoved();
         QMetaObject::invokeMethod(
-                this, [this]() { m_pUsbTimer->start(); }, Qt::QueuedConnection);
+                this,
+                [this, removed]() {
+                    if (removed) {
+                        m_pUsbTimer->start(50);
+                    } else if (!m_pUsbTimer->isActive()) {
+                        m_pUsbTimer->start(1000);
+                    }
+                },
+                Qt::QueuedConnection);
     });
 #endif
 }

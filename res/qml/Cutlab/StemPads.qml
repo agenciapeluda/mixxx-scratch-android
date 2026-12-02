@@ -82,6 +82,9 @@ Item {
             function setMuted(value) {
                 mute.value = value ? 1 : 0;
             }
+            function setBraking(value) {
+                brake.value = value ? 1 : 0;
+            }
             property alias level: volume.value
             onMutedChanged: ++root.revision
 
@@ -92,6 +95,12 @@ Item {
                 key: "mute"
             }
             Mixxx.ControlProxy {
+                id: brake
+
+                group: `${root.prefix}_Stem${stem.index + 1}]`
+                key: "brake"
+            }
+            Mixxx.ControlProxy {
                 id: volume
 
                 group: `${root.prefix}_Stem${stem.index + 1}]`
@@ -100,34 +109,25 @@ Item {
         }
     }
 
-    // INST BREAK: drums, bass and inst brake to silence (not the voice) and
-    // come back where the track is, since it never stopped.
-    property real breakLevel: 1
+    // INST BREAK: drums, bass and inst brake like a platter stopped by hand
+    // (the engine slows their read speed, so the pitch drops) while the voice
+    // keeps playing; on letting go they come back where the track is, since
+    // it never stopped. The brake itself lives in the engine (StemBrake).
     property bool breaking: false
-    property var breakStems: []
+    readonly property var breakLabels: ["Drums", "Bass", "Other"]
+    function setBrake(on) {
+        root.stemsOf(root.breakLabels).forEach(stem => {
+            stem.setBraking(on);
+        });
+    }
     function toggleBreak() {
-        if (!root.breaking) {
-            root.breakStems = root.stemsOf(["Drums", "Bass", "Other"]).map(stem => ({stem: stem, base: stem.level}));
-            root.breaking = true;
-            breakAnim.stop();
-            breakAnim.to = 0;
-            breakAnim.start();
-        } else {
-            root.breaking = false;
-            breakAnim.stop();
-            breakAnim.to = 1;
-            breakAnim.start();
-        }
+        root.breaking = !root.breaking;
+        root.setBrake(root.breaking);
     }
     function resetBreak() {
-        breakAnim.stop();
-        root.breakLevel = 1;
+        root.setBrake(false);
         root.breaking = false;
-        root.breakStems = [];
     }
-    onBreakLevelChanged: root.breakStems.forEach(item => {
-        item.stem.level = item.base * root.breakLevel;
-    })
     onHasStemsChanged: {
         if (!root.hasStems) {
             root.resetBreak();
@@ -162,15 +162,6 @@ Item {
             }
         }
     }
-    NumberAnimation {
-        id: breakAnim
-
-        target: root
-        property: "breakLevel"
-        duration: root.breaking ? 450 : 140
-        easing.type: root.breaking ? Easing.OutCubic : Easing.OutQuad
-    }
-
     // The bottom row: echo on a stem, and the brake of the instruments
     readonly property var fxPads: [
         {name: "ECO VOICE", labels: ["Vocals"], kind: "echo", color: Style.stemVocals},

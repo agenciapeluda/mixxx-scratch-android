@@ -1,5 +1,7 @@
 #include "android.h"
 
+#include <atomic>
+
 #include <android/api-level.h>
 #include <android/log.h>
 #include <qjnitypes.h>
@@ -167,6 +169,19 @@ int addDevicesChangedListener(std::function<void()> callback) {
 void removeDevicesChangedListener(int id) {
     std::lock_guard lock(s_devicesChangedLock);
     s_devicesChangedListeners.erase(id);
+}
+
+namespace {
+std::atomic<bool> s_deviceRemoved{false};
+} // namespace
+
+void notifyDeviceRemoved() {
+    s_deviceRemoved = true;
+    notifyDevicesChanged();
+}
+
+bool takeDeviceRemoved() {
+    return s_deviceRemoved.exchange(false);
 }
 
 void notifyDevicesChanged() {

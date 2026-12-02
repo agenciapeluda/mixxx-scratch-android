@@ -6,6 +6,7 @@
 
 #include "engine/channels/enginechannel.h"
 #include "preferences/usersettings.h"
+#include "engine/channels/stembrake.h"
 #include "soundio/soundmanagerutil.h"
 #include "track/track_decl.h"
 #include "util/samplebuffer.h"
@@ -116,6 +117,10 @@ class EngineDeck : public EngineChannel, public AudioDestination {
     std::vector<std::unique_ptr<ControlPotmeter>> m_stemGain;
     std::vector<std::unique_ptr<ControlPushButton>> m_stemMute;
     std::vector<std::unique_ptr<EngineVuMeter>> m_stemVuMeter;
+    // Cutlab 1.33.6: INST BREAK, the tape stop of each stem
+    std::vector<std::unique_ptr<ControlPushButton>> m_stemBrake;
+    std::vector<StemBrake> m_stemBrakes;
+    std::unique_ptr<ControlObject> m_pStemBrakeMillis;
     bool m_stemClonedState;
 #endif
 

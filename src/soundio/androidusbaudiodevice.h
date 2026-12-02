@@ -157,6 +157,7 @@ class AndroidUsbAudioDevice {
     void stopEventThread();
     void markDisconnected();
     void markOutputFailed();
+    void logTransferProblem(int transferStatus, int packetStatus);
     bool isHighSpeed() const;
 
     void fillOutputTransfer(libusb_transfer* pTransfer, bool silent);
@@ -197,6 +198,9 @@ class AndroidUsbAudioDevice {
     std::atomic<bool> m_disconnected;
     std::thread m_eventThread;
     std::atomic<bool> m_eventThreadRunning;
+    std::atomic<bool> m_eventThreadEnded{false};
+    std::atomic<int> m_transferProblems{0};
+    std::atomic<int64_t> m_lastProblemLogMillis{0};
 
     // Audio output; the following are only used on the event thread while
     // the output is running

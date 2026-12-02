@@ -91,6 +91,11 @@ EngineDeck::EngineDeck(
     m_pStemCount = std::make_unique<ControlObject>(ConfigKey(getGroup(), "stem_count"));
     m_pStemCount->setReadOnly();
 
+    m_pStemBrakeMillis = std::make_unique<ControlObject>(
+            ConfigKey(getGroup(), QStringLiteral("stem_brake_ms")));
+    m_pStemBrakeMillis->set(800.0);
+    m_stemBrake.reserve(mixxx::kMaxSupportedStems);
+    m_stemBrakes.reserve(mixxx::kMaxSupportedStems);
     m_stemGain.reserve(mixxx::kMaxSupportedStems);
     m_stemMute.reserve(mixxx::kMaxSupportedStems);
     m_stemVuMeter.reserve(mixxx::kMaxSupportedStems);
@@ -106,6 +111,11 @@ EngineDeck::EngineDeck(
                 ConfigKey(getGroupForStem(getGroup(), stemIdx), QStringLiteral("mute")));
         pMuteButton->setButtonMode(mixxx::control::ButtonMode::PowerWindow);
         m_stemMute.push_back(std::move(pMuteButton));
+        // Cutlab 1.33.6: while it is on, the stem brakes like a platter
+        // stopped by hand (see StemBrake)
+        m_stemBrake.push_back(std::make_unique<ControlPushButton>(
+                ConfigKey(getGroupForStem(getGroup(), stemIdx), QStringLiteral("brake"))));
+        m_stemBrakes.emplace_back();
 
         m_stemVuMeter.emplace_back(std::make_unique<EngineVuMeter>(
                 getGroupForStem(getGroup(), stemIdx), QString(), false));
@@ -126,6 +136,10 @@ void EngineDeck::slotTrackLoaded(TrackPointer pNewTrack,
             m_stemGain[stemIdx]->set(1.0);
             m_stemMute[stemIdx]->set(0.0);
         }
+    }
+    // Cutlab 1.33.6: a new track never starts braked
+    for (auto& pBrake : m_stemBrake) {
+        pBrake->set(0.0);
     }
     m_stemClonedState = false;
     if (pNewTrack) {
@@ -203,6 +217,16 @@ void EngineDeck::processStem(CSAMPLE* pOut, const std::size_t bufferSize) {
                 numFrames,
                 chCount,
                 chOffset);
+        if (stemIdx < m_stemBrakes.size()) {
+            const bool brake = m_stemBrake[stemIdx]->toBool();
+            if (brake || m_stemBrakes[stemIdx].active()) {
+                m_stemBrakes[stemIdx].process(pOut,
+                        numFrames,
+                        brake,
+                        sampleRate.value(),
+                        m_pStemBrakeMillis->get());
+            }
+        }
         // Mix the stem frames with the right gain after proceeding its effect.
         pEngineEffectsManager->processPostFaderInPlace(m_stems[stemIdx].handle(),
                 m_pEffectsManager->getMainHandle(),

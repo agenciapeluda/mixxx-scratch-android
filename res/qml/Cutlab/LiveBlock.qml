@@ -10,7 +10,8 @@ Rectangle {
     readonly property bool live: Live.isLive(group)
 
     visible: live
-    color: Qt.rgba(0.03, 0.02, 0.06, 0.82)
+    // Nearly opaque: the pads under it were showing through the text
+    color: Qt.rgba(0.03, 0.02, 0.06, 0.95)
     radius: Style.radiusControl
     z: 50
 
@@ -18,14 +19,31 @@ Rectangle {
         anchors.fill: parent
         preventStealing: true
     }
-    Text {
+    Column {
         anchors.centerIn: parent
-        width: parent.width - 24
-        horizontalAlignment: Text.AlignHCenter
-        wrapMode: Text.WordWrap
-        color: Style.textSecondary
-        font.family: Style.font
-        font.pixelSize: Style.textBody
-        text: qsTr("En vivo: hot cues, loops, sync y pads bloqueados. Capturá un loop y apagá EN VIVO para usarlos.")
+        width: parent.width - 2 * Style.spaceSm
+        spacing: 2
+
+        Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            color: Style.textSecondary
+            font.family: Style.font
+            font.pixelSize: Style.textBody
+            font.capitalization: Font.AllUppercase
+            text: qsTr("En vivo: pads bloqueados")
+        }
+        Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            color: Style.textSecondary
+            opacity: 0.7
+            font.family: Style.font
+            font.pixelSize: Math.max(9, Style.textBody - 2)
+            font.capitalization: Font.AllUppercase
+            text: qsTr("Capturá un loop y apagá En vivo")
+        }
     }
 }

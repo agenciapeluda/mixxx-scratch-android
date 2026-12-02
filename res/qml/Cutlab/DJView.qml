@@ -36,13 +36,30 @@ Rectangle {
         Mixxx.Application.setConfigValue("[Cutlab]", "pads_hidden_onda", hidden ? "1" : "0");
     }
     readonly property bool libraryOpen: library.visible
+    // Cutlab 1.33.6: on a tablet (sideways, big enough) the library stays
+    // docked under the decks, like Serato on a tablet, and doesn't cover
+    // them. "[Cutlab] tablet_layout" = 0 turns it off. The phone keeps the
+    // library that opens over everything.
+    readonly property bool tablet: !root.portrait && root.height >= 640 && root.width >= 960 &&
+            Mixxx.Application.configValue("[Cutlab]", "tablet_layout", "1") !== "0"
+    readonly property real tabletLibraryHeight: Math.round(root.height * 0.38)
+    onTabletChanged: {
+        if (root.tablet) {
+            if (Mixxx.Application.configValue("[Cutlab]", "folders_done", "0") === "1") {
+                library.open("");
+            }
+        } else {
+            library.visible = false;
+            root.releaseFocus();
+        }
+    }
     // The screen on show, for the frame times per screen of the
     // diagnostics (1.30)
     readonly property string screenName: {
         if (folderSetup.visible) {
             return qsTr("Carpetas");
         }
-        if (library.visible) {
+        if (library.visible && !root.tablet) {
             return qsTr("Biblioteca");
         }
         const toolNames = [qsTr("Stems"), qsTr("Cues"), qsTr("Loop"), qsTr("FX"), qsTr("Mezcla")];
@@ -104,6 +121,9 @@ Rectangle {
         // From here on the layout turns only through rotationSettle
         root.portrait = root.portraitNow;
         Mixxx.Cutlab.setScreen(root.screenName);
+        if (root.tablet && Mixxx.Application.configValue("[Cutlab]", "folders_done", "0") === "1") {
+            library.open("");
+        }
         // RGB waveforms once, as the new default (after that, what you pick
         // in the settings stays)
         if (Mixxx.Application.configValue("[Cutlab]", "rgb_default", "0") !== "1") {
@@ -804,7 +824,10 @@ Rectangle {
     Loader {
         id: mainLandscape
 
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        height: root.tablet ? parent.height - root.tabletLibraryHeight : parent.height
         sourceComponent: root.portrait ? portraitScreen : landscapeScreen
     }
     Component {
@@ -1158,10 +1181,19 @@ Rectangle {
     LibraryBrowser {
         id: library
 
-        anchors.fill: parent
+        x: 0
+        y: root.tablet ? parent.height - root.tabletLibraryHeight : 0
+        width: parent.width
+        height: root.tablet ? root.tabletLibraryHeight : parent.height
         visible: false
-        z: 10
+        z: root.tablet ? 1 : 10
         onCloseRequested: {
+            if (root.tablet) {
+                // Docked: it stays, loading a track doesn't close it
+                root.libraryClosedAt = Date.now();
+                root.releaseFocus();
+                return;
+            }
             visible = false;
             root.libraryClosedAt = Date.now();
             root.releaseFocus();

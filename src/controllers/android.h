@@ -18,6 +18,12 @@ void usbDeviceAccessResult(QJniObject device, bool granted);
 int addDevicesChangedListener(std::function<void()> callback);
 void removeDevicesChangedListener(int id);
 void notifyDevicesChanged();
+/// Cutlab 1.33.6: a USB device went away while it was working (the engine may
+/// have lost its clock). The listeners of the sound manager set the audio up
+/// again at once instead of waiting for the plug-in debounce.
+void notifyDeviceRemoved();
+/// True once after notifyDeviceRemoved(); read by the listeners
+bool takeDeviceRemoved();
 
 /// What has to be saved before the process ends, called on the main thread
 /// when the activity closes (see MainActivity.onDestroy()). Empty to unset.
