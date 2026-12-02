@@ -228,94 +228,101 @@ Rectangle {
             font.weight: Font.Bold
             text: root.loaded ? "-" + Style.formatTime(root.remaining) : ""
         }
+    }
 
-        // The loop, like djay: ‹ the loop icon with its size inside ›, no
-        // box. The icon toggles the loop (green when on); the arrows halve
-        // and double it
-        Row {
-            id: loopRow
+    // The room the loop gets: all that BPM, key and time leave free, so its
+    // arrows and icon are as big as the footer allows
+    readonly property real loopFree: root.width - content.width - Math.round(36 * root.u)
 
-            readonly property real cell: Math.round(Math.min(56 * root.u, root.width * 0.13))
-            readonly property real cellHeight: root.height - 6
+    // The loop, like djay: ‹ the loop icon with its size inside ›, no
+    // box. The icon toggles the loop (green when on); the arrows halve
+    // and double it
+    Row {
+        id: loopRow
 
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 0
-            layoutDirection: Qt.LeftToRight
-            enabled: root.loaded && scratchActive.value <= 0
-            opacity: enabled ? 1 : 0.4
+        readonly property real cell: Math.max(Math.round(40 * root.u), Math.min(Math.round(72 * root.u), root.loopFree / 3.5))
+        readonly property real cellHeight: root.height - 6
 
-            Item {
-                width: loopRow.cell
-                height: loopRow.cellHeight
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.right: root.mirrored ? undefined : parent.right
+        anchors.left: root.mirrored ? parent.left : undefined
+        anchors.rightMargin: Math.round(12 * root.u)
+        anchors.leftMargin: Math.round(12 * root.u)
+        spacing: 0
+        enabled: root.loaded && scratchActive.value <= 0
+        opacity: enabled ? 1 : 0.4
 
-                Text {
-                    anchors.centerIn: parent
-                    color: Style.text
-                    font.pixelSize: Math.round(30 * root.u)
-                    font.weight: Font.Bold
-                    text: "‹"
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: {
-                        loopHalve.value = 1;
-                        loopHalve.value = 0;
-                    }
+        Item {
+            width: loopRow.cell
+            height: loopRow.cellHeight
+
+            Text {
+                anchors.centerIn: parent
+                color: Style.text
+                font.pixelSize: Math.round(30 * root.u)
+                font.weight: Font.Bold
+                text: "‹"
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: {
+                    loopHalve.value = 1;
+                    loopHalve.value = 0;
                 }
             }
-            Item {
-                width: Math.round(loopRow.cell * 1.5)
-                height: loopRow.cellHeight
+        }
+        Item {
+            width: Math.round(loopRow.cell * 1.5)
+            height: loopRow.cellHeight
 
-                Image {
-                    anchors.centerIn: parent
-                    width: Math.round(44 * root.u)
-                    height: width
-                    source: loopEnabled.value > 0 ? "icons/loop_on.svg" : "icons/loop.svg"
-                    sourceSize.width: 96
-                    sourceSize.height: 96
-                    opacity: loopEnabled.value > 0 ? 1 : 0.85
-                }
-                Text {
-                    anchors.centerIn: parent
-                    color: loopEnabled.value > 0 ? Style.ok : Style.text
-                    font.family: Style.mono
-                    font.pixelSize: Math.round(13 * root.u)
-                    font.weight: Font.Bold
-                    text: Style.beatsText(loopSize.value)
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: {
-                        if (loopEnabled.value > 0) {
-                            reloop.value = 1;
-                            reloop.value = 0;
-                        } else {
-                            loopActivate.value = 1;
-                            loopActivate.value = 0;
-                        }
-                    }
-                    // Hold: pick the size from a list (1/2 to 32 beats)
-                    onPressAndHold: loopPicker.open()
-                }
+            Image {
+                anchors.centerIn: parent
+                width: Math.round(44 * root.u)
+                height: width
+                source: loopEnabled.value > 0 ? "icons/loop_on.svg" : "icons/loop.svg"
+                sourceSize.width: 96
+                sourceSize.height: 96
+                opacity: loopEnabled.value > 0 ? 1 : 0.85
             }
-            Item {
-                width: loopRow.cell
-                height: loopRow.cellHeight
-
-                Text {
-                    anchors.centerIn: parent
-                    color: Style.text
-                    font.pixelSize: Math.round(30 * root.u)
-                    font.weight: Font.Bold
-                    text: "›"
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    onClicked: {
-                        loopDouble.value = 1;
-                        loopDouble.value = 0;
+            Text {
+                anchors.centerIn: parent
+                color: loopEnabled.value > 0 ? Style.ok : Style.text
+                font.family: Style.mono
+                font.pixelSize: Math.round(13 * root.u)
+                font.weight: Font.Bold
+                text: Style.beatsText(loopSize.value)
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: {
+                    if (loopEnabled.value > 0) {
+                        reloop.value = 1;
+                        reloop.value = 0;
+                    } else {
+                        loopActivate.value = 1;
+                        loopActivate.value = 0;
                     }
+                }
+                // Hold: pick the size from a list (1/2 to 32 beats)
+                onPressAndHold: loopPicker.open()
+            }
+        }
+        Item {
+            width: loopRow.cell
+            height: loopRow.cellHeight
+
+            Text {
+                anchors.centerIn: parent
+                color: Style.text
+                font.pixelSize: Math.round(30 * root.u)
+                font.weight: Font.Bold
+                text: "›"
+            }
+            MouseArea {
+                anchors.fill: parent
+                onClicked: {
+                    loopDouble.value = 1;
+                    loopDouble.value = 0;
                 }
             }
         }

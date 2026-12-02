@@ -32,6 +32,12 @@ Rectangle {
         root.padsHiddenOnda = hidden;
         Mixxx.Application.setConfigValue("[Cutlab]", "pads_hidden_onda", hidden ? "1" : "0");
     }
+    // The lyrics as a footer line under the decks (when the track has them)
+    property bool lyricsLine: Mixxx.Application.configValue("[Cutlab]", "lyrics_line", "1") === "1"
+    function setLyricsLine(on) {
+        root.lyricsLine = on;
+        Mixxx.Application.setConfigValue("[Cutlab]", "lyrics_line", on ? "1" : "0");
+    }
     readonly property bool libraryOpen: library.visible
     // The screen on show, for the frame times per screen of the
     // diagnostics (1.30)
@@ -930,6 +936,7 @@ Rectangle {
         portrait: root.portrait
         deckLook: root.deckLook
         padsHidden: root.padsHiddenOnda
+        lyricsLine: root.lyricsLine
         quantize: quantize1.value > 0 && quantize2.value > 0
         stemsAuto: root.stemsAuto
         diagnostics: root.showDiagnostics
@@ -960,6 +967,8 @@ Rectangle {
                 } else {
                     root.padsBig = !root.padsBig;
                 }
+            } else if (key === "lyrics") {
+                root.setLyricsLine(!root.lyricsLine);
             } else if (key === "library") {
                 root.openLibrary("");
             } else if (key === "stems") {

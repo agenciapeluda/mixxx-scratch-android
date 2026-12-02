@@ -151,7 +151,7 @@ Item {
         root.applyPreset();
         // The chain loads on the audio side a moment later and takes the
         // states of the preset: turn it on again once it is there
-        presetSettle.restart();
+        presetSettle.begin();
     }
     function stopPreset() {
         presetSettle.stop();
@@ -176,31 +176,42 @@ Item {
             root.readPresets();
         }
     }
+    // Cutlab 1.33.5: the chain loads on the audio side a moment after
+    // loadPreset, and takes the states of the preset when it does. Instead
+    // of guessing the time, turn it on again every 80 ms until the unit says
+    // (enabled, routed to the deck, first slot on) twice in a row, for 1.5 s
+    // at the most; the log says what the unit really had in the end
     Timer {
         id: presetSettle
 
-        interval: 90
-        repeat: false
-        property int rounds: 0
+        interval: 80
+        repeat: true
+        property int tries: 0
+        property int confirmed: 0
+        function begin() {
+            tries = 0;
+            confirmed = 0;
+            restart();
+        }
         onTriggered: {
-            if (root.activePreset >= 0) {
-                root.applyPreset();
-                if (rounds < 2) {
-                    rounds += 1;
-                    interval = 160;
-                    restart();
-                } else {
-                    rounds = 0;
-                    interval = 90;
-                    // What the unit really has once the preset is in
-                    console.log("Cutlab FX instant: state preset=" + root.activePreset
-                        + " name=" + (root.unit ? root.unit.presetName : "-")
-                        + " unit=" + presetEnabled.value
-                        + " routing=" + presetRouting.value
-                        + " mix=" + presetMix.value
-                        + " super1=" + presetSuper.parameter
-                        + " slots=" + presetSlots.objectAt(0).value + "," + presetSlots.objectAt(1).value + "," + presetSlots.objectAt(2).value);
-                }
+            if (root.activePreset < 0) {
+                stop();
+                return;
+            }
+            tries += 1;
+            root.applyPreset();
+            const slot = presetSlots.count > 0 ? presetSlots.objectAt(0) : null;
+            const ready = presetEnabled.value > 0 && presetRouting.value > 0 && presetMix.value > 0 && (!slot || slot.value > 0);
+            confirmed = ready ? confirmed + 1 : 0;
+            if (confirmed >= 2 || tries >= 19) {
+                stop();
+                console.log("Cutlab FX instant: " + (confirmed >= 2 ? "ready" : "gave up") + " after " + tries
+                    + " preset=" + root.activePreset
+                    + " name=" + (root.unit ? root.unit.presetName : "-")
+                    + " unit=" + presetEnabled.value
+                    + " routing=" + presetRouting.value
+                    + " mix=" + presetMix.value
+                    + " slot1=" + (slot ? slot.value : "-"));
             }
         }
     }

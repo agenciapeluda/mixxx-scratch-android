@@ -40,7 +40,7 @@ Rectangle {
             anchors.fill: parent
             LayoutMirroring.enabled: root.group === "[Channel2]" && root.tool === 4
             LayoutMirroring.childrenInherit: true
-            sourceComponent: [stemsTool, cuesTool, loopTool, fxTool, eqTool, smartTool, dvsTool][Math.max(0, Math.min(6, root.tool))]
+            sourceComponent: [eqTool, cuesTool, eqTool, fxTool, eqTool, smartTool, dvsTool][Math.max(0, Math.min(6, root.tool))]
         }
         // Live (passthrough): stems, cues and loops act on a track nobody
         // hears; FX and the mixer stay, they shape the live sound
@@ -52,25 +52,11 @@ Rectangle {
     }
 
     Component {
-        id: stemsTool
-
-        StemsTool {
-            group: root.group
-        }
-    }
-    Component {
         id: cuesTool
 
         PitchTool {
             group: root.group
             onLoadRequested: group => root.loadSampleRequested(group)
-        }
-    }
-    Component {
-        id: loopTool
-
-        LoopTool {
-            group: root.group
         }
     }
     Component {

@@ -195,7 +195,7 @@ Rectangle {
             id: lyricsFooter
 
             // What is not on screen is not loaded
-            active: root.padsHidden && !root.portrait
+            active: !root.portrait && root.host.lyricsLine
             y: area.height - 24
             width: area.width
             height: 24

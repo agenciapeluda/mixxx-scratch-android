@@ -13,6 +13,8 @@ Popup {
     property string waveMode: "vertical"
     property string deckLook: "dial"
     property bool padsHidden: true
+    // The lyrics as a footer line (shown when the track has lyrics)
+    property bool lyricsLine: true
     property bool quantize: false
     property bool stemsAuto: false
     property bool diagnostics: false
@@ -24,10 +26,10 @@ Popup {
     // Every item in the order the knob walks them
     // Cutlab 1.32.1: the show mode in the quick row, the rest in the order
     // they are on screen
-    readonly property var order: ["record", "autodj", "quantize", "showmode", "wave_vertical", "wave_horizontal"].concat(root.portrait ? [] : ["wave_extended"]).concat(["look_dial", "look_platter", "zoom_out", "zoom_in", "library", "folders", "pads", "stems", "diagnostics", "sharelog", "settings"])
+    readonly property var order: ["record", "autodj", "quantize", "showmode", "wave_vertical", "wave_horizontal"].concat(root.portrait ? [] : ["wave_extended"]).concat(["look_dial", "look_platter", "zoom_out", "zoom_in", "library", "folders", "pads", "lyrics", "stems", "diagnostics", "sharelog", "settings"])
     readonly property string currentKey: current >= 0 ? order[current] : ""
     // These stay open after a tap: they are toggles or looks
-    readonly property var stays: ["quantize", "wave_vertical", "wave_horizontal", "wave_extended", "look_dial", "look_platter", "zoom_out", "zoom_in", "stems", "diagnostics"]
+    readonly property var stays: ["quantize", "wave_vertical", "wave_horizontal", "wave_extended", "look_dial", "look_platter", "zoom_out", "zoom_in", "lyrics", "stems", "diagnostics"]
 
     signal picked(string key)
 
@@ -176,11 +178,12 @@ Popup {
             {key: "library", title: qsTr("Biblioteca")},
             {key: "folders", title: qsTr("Carpetas")},
             {key: "pads", title: root.waveMode === "extended" && !root.portrait ? qsTr("Pads") : qsTr("Pads grandes")},
+            {key: "lyrics", title: qsTr("Letra")},
             {key: "stems", title: qsTr("Stems solos")}]},
-        {label: qsTr("AYUDA"), x: 820, y: 390, cols: 2, w: 344, items: [
+        {label: qsTr("AYUDA"), x: 820, y: 480, cols: 2, w: 344, items: [
             {key: "diagnostics", title: qsTr("Diagnóstico")},
             {key: "sharelog", title: qsTr("Compartir log")}]},
-        {label: qsTr("CONFIGURACIÓN"), x: 820, y: 550, cols: 1, w: 700, items: [
+        {label: qsTr("CONFIGURACIÓN"), x: 820, y: 640, cols: 1, w: 700, items: [
             {key: "settings", title: qsTr("Ajustes")}]}
     ]
 
@@ -190,6 +193,7 @@ Popup {
         case "quantize": return root.quantize;
         case "showmode": return Mixxx.Cutlab.showMode;
         case "stems": return root.stemsAuto;
+        case "lyrics": return root.lyricsLine;
         case "diagnostics": return root.diagnostics;
         case "pads": return !root.padsHidden && root.waveMode === "extended" && !root.portrait;
         case "wave_vertical": case "wave_horizontal": case "wave_extended":
