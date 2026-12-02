@@ -55,6 +55,7 @@ Item {
                         color: parent.on ? Style.white : Style.textSecondary
                         font.family: Style.font
                         font.pixelSize: Style.textSmall
+                        font.capitalization: Font.AllUppercase
                         font.weight: Style.weightStrong
                         text: parent.modelData
                     }
@@ -80,6 +81,7 @@ Item {
                 color: Style.textDim
                 font.family: Style.font
                 font.pixelSize: Style.textLabel
+                font.capitalization: Font.AllUppercase
                 font.weight: Style.weightStrong
                 text: qsTr("CUE")
             }
@@ -119,6 +121,7 @@ Item {
                         color: parent.on ? Style.white : Style.text
                         font.family: Style.font
                         font.pixelSize: Style.textLabel
+                        font.capitalization: Font.AllUppercase
                         font.weight: Style.weightBold
                         text: parent.index + 1
                     }

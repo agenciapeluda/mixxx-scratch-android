@@ -89,6 +89,7 @@ Item {
                     color: Style.text
                     font.family: Style.font
                     font.pixelSize: Style.textTitle
+                    font.capitalization: Font.AllUppercase
                     font.weight: Style.weightBold
                     text: (root.semitones > 0 ? "+" : root.semitones < 0 ? "−" : "") + Math.abs(root.semitones) + " st"
                 }
@@ -137,6 +138,7 @@ Item {
                 color: Style.textDim
                 font.family: Style.font
                 font.pixelSize: Style.textLabel
+                font.capitalization: Font.AllUppercase
                 font.weight: Style.weightStrong
                 text: qsTr("LOOP")
             }
@@ -159,6 +161,7 @@ Item {
                         color: parent.on ? Style.white : Style.text
                         font.family: Style.font
                         font.pixelSize: Style.textBody
+                        font.capitalization: Font.AllUppercase
                         font.weight: Style.weightBold
                         text: String(parent.modelData)
                     }

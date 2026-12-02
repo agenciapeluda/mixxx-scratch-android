@@ -109,7 +109,7 @@ Grid {
 
             width: (root.width - (root.columns - 1) * root.spacing) / root.columns
             height: (root.height - (root.rows - 1) * root.spacing) / root.rows
-            text: qsTr("%1 t").arg(modelData)
+            text: qsTr("%1T").arg(modelData)
             tag: ""
             padColor: chosen ? root.deckColor : "transparent"
             active: chosen

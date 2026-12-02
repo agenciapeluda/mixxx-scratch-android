@@ -20,6 +20,9 @@ Item {
     readonly property real raw: rpmRaw.value
     readonly property real cal: rpmCal.value > 0 ? rpmCal.value : 1.0
     readonly property real nominal: root.raw > 40 ? 45.0 : 100.0 / 3.0
+    // Cutlab 1.33.6: the three rows above CAPTURA share the height, so the
+    // capture pads always end above the toolbar (never behind it)
+    readonly property real rowH: Math.max(30, Math.min(46, (root.height - 16 - 4 * 6 - 16) * 0.19))
 
     Mixxx.ControlProxy {
         id: enabledControl
@@ -60,7 +63,7 @@ Item {
         // DVS on/off with the timecode quality
         Rectangle {
             width: parent.width
-            height: Math.max(40, Math.min(52, root.height * 0.15))
+            height: root.rowH
             radius: Style.radiusPanel
             color: root.dvsOn ? Qt.darker(root.deckColor, 1.5) : Style.raised
             border.width: root.dvsOn ? 2 : 1
@@ -73,8 +76,9 @@ Item {
                 color: root.dvsOn ? Style.white : Style.text
                 font.family: Style.font
                 font.pixelSize: Style.textTitle
+                font.capitalization: Font.AllUppercase
                 font.weight: Style.weightBold
-                text: root.dvsOn ? qsTr("DVS activado") : qsTr("DVS apagado")
+                text: root.dvsOn ? qsTr("DVS ACTIVADO") : qsTr("DVS APAGADO")
             }
             Row {
                 anchors.right: parent.right
@@ -108,7 +112,7 @@ Item {
             id: modes
 
             width: parent.width
-            height: Math.max(40, Math.min(52, root.height * 0.15))
+            height: root.rowH
             spacing: 6
 
             Repeater {
@@ -134,7 +138,8 @@ Item {
                         anchors.centerIn: parent
                         color: modeButton.on ? Style.white : Style.text
                         font.family: Style.font
-                        font.pixelSize: Math.max(13, Math.min(20, modeButton.width * 0.22))
+                        font.pixelSize: Math.max(13, Math.min(18, root.rowH * 0.45))
+                        font.capitalization: Font.AllUppercase
                         font.weight: Style.weightBold
                         text: modeButton.modelData[1]
                     }
@@ -163,6 +168,7 @@ Item {
             wrapMode: Text.WordWrap
             font.family: Style.font
             font.pixelSize: Style.textSmall
+            font.capitalization: Font.AllUppercase
             color: Style.danger
             text: qsTr("No hay entrada de audio: elegila en Ajustes › Hardware › Entrada.")
         }
@@ -170,12 +176,12 @@ Item {
         // Speed read from the timecode and its calibration
         Row {
             width: parent.width
-            height: 40
+            height: root.rowH
             spacing: 6
 
             Rectangle {
                 width: parent.width * 0.38
-                height: 40
+                height: root.rowH
                 radius: Style.radiusControl
                 color: Style.raised
                 border.width: 1
@@ -190,22 +196,23 @@ Item {
                     color: root.raw > 0 ? Style.text : Style.textDim
                     font.family: Style.font
                     font.pixelSize: Style.textBody
+                    font.capitalization: Font.AllUppercase
                     font.weight: Style.weightStrong
-                    text: root.raw > 0 ? root.raw.toFixed(2) + " RPM" : qsTr("sin señal")
+                    text: root.raw > 0 ? root.raw.toFixed(2) + " RPM" : qsTr("SIN SEÑAL")
                 }
             }
             CLButton {
                 width: parent.width * 0.31 - 6
-                height: 40
-                text: qsTr("Calibrar")
+                height: root.rowH
+                text: qsTr("CALIBRAR")
                 fontSize: 13
                 enabled: root.raw > 0
                 onClicked: rpmCal.value = Math.max(0.8, Math.min(1.2, root.nominal / root.raw))
             }
             CLButton {
                 width: parent.width * 0.31 - 6
-                height: 40
-                text: qsTr("Restablecer")
+                height: root.rowH
+                text: qsTr("RESTABLECER")
                 fontSize: 13
                 enabled: Math.abs(root.cal - 1.0) > 0.0005
                 onClicked: rpmCal.value = 1.0
@@ -219,6 +226,7 @@ Item {
             color: Style.textDim
             font.family: Style.font
             font.pixelSize: Style.textLabel
+            font.capitalization: Font.AllUppercase
             font.weight: Style.weightStrong
             font.letterSpacing: 0.6
             text: qsTr("CAPTURA")
@@ -226,7 +234,7 @@ Item {
         }
         CapturePads {
             width: parent.width
-            height: Math.max(80, root.height - 16 - y)
+            height: Math.max(40, root.height - 8 - y)
             group: root.group
         }
     }

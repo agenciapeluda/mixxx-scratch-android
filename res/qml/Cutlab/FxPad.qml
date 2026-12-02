@@ -410,6 +410,7 @@ Item {
                     color: Style.textSecondary
                     font.family: Style.font
                     font.pixelSize: Math.max(8, Math.round(10 * root.u))
+                    font.capitalization: Font.AllUppercase
                     font.weight: Style.weightStrong
                     font.letterSpacing: 0.6
                     text: chip.isHeader ? chip.modelData.header : ""
@@ -430,6 +431,7 @@ Item {
                         font.family: Style.font
                         font.weight: Style.weightStrong
                         font.pixelSize: Math.max(10, Math.round(13 * root.u))
+                        font.capitalization: Font.AllUppercase
                         text: chip.isHeader ? "" : chip.modelData.name
                     }
                     MouseArea {
@@ -508,6 +510,7 @@ Item {
                         color: Style.text
                         font.family: Style.font
                         font.pixelSize: Math.max(10, Math.round(14 * root.u))
+                        font.capitalization: Font.AllUppercase
                         font.weight: Style.weightBold
                         text: shot.modelData.name
                     }
@@ -517,6 +520,7 @@ Item {
                         color: Style.textSecondary
                         font.family: Style.mono
                         font.pixelSize: Math.max(8, Math.round(11 * root.u))
+                        font.capitalization: Font.AllUppercase
                         text: shot.blocked ? qsTr("con DVS, tu mano") : shot.modelData.detail
                     }
                 }
@@ -558,6 +562,7 @@ Item {
         font.family: Style.font
         font.weight: Style.weightStrong
         font.pixelSize: Math.max(8, Math.round(10 * root.u))
+        font.capitalization: Font.AllUppercase
         font.letterSpacing: 0.6
         text: qsTr("UN TOQUE")
     }
@@ -634,6 +639,7 @@ Item {
                         color: parent.live ? Style.text : Style.textSecondary
                         font.family: Style.mono
                         font.pixelSize: Style.textBody
+                        font.capitalization: Font.AllUppercase
                         font.weight: Style.weightBold
                         text: root.fractionText(parent.modelData)
                     }
@@ -704,6 +710,7 @@ Item {
             color: Style.deckLight(root.group)
             font.family: Style.mono
             font.pixelSize: Math.max(9, Math.round(12 * root.u))
+            font.capitalization: Font.AllUppercase
             font.weight: Style.weightBold
             text: root.engagedPlaying && !touch.pressed ? qsTr("PALANCA ON · %1").arg(root.fractionText(root.liveFraction))
                 : (root.effect === "roll" || root.effect === "trans" || root.effect === "gater" || root.effect === "glitch") && root.playing
@@ -720,6 +727,7 @@ Item {
             color: Style.textSecondary
             font.family: Style.font
             font.pixelSize: Math.max(9, Math.round(12 * root.u))
+            font.capitalization: Font.AllUppercase
             text: root.effect === "filter" ? qsTr("← graves · agudos →")
                 : root.effect === "roll" ? qsTr("← 1/16 · 1 tiempo →  mantené y arrastrá")
                 : root.effect === "trans" || root.effect === "gater" ? qsTr("← más rápido · más lento →   ↑ más corte")
@@ -734,6 +742,7 @@ Item {
             color: Style.textSecondary
             font.family: Style.font
             font.pixelSize: Math.max(9, Math.round(12 * root.u))
+            font.capitalization: Font.AllUppercase
             text: root.effect === "echo" ? qsTr("↑ Feedback · Y") : (root.effect === "trans" || root.effect === "gater" ? qsTr("↑ Corte · Y") : qsTr("↑ Mezcla · Y"))
         }
 

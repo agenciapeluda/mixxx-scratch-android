@@ -51,6 +51,7 @@ Rectangle {
         font.family: Style.font
         font.italic: true
         font.pixelSize: Math.max(10, Math.min(16, root.height * 0.16))
+        font.capitalization: Font.AllUppercase
         font.weight: Style.weightMedium
         text: root.tag
         visible: text !== "" && root.height >= 90
@@ -68,6 +69,7 @@ Rectangle {
         minimumPixelSize: 10
         font.family: Style.font
         font.pixelSize: root.large ? Math.max(Style.textBody, Math.min(Style.textDisplay, root.height * 0.3, root.width * 0.2)) : Math.max(11, Math.min(18, root.height * 0.18, root.width * 0.18))
+        font.capitalization: Font.AllUppercase
         font.weight: Style.weightMedium
         text: root.keepCase ? root.text : root.text.toUpperCase()
     }
@@ -78,6 +80,7 @@ Rectangle {
         color: Style.textSecondary
         font.family: Style.font
         font.pixelSize: Math.max(10, Math.min(18, root.height * 0.16))
+        font.capitalization: Font.AllUppercase
         text: root.detail
         visible: text !== ""
     }
