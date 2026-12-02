@@ -198,6 +198,21 @@ void ErrorDialogHandler::errorDialog(ErrorDialogProperties* pProps) {
     while (!props->m_buttons.isEmpty()) {
         pMsgBox->addButton(props->m_buttons.takeFirst());
     }
+#ifdef Q_OS_ANDROID
+    // Cutlab: Mixxx's own error dialogs use the same dark palette, radii and
+    // type as the rest of the app instead of the plain system look
+    pMsgBox->setStyleSheet(pMsgBox->styleSheet() +
+            QStringLiteral(
+                    "QMessageBox, QDialog { background: #0e0d1a; }"
+                    "QLabel { color: #f4f5fb; font-size: 14px; }"
+                    "QTextEdit { background: #17162a; color: #f4f5fb; "
+                    "border: 1px solid #2a2940; border-radius: 10px; }"
+                    "QPushButton { background: #17162a; color: #f4f5fb; "
+                    "border: 1px solid #2a2940; border-radius: 10px; "
+                    "min-height: 44px; min-width: 96px; padding: 0 16px; "
+                    "font-weight: 600; }"
+                    "QPushButton:pressed { background: #2a2650; }"));
+#endif
     pMsgBox->setDefaultButton(props->m_defaultButton);
     pMsgBox->setEscapeButton(props->m_escapeButton);
     pMsgBox->setModal(props->m_modal);
