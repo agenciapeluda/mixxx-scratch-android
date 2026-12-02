@@ -90,3 +90,4 @@ CapturePads 1.0 CapturePads.qml
 DvsTool 1.0 DvsTool.qml
 SmartCfxTool 1.0 SmartCfxTool.qml
 LoopPads 1.0 LoopPads.qml
+KeyAdjustPopup 1.0 KeyAdjustPopup.qml

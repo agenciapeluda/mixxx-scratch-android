@@ -163,8 +163,8 @@ Item {
                 border.color: keyText.color
             }
             TapHandler {
-                enabled: keyText.shift !== 0
-                onTapped: resetKeyControl.value = 1
+                enabled: keyText.text !== ""
+                onTapped: keyAdjust.open()
             }
             Mixxx.ControlProxy {
                 id: keyControl
@@ -184,6 +184,11 @@ Item {
                 group: root.group
                 key: "reset_key"
             }
+        }
+        KeyAdjustPopup {
+            id: keyAdjust
+
+            group: root.group
         }
         DropCountdown {
             anchors.right: timeText.left

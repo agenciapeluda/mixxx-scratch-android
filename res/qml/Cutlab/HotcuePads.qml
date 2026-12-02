@@ -131,7 +131,8 @@ Item {
             width: bankBar.unit
             height: bankBar.height
             radius: 8
-            text: "✎"
+            icon: "pencil"
+            iconSize: Math.min(20, bankBar.height * 0.5)
             lit: root.editing
             litColor: Style.neutral
             onClicked: root.editing = !root.editing
@@ -169,7 +170,7 @@ Item {
                 border.color: isSet ? cueColor : "#34344e"
                 border.width: isSet ? 2 : 1
 
-                tag: isSet ? (root.editing ? "✎" : "") : "+"
+                tag: isSet ? (root.editing ? qsTr("editar") : "") : "+"
                 // While editing a set pad does not jump: a tap opens its
                 // colors and the clear button
                 onPressedDown: {
