@@ -16,6 +16,26 @@ ApplicationWindow {
     readonly property int designHeight: 1008
 
     color: Theme.backgroundColor
+    // Dark palette for the whole window: any Popup, Menu or Dialog that is not
+    // styled by hand (Mixxx's own) inherits it instead of the light default
+    palette {
+        window: "#0e0d1a"
+        windowText: "#f4f5fb"
+        base: "#17162a"
+        alternateBase: "#0e0d1a"
+        text: "#f4f5fb"
+        button: "#17162a"
+        buttonText: "#f4f5fb"
+        highlight: "#005566"
+        highlightedText: "#ffffff"
+        placeholderText: "#6e7390"
+        mid: "#2a2940"
+        midlight: "#1d1b33"
+        dark: "#0b0a16"
+        light: "#3a3858"
+        toolTipBase: "#17162a"
+        toolTipText: "#f4f5fb"
+    }
     height: isMobile ? Screen.height : designHeight
     menuBar: content.item ? content.item.menuBar : null
     minimumHeight: isMobile ? 0 : 300
