@@ -14,7 +14,7 @@ Item {
     required property string group
     // LetsktchDeck of the deck
     required property var engine
-    property real spacing: 6
+    property real spacing: Style.padGap
 
     readonly property real headerHeight: Math.max(26, Math.min(32, root.height * 0.18))
     // The blink of the playing slot

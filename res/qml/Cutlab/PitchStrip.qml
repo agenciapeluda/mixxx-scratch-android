@@ -1,5 +1,6 @@
 import Mixxx 1.0 as Mixxx
 import QtQuick
+import QtQuick.Controls
 
 // Thin, next to the dial: the level of the deck and one control that the chip
 // on top passes through, one tap each: BPM (fader of the tempo), VOL (fader
@@ -13,7 +14,7 @@ Item {
     // 0: tempo (BPM), 1: volume (VOL), 2: range of the tempo, 3: key lock
     property int mode: 0
     readonly property bool volumeMode: mode === 1
-    readonly property var modeNames: ["BPM", "VOL", qsTr("RANGO"), "KEY"]
+    readonly property var modeNames: ["BPM", "VOL"]
 
     readonly property real cell: Math.max(36, Math.min(48, root.width * 0.8))
     readonly property var ranges: [0.08, 0.16, 0.5, 1.0]
@@ -66,7 +67,7 @@ Item {
     readonly property real bodyX: root.mirrored ? vu.width + 2 : 0
     readonly property real bodyWidth: root.width - vu.width - 2
 
-    // The chip: passes through BPM, VOL, RANGO and KEY with each tap
+    // The chip: shows what the fader moves and opens the menu (VOL, range, key lock, reset)
     Rectangle {
         id: modeChip
 
@@ -82,6 +83,10 @@ Item {
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
             y: 6
+            width: parent.width - 6
+            horizontalAlignment: Text.AlignHCenter
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: 8
             color: root.accent
             font.family: Style.font
             font.weight: Font.Bold
@@ -91,25 +96,23 @@ Item {
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 6
+            anchors.bottomMargin: 7
             spacing: 4
 
             Repeater {
-                model: 4
+                model: 3
 
                 Rectangle {
-                    required property int index
-
-                    width: 5
-                    height: 5
-                    radius: 2.5
-                    color: index === root.mode ? root.accent : Style.textDim
+                    width: 4
+                    height: 4
+                    radius: 2
+                    color: Style.textDim
                 }
             }
         }
         MouseArea {
             anchors.fill: parent
-            onClicked: root.mode = (root.mode + 1) % 4
+            onClicked: menu.opened ? menu.close() : menu.open()
         }
     }
 
@@ -122,7 +125,7 @@ Item {
         width: root.bodyWidth
         height: buttons.y - y - 6
         // The control is chosen when it loads
-        sourceComponent: root.mode === 0 ? tempoFader : (root.mode === 1 ? volumeFader : (root.mode === 2 ? rangePage : keyPage))
+        sourceComponent: root.mode === 1 ? volumeFader : tempoFader
     }
     Component {
         id: tempoFader
@@ -149,75 +152,94 @@ Item {
         }
     }
 
-    Component {
-        id: rangePage
+    // The menu of the chip: what moves the fader, the range, the key lock and reset
+    Popup {
+        id: menu
+
+        parent: Overlay.overlay
+        x: Math.round(Math.max(8, Math.min(parent.width - width - 8, root.mapToItem(parent, modeChip.x + (root.mirrored ? -width - 8 : modeChip.width + 8), 0).x)))
+        y: Math.round(Math.max(8, root.mapToItem(parent, 0, 0).y))
+        width: 260
+        padding: 12
+        modal: false
+        closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
+        background: Rectangle {
+            color: Style.panel
+            radius: 12
+            border.width: 1
+            border.color: Style.buttonBorder
+        }
 
         Column {
-            spacing: 6
+            spacing: Style.padGap
+            width: menu.availableWidth
 
-            Repeater {
-                model: root.ranges
+            // The fader: BPM or VOL
+            Row {
+                spacing: Style.padGap
+                width: parent.width
 
-                Rectangle {
-                    required property real modelData
-                    readonly property bool on: Math.abs(rateRange.value - modelData) < 0.001
+                Repeater {
+                    model: root.modeNames
 
-                    width: parent.width
-                    height: Math.max(36, (faderLoader.height - 3 * 6) / 4)
+                    CLButton {
+                        required property int index
+                        required property string modelData
+
+                        width: (parent.width - Style.padGap) / 2
+                        height: 48
+                        radius: 10
+                        text: modelData
+                        highlighted: root.mode === index
+                        onClicked: root.mode = index
+                    }
+                }
+            }
+            Text {
+                color: Style.textDim
+                font.family: Style.font
+                font.pixelSize: 11
+                text: qsTr("RANGO")
+            }
+            Grid {
+                columns: 2
+                spacing: Style.padGap
+                width: parent.width
+
+                Repeater {
+                    model: root.ranges
+
+                    CLButton {
+                        required property real modelData
+
+                        width: (parent.width - Style.padGap) / 2
+                        height: 48
+                        radius: 10
+                        text: "±" + Math.round(modelData * 100)
+                        highlighted: Math.abs(rateRange.value - modelData) < 0.001
+                        onClicked: rateRange.value = modelData
+                    }
+                }
+            }
+            Row {
+                spacing: Style.padGap
+                width: parent.width
+
+                CLButton {
+                    width: (parent.width - Style.padGap) / 2
+                    height: 48
                     radius: 10
-                    color: on ? Style.activeFill : Style.raised
-                    border.width: on ? 2 : 1
-                    border.color: on ? Style.activeBorder : Qt.rgba(1, 1, 1, 0.14)
-
-                    Text {
-                        anchors.centerIn: parent
-                        color: Style.text
-                        font.family: Style.mono
-                        font.weight: Font.Bold
-                        font.pixelSize: 13
-                        text: "±" + Math.round(parent.modelData * 100)
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: rateRange.value = parent.modelData
-                    }
+                    text: keylock.value > 0 ? qsTr("♪ Key lock") : qsTr("♪ libre")
+                    highlighted: keylock.value > 0
+                    onClicked: keylock.value = keylock.value > 0 ? 0 : 1
                 }
-            }
-        }
-    }
-    Component {
-        id: keyPage
-
-        Rectangle {
-            radius: 12
-            color: keylock.value > 0 ? root.accent : Style.raised
-            border.width: 2
-            border.color: keylock.value > 0 ? root.accent : Qt.rgba(1, 1, 1, 0.14)
-
-            Column {
-                anchors.centerIn: parent
-                spacing: 4
-
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    color: keylock.value > 0 ? Style.background : Style.text
-                    font.family: Style.font
-                    font.weight: Font.Bold
-                    font.pixelSize: 26
-                    text: "♪"
+                CLButton {
+                    width: (parent.width - Style.padGap) / 2
+                    height: 48
+                    radius: 10
+                    text: qsTr("Reset")
+                    onClicked: rate.parameter = 0.5
                 }
-                Text {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    color: keylock.value > 0 ? Style.background : Style.textSecondary
-                    font.family: Style.font
-                    font.weight: Font.Bold
-                    font.pixelSize: 10
-                    text: keylock.value > 0 ? qsTr("LOCK") : qsTr("libre")
-                }
-            }
-            MouseArea {
-                anchors.fill: parent
-                onClicked: keylock.value = keylock.value > 0 ? 0 : 1
             }
         }
     }
@@ -230,6 +252,8 @@ Item {
         width: root.bodyWidth
         anchors.bottom: parent.bottom
         spacing: 4
+        // RANGO and KEY use the whole column: nothing to nudge there
+        visible: true
 
         Repeater {
             model: [1, -1]

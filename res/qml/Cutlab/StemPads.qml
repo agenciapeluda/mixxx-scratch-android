@@ -10,7 +10,7 @@ Item {
     id: root
 
     required property string group
-    property real spacing: 6
+    property real spacing: Style.padGap
 
     readonly property var player: Mixxx.PlayerManager.getPlayer(root.group)
     readonly property var track: root.player ? root.player.currentTrack : null

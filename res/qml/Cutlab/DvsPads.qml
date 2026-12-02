@@ -10,7 +10,7 @@ Item {
     id: root
 
     required property string group
-    property real spacing: 4
+    property real spacing: Style.padGap
     readonly property color deckColor: Style.deckColor(root.group)
     readonly property bool dvsOn: enabledControl.value > 0
     readonly property int mode: Math.round(modeControl.value)

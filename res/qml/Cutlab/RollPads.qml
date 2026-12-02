@@ -13,7 +13,7 @@ Grid {
 
     columns: 4
     rows: 2
-    spacing: 6
+    spacing: Style.padGap
 
     enabled: !root.locked
     opacity: root.locked ? 0.35 : 1

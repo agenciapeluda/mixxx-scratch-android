@@ -113,8 +113,34 @@ Item {
         width: root.compact ? root.width : root.width - picker.width - 6
         height: root.compact ? root.height - picker.height - 4 : root.height
 
+        // The 8-pad blocks (ROLL, LOOP, CAPTURA) keep the same grid as HOT CUE:
+        // a bar on top and the two rows of pads under it
+        readonly property bool framed: root.mode === 1 || root.mode === 2 || root.mode === 7
+        Rectangle {
+            id: bar
+
+            visible: pads.framed
+            width: parent.width
+            height: Style.padBar(parent.height) - 4
+            radius: 8
+            color: "transparent"
+            border.width: 1
+            border.color: Style.buttonBorder
+
+            Text {
+                anchors.centerIn: parent
+                width: parent.width - 12
+                horizontalAlignment: Text.AlignHCenter
+                elide: Text.ElideRight
+                color: Style.textSecondary
+                font.family: Style.font
+                font.pixelSize: 12
+                text: root.mode === 1 ? qsTr("Mantené el pad: el roll sigue mientras lo tengas") : (root.mode === 2 ? qsTr("Tocá para entrar al loop, otra vez para salir") : qsTr("Captura"))
+            }
+        }
         Loader {
             anchors.fill: parent
+            anchors.topMargin: pads.framed ? Style.padBar(parent.height) : 0
             sourceComponent: [cues, rolls, samples, scratch, stems, dvs, lyrics, capture][Math.max(0, Math.min(7, root.mode))]
         }
         Component {

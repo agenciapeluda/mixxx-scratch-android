@@ -19,7 +19,7 @@ Grid {
 
     columns: 4
     rows: 2
-    spacing: 4
+    spacing: Style.padGap
 
     Repeater {
         model: 4

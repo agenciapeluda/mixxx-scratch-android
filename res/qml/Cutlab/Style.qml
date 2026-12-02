@@ -53,6 +53,14 @@ QtObject {
     readonly property color loop: "#2bd67b"
     readonly property color danger: "#ff4d5e"
 
+    // Cutlab 1.33.3: one grid for every block of pads (from the Figma
+    // design): a bar on top and two rows of four pads under it, the same
+    // gap everywhere
+    readonly property real padGap: 6
+    function padBar(blockHeight) {
+        return Math.max(30, Math.min(38, blockHeight * 0.16));
+    }
+
     // Each deck keeps its color everywhere: waveform, dial, pads, load
     readonly property color deck1: "#8b85ff"
     readonly property color deck2: "#00c2d8"
