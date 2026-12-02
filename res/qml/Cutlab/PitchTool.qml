@@ -53,13 +53,13 @@ Item {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.margins: Style.spaceSm
-        spacing: 6
+        spacing: 4
 
         Row {
             id: strip
 
             width: bottomBlock.width
-            height: 34
+            height: 28
             spacing: 6
             visible: !!root.engine && root.engine.mode !== 0
 
@@ -67,14 +67,14 @@ Item {
 
             CLButton {
                 width: strip.cell * 0.75
-                height: 34
+                height: 28
                 text: "−"
-                fontSize: 20
+                fontSize: 18
                 onClicked: root.engine.setShift(Math.max(-12, root.semitones - 1))
             }
             Rectangle {
                 width: strip.cell * 1.25
-                height: 34
+                height: 28
                 radius: Style.radiusControl
                 color: Style.raised
                 border.width: 1
@@ -95,24 +95,24 @@ Item {
             }
             CLButton {
                 width: strip.cell * 0.75
-                height: 34
+                height: 28
                 text: "+"
-                fontSize: 20
+                fontSize: 18
                 onClicked: root.engine.setShift(Math.min(12, root.semitones + 1))
             }
             CLButton {
                 width: strip.cell
-                height: 34
-                text: qsTr("Reset")
-                fontSize: 13
+                height: 28
+                text: qsTr("RESET")
+                fontSize: 12
                 enabled: root.semitones !== 0
                 onClicked: root.engine.setShift(0)
             }
             CLButton {
                 width: strip.cell
-                height: 34
-                text: qsTr("Igualar")
-                fontSize: 13
+                height: 28
+                text: qsTr("IGUAL")
+                fontSize: 12
                 onClicked: {
                     syncKey.value = 1;
                     syncKey.value = 0;
@@ -125,11 +125,11 @@ Item {
             id: loopRow
 
             width: bottomBlock.width
-            height: 34
+            height: 28
             spacing: 4
 
             readonly property bool withOptions: !!root.engine && root.engine.mode !== 0
-            readonly property real optionWidth: (width - 40 - 4 * 34 - 7 * spacing) / 3
+            readonly property real optionWidth: (width - 40 - 4 * 28 - 7 * spacing) / 3
 
             Text {
                 anchors.verticalCenter: parent.verticalCenter
@@ -147,8 +147,8 @@ Item {
                     required property int modelData
                     readonly property bool on: !!root.engine && root.engine.loopBeats === modelData
 
-                    width: 34
-                    height: 34
+                    width: 28
+                    height: 28
                     radius: Style.radiusControl
                     color: on ? Qt.darker(root.deckColor, 1.5) : Style.raised
                     border.width: on ? 2 : 1
@@ -170,16 +170,16 @@ Item {
             }
             Repeater {
                 model: loopRow.withOptions ? [
-                    {label: root.engine && root.engine.holdKeys ? qsTr("Mantener") : qsTr("Enganchar"), on: !!root.engine && root.engine.holdKeys, kind: 0},
-                    {label: root.engine && root.engine.tempoChanges ? qsTr("Tempo cambia") : qsTr("Tempo fijo"), on: !!root.engine && root.engine.tempoChanges, kind: 1},
-                    {label: qsTr("Cuantizar"), on: quantizeControl.value > 0, kind: 2}
+                    {label: root.engine && root.engine.holdKeys ? qsTr("HOLD") : qsTr("LATCH"), on: !!root.engine && root.engine.holdKeys, kind: 0},
+                    {label: root.engine && root.engine.tempoChanges ? qsTr("TEMPO") : qsTr("TEMPO"), on: !!root.engine && root.engine.tempoChanges, kind: 1},
+                    {label: qsTr("QUANT"), on: quantizeControl.value > 0, kind: 2}
                 ] : []
 
                 Rectangle {
                     required property var modelData
 
                     width: loopRow.optionWidth
-                    height: 34
+                    height: 28
                     radius: Style.radiusControl
                     color: modelData.on ? Qt.darker(root.deckColor, 1.5) : Style.raised
                     border.width: modelData.on ? 2 : 1
@@ -195,6 +195,7 @@ Item {
                         font.family: Style.font
                         font.pixelSize: Style.textSmall
                         font.weight: Style.weightStrong
+                        font.capitalization: Font.AllUppercase
                         text: modelData.label
                     }
                     MouseArea {

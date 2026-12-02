@@ -20,7 +20,7 @@ Rectangle {
     property real remaining: 0
     // Cutlab 1.33.6: also by the width, so BPM, key, time and loop never
     // run over each other on a narrow half (about 446 dp on a phone)
-    readonly property real u: Math.max(0.6, Math.min(1.3, height / 64, width / 490))
+    readonly property real u: Math.max(0.6, Math.min(1.5, height / 70, width / 360))
 
     radius: Style.radiusControl
     color: Style.raised
@@ -140,118 +140,144 @@ Rectangle {
         key: "end_of_track"
     }
 
-    Row {
-        id: content
+    // Cutlab 1.33.6: three zones that use the whole strip: BPM (big) on the
+    // deck's outer side, key over time in the middle, the loop at the inner
+    // side. Deck B is mirrored.
+    readonly property real pad: Math.round(12 * root.u)
+    readonly property real bpmW: Math.round((root.width - 2 * pad) * 0.40)
+    readonly property real midW: Math.round((root.width - 2 * pad) * 0.22)
+    readonly property real loopW: root.width - 2 * pad - bpmW - midW
 
+    // The tempo back to the track's own, a little at a time (tap "orig.")
+    Mixxx.ControlProxy {
+        id: rateControl
+
+        group: root.group
+        key: "rate"
+    }
+    NumberAnimation {
+        id: rateBack
+
+        target: rateControl
+        property: "value"
+        to: 0
+        duration: 700
+        easing.type: Easing.InOutQuad
+    }
+
+    // BPM now, big; below it the track's own and the pitch (tap: back to orig.)
+    Column {
+        id: bpmCol
+
+        x: root.mirrored ? root.width - root.pad - root.bpmW : root.pad
+        width: root.bpmW
         anchors.verticalCenter: parent.verticalCenter
-        anchors.left: root.mirrored ? undefined : parent.left
-        anchors.right: root.mirrored ? parent.right : undefined
-        anchors.leftMargin: Math.round(12 * root.u)
-        anchors.rightMargin: Math.round(12 * root.u)
-        layoutDirection: root.mirrored ? Qt.RightToLeft : Qt.LeftToRight
-        spacing: Math.round(18 * root.u)
+        spacing: Math.round(2 * root.u)
 
-        // BPM now, big; below the track's own and the pitch
-        Column {
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: -2
+        Row {
+            anchors.left: root.mirrored ? undefined : parent.left
+            anchors.right: root.mirrored ? parent.right : undefined
+            layoutDirection: root.mirrored ? Qt.RightToLeft : Qt.LeftToRight
+            spacing: Math.round(5 * root.u)
 
-            Row {
-                anchors.left: root.mirrored ? undefined : parent.left
-                anchors.right: root.mirrored ? parent.right : undefined
-                spacing: 4
+            Text {
+                id: bpmText
 
-                Text {
-                    id: bpmText
-
-                    color: Style.text
-                    font.family: Style.mono
-                    font.pixelSize: Math.round(28 * root.u)
-                    font.weight: Style.weightBold
-                    text: root.loaded && root.bpmNow > 0 ? root.bpmNow.toFixed(1) : "--"
-                }
-                Text {
-                    anchors.baseline: bpmText.baseline
-                    color: Style.textDim
-                    font.family: Style.font
-                    font.pixelSize: Math.round(11 * root.u)
-                    font.weight: Style.weightStrong
-                    text: "BPM"
-                }
+                color: Style.text
+                font.family: Style.mono
+                font.pixelSize: Math.round(36 * root.u)
+                font.weight: Style.weightBold
+                text: root.loaded && root.bpmNow > 0 ? root.bpmNow.toFixed(1) : "--"
             }
             Text {
-                anchors.left: root.mirrored ? undefined : parent.left
-                anchors.right: root.mirrored ? parent.right : undefined
-                color: Math.abs(root.pitch) >= 0.05 ? Style.deckColor(root.group) : Style.textSecondary
-                font.family: Style.mono
+                anchors.baseline: bpmText.baseline
+                color: Style.textDim
+                font.family: Style.font
                 font.pixelSize: Math.round(12 * root.u)
-                text: root.loaded && root.bpmFile > 0
-                    ? qsTr("orig. %1 · %2%3%").arg(root.bpmFile.toFixed(1)).arg(root.pitch >= 0 ? "+" : "").arg(root.pitch.toFixed(1))
-                    : ""
+                font.weight: Style.weightStrong
+                text: "BPM"
             }
         }
+        Text {
+            id: origText
 
-        // Key
-        Rectangle {
-            readonly property string keyText: root.loaded && Mixxx.KeyUtils.keyIsValid(keyControl.value) ? Mixxx.KeyUtils.keyToString(keyControl.value) + (Math.round(shiftControl.value) !== 0 ? " " + (shiftControl.value > 0 ? "+" : "−") + Math.abs(Math.round(shiftControl.value)) : "") : ""
+            anchors.left: root.mirrored ? undefined : parent.left
+            anchors.right: root.mirrored ? parent.right : undefined
+            color: Math.abs(root.pitch) >= 0.05 ? Style.deckColor(root.group) : Style.textSecondary
+            font.family: Style.mono
+            font.pixelSize: Math.round(13 * root.u)
+            font.weight: Style.weightStrong
+            text: root.loaded && root.bpmFile > 0
+                ? qsTr("orig. %1 · %2%3%").arg(root.bpmFile.toFixed(1)).arg(root.pitch >= 0 ? "+" : "").arg(root.pitch.toFixed(1))
+                : ""
 
-            anchors.verticalCenter: parent.verticalCenter
-            visible: keyText !== ""
-            width: keyLabel.implicitWidth + Math.round(16 * root.u)
-            height: Math.round(28 * root.u)
-            radius: height / 2
-            color: "transparent"
-            border.width: 1.5
-            border.color: Style.keyColor(keyText)
-
-            Text {
-                id: keyLabel
-
-                anchors.centerIn: parent
-                color: Style.keyColor(parent.keyText)
-                font.family: Style.font
-                font.pixelSize: Math.round(15 * root.u)
-                font.weight: Style.weightBold
-                text: parent.keyText
-            }
             MouseArea {
                 anchors.fill: parent
-                anchors.margins: -8
+                anchors.margins: -Math.round(10 * root.u)
+                enabled: root.loaded && Math.abs(root.pitch) >= 0.05
+                onClicked: {
+                    syncEnabled.value = 0;
+                    rateBack.stop();
+                    rateBack.from = rateControl.value;
+                    rateBack.start();
+                }
+            }
+        }
+    }
+
+    // Key (colored text, tap = Key Adjust) over the time left
+    Column {
+        id: midCol
+
+        readonly property string keyText: root.loaded && Mixxx.KeyUtils.keyIsValid(keyControl.value) ? Mixxx.KeyUtils.keyToString(keyControl.value) + (Math.round(shiftControl.value) !== 0 ? " " + (shiftControl.value > 0 ? "+" : "−") + Math.abs(Math.round(shiftControl.value)) : "") : ""
+
+        x: root.mirrored ? root.loopW + root.pad : root.pad + root.bpmW
+        width: root.midW
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: Math.round(2 * root.u)
+
+        Text {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            color: Style.keyColor(midCol.keyText)
+            font.family: Style.font
+            font.pixelSize: Math.round(26 * root.u)
+            font.weight: Style.weightBold
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: 10
+            text: midCol.keyText
+
+            MouseArea {
+                anchors.fill: parent
+                anchors.margins: -Math.round(8 * root.u)
+                enabled: midCol.keyText !== ""
                 onClicked: keyPopup.open()
             }
         }
-
-        // Time left
         Text {
-            anchors.verticalCenter: parent.verticalCenter
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
             color: endOfTrack.value > 0 ? Style.danger : Style.text
             font.family: Style.mono
-            font.pixelSize: Math.round(22 * root.u)
+            font.pixelSize: Math.round(20 * root.u)
             font.weight: Style.weightBold
+            fontSizeMode: Text.HorizontalFit
+            minimumPixelSize: 10
             text: root.loaded ? "-" + Style.formatTime(root.remaining) : ""
         }
     }
 
-    // The room the loop gets: all that BPM, key and time leave free, so its
-    // arrows and icon are as big as the footer allows
-    readonly property real loopFree: root.width - content.width - Math.round(36 * root.u)
-
-    // The loop, like djay: ‹ the loop icon with its size inside ›, no
-    // box. The icon toggles the loop (green when on); the arrows halve
-    // and double it
+    // The loop, like djay: ‹ the loop icon with its size inside ›, no box.
+    // The icon toggles the loop (green when on); the arrows halve and double
     Row {
         id: loopRow
 
-        // Cutlab 1.33.6: as in 1.33.0, a fixed size at the edge of the strip
-        // (it only shrinks when the room is short), never growing toward the time
-        readonly property real cell: Math.max(Math.round(28 * root.u), Math.min(Math.round(42 * root.u), root.loopFree / 3.8))
+        readonly property real cell: Math.round(root.loopW * 0.27)
         readonly property real cellHeight: root.height - 6
 
         anchors.verticalCenter: parent.verticalCenter
-        anchors.right: root.mirrored ? undefined : parent.right
-        anchors.left: root.mirrored ? parent.left : undefined
-        anchors.rightMargin: Math.round(12 * root.u)
-        anchors.leftMargin: Math.round(12 * root.u)
+        x: root.mirrored ? root.pad : root.width - root.pad - root.loopW
+        width: root.loopW
         spacing: 0
         enabled: root.loaded && scratchActive.value <= 0
         opacity: enabled ? 1 : 0.4
@@ -263,7 +289,7 @@ Rectangle {
             Text {
                 anchors.centerIn: parent
                 color: Style.text
-                font.pixelSize: Math.round(30 * root.u)
+                font.pixelSize: Math.round(36 * root.u)
                 font.weight: Style.weightBold
                 text: "‹"
             }
@@ -276,26 +302,26 @@ Rectangle {
             }
         }
         Item {
-            width: Math.round(loopRow.cell * 1.5)
+            width: root.loopW - 2 * loopRow.cell
             height: loopRow.cellHeight
 
             // The size sits inside the icon, as in the reference footer
             Image {
                 anchors.centerIn: parent
-                width: Math.min(Math.round(46 * root.u), loopRow.cellHeight)
+                width: Math.min(Math.round(64 * root.u), parent.width, loopRow.cellHeight)
                 height: width
                 source: loopEnabled.value > 0 ? "icons/loop_on.svg" : "icons/loop.svg"
-                sourceSize.width: 96
-                sourceSize.height: 96
+                sourceSize.width: 128
+                sourceSize.height: 128
                 opacity: loopEnabled.value > 0 ? 1 : 0.85
             }
             Text {
                 anchors.centerIn: parent
-                width: Math.round(30 * root.u)
+                width: Math.round(40 * root.u)
                 horizontalAlignment: Text.AlignHCenter
                 color: loopEnabled.value > 0 ? Style.ok : Style.text
                 font.family: Style.mono
-                font.pixelSize: Math.round(14 * root.u)
+                font.pixelSize: Math.round(18 * root.u)
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 8
                 font.weight: Style.weightBold
@@ -323,7 +349,7 @@ Rectangle {
             Text {
                 anchors.centerIn: parent
                 color: Style.text
-                font.pixelSize: Math.round(30 * root.u)
+                font.pixelSize: Math.round(36 * root.u)
                 font.weight: Style.weightBold
                 text: "›"
             }

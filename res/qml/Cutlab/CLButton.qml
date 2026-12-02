@@ -67,6 +67,7 @@ Item {
             horizontalAlignment: Text.AlignHCenter
             font.pixelSize: root.fontSize
             font.weight: root.fontWeight
+            font.capitalization: Font.AllUppercase
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: 7
             text: root.text

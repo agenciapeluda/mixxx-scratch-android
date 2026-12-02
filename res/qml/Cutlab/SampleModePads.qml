@@ -28,11 +28,11 @@ Item {
 
         Row {
             width: parent.width
-            height: 24
+            height: 22
             spacing: 4
 
             Repeater {
-                model: [qsTr("Samples"), qsTr("Key Shift"), qsTr("Pitch Play")]
+                model: [qsTr("SAMPLES"), qsTr("KEY"), qsTr("PITCH")]
 
                 Rectangle {
                     required property int index
@@ -69,7 +69,7 @@ Item {
         // The base hot cue of Pitch Play
         Row {
             width: parent.width
-            height: 22
+            height: 20
             spacing: 3
             visible: root.mode === 2
 
