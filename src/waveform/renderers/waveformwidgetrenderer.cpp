@@ -160,7 +160,11 @@ void WaveformWidgetRenderer::onPreRender(VSyncTimeProvider* vsyncThread) {
     //Fetch parameters before rendering in order the display all sub-renderers with the same values
     double rateRatio = m_pRateRatioCO ? m_pRateRatioCO->get() : 1.0;
 
-    m_gain = m_pGainControlObject ? m_pGainControlObject->get() : 1.0;
+    // Cutlab 1.33.5: the height of the waveform does not follow the gain of
+    // the deck (ReplayGain, trim, stem levels). A quiet track or a track
+    // with its stems split drew a flat line next to the other deck; DJ
+    // software shows every waveform at the same size.
+    m_gain = 1.0;
 
     // Compute visual sample to pixel ratio
     // Allow waveform to spread one visual sample across a hundred pixels

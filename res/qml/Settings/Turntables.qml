@@ -6,6 +6,7 @@ import Mixxx 1.0 as Mixxx
 import ".." as Skin
 import "." as Setting
 import "../Theme"
+import "../Cutlab" as Cutlab
 
 // Cutlab: vinyl control (DVS) and crossfader settings for Android.
 // The values live in mixxx.cfg with the same keys as the desktop
@@ -277,7 +278,7 @@ Category {
                                     Layout.preferredWidth: 22
                                     Layout.preferredHeight: 70
                                     Layout.alignment: Qt.AlignHCenter
-                                    radius: 0
+                                    radius: Cutlab.Style.radiusControl
                                     color: "#0b0a16"
                                     border.color: "#2a2940"
 
@@ -650,6 +651,32 @@ Category {
                                 snapMode: QQC2.Slider.SnapAlways
                                 value: gainDb.value
                                 onMoved: gainDb.value = value
+
+                                background: Rectangle {
+                                    x: gainSlider.leftPadding
+                                    y: gainSlider.topPadding + gainSlider.availableHeight / 2 - height / 2
+                                    width: gainSlider.availableWidth
+                                    height: 6
+                                    radius: 3
+                                    color: Cutlab.Style.buttonBorder
+
+                                    Rectangle {
+                                        width: gainSlider.visualPosition * parent.width
+                                        height: parent.height
+                                        radius: 3
+                                        color: Cutlab.Style.activeBorder
+                                    }
+                                }
+                                handle: Rectangle {
+                                    x: gainSlider.leftPadding + gainSlider.visualPosition * (gainSlider.availableWidth - width)
+                                    y: gainSlider.topPadding + gainSlider.availableHeight / 2 - height / 2
+                                    width: 22
+                                    height: 22
+                                    radius: width / 2
+                                    border.color: Cutlab.Style.white
+                                    border.width: 2
+                                    color: Cutlab.Style.activeBorder
+                                }
                             }
                             Skin.Button {
                                 Layout.preferredHeight: 40
@@ -865,22 +892,24 @@ Category {
                             width: cutSlider.availableWidth
                             height: 6
                             radius: 3
-                            color: "#1e1e20"
+                            color: Cutlab.Style.buttonBorder
 
                             Rectangle {
                                 width: cutSlider.visualPosition * parent.width
                                 height: parent.height
                                 radius: 3
-                                color: "#635bff"
+                                color: Cutlab.Style.activeBorder
                             }
                         }
                         handle: Rectangle {
                             x: cutSlider.leftPadding + cutSlider.visualPosition * (cutSlider.availableWidth - width)
                             y: cutSlider.topPadding + cutSlider.availableHeight / 2 - height / 2
-                            width: 24
-                            height: 24
-                            radius: 0
-                            color: "#e5e5ea"
+                            width: 22
+                            height: 22
+                            radius: width / 2
+                            border.color: Cutlab.Style.white
+                            border.width: 2
+                            color: Cutlab.Style.activeBorder
                         }
                     }
                     Text {
