@@ -7,7 +7,7 @@ import QtQuick
 Item {
     id: root
 
-    // "rgb", "deck" or "config" (Clásico)
+    // "rgb", "diablo", "deck" or "config" (Clásico)
     property string colors: Style.waveColors
     // Mixxx.WaveformDisplay.Type
     property int waveformType: Mixxx.Config.waveformType

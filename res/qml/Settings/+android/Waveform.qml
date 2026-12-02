@@ -11,8 +11,8 @@ import "../Cutlab" as Cutlab
 Category {
     id: root
 
-    readonly property var waveColorNames: [qsTr("RGB Cutlab"), qsTr("Color del deck"), qsTr("Clásico")]
-    readonly property var waveColorKeys: ["rgb", "deck", "config"]
+    readonly property var waveColorNames: [qsTr("RGB Cutlab"), qsTr("Cutlab Diablo"), qsTr("Color del deck"), qsTr("Clásico")]
+    readonly property var waveColorKeys: ["rgb", "diablo", "deck", "config"]
     // The colors apply on the tap, with the preview; the rest on Save
     function applyWaveColors() {
         const key = root.waveColorKeys[Math.max(0, root.waveColorNames.indexOf(waveColorsInput.selected))];
@@ -54,7 +54,7 @@ Category {
         waveformTypeInput.currentIndex = root.waveformTypes.indexOf(Mixxx.Config.waveformType);
         if (waveformTypeInput.currentIndex < 0)
             waveformTypeInput.currentIndex = 3;
-        waveColorsInput.selected = root.waveColorNames[["rgb", "deck", "config"].indexOf(Cutlab.Style.waveColors)];
+        waveColorsInput.selected = root.waveColorNames[["rgb", "diablo", "deck", "config"].indexOf(Cutlab.Style.waveColors)];
         zoomSynchronizationInput.selected = Mixxx.Config.waveformZoomSynchronization ? "on" : "off";
         var options = Mixxx.Config.waveformOptions;
         splitStereoSignalInput.selected = (options & Mixxx.WaveformDisplay.Option.SplitStereoSignal) ? "on" : "off";
@@ -224,7 +224,7 @@ Category {
                 Layout.minimumWidth: 0
                 Layout.fillWidth: true
                 color: Theme.midGray
-                text: qsTr("RGB Cutlab: graves, medios y agudos en colores vivos, para ver bombos, voces y platillos. Color del deck: tonos del color de A y de B. Clásico: los colores propios del tipo elegido. Se aplican al tocar, en las ondas y en la barra del tema de arriba.")
+                text: qsTr("RGB Cutlab: graves en coral, medios en verde y agudos en amarillo, suaves, para ver bombos, voces y platillos. Cutlab Diablo: rojo, naranja y blanco, más intensos. Color del deck: tonos del color de A y de B. Clásico: los colores propios del tipo elegido. Se aplican al tocar, en las ondas y en la barra del tema de arriba.")
                 wrapMode: Text.WordWrap
             }
             FormRow {
