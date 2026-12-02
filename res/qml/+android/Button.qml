@@ -3,6 +3,7 @@ import QtQuick 2
 import QtQuick.Controls 2
 import "Theme"
 import "." as Skin
+import "Cutlab" as Cutlab
 
 AbstractButton {
     id: root
@@ -11,7 +12,7 @@ AbstractButton {
     property bool highlight: false
     property color normalColor: Theme.buttonNormalColor
     property color pressedColor: activeColor
-    property color backgroundColor: "#262628"
+    property color backgroundColor: Cutlab.Style.raised
     // A ◀ before or a ▶ after the text, drawn as triangles: Android draws
     // these signs as emoji
     property bool arrowLeft: false
@@ -27,10 +28,10 @@ AbstractButton {
         id: backgroundImage
 
         anchors.fill: parent
-        border.color: "#2a2940"
+        border.color: Cutlab.Style.buttonBorder
         border.width: 1
         color: root.backgroundColor
-        radius: Math.min(9, height / 3)
+        radius: Cutlab.Style.radiusControl
     }
     contentItem: Item {
         anchors.fill: parent
@@ -94,7 +95,7 @@ AbstractButton {
             when: root.pressed
 
             PropertyChanges {
-                color: root.checked ? "#5149d6" : "#2a2940"
+                color: root.checked ? Cutlab.Style.activeFill : Cutlab.Style.buttonPressed
                 target: backgroundImage
             }
             PropertyChanges {
@@ -107,10 +108,10 @@ AbstractButton {
             when: (root.highlight || root.checked) && !root.pressed
 
             PropertyChanges {
-                // Selected: solid Cutlab indigo with white text, the same
-                // for every selector of the app
-                border.color: "#635bff"
-                color: "#635bff"
+                // Selected: the active cyan pair, the same for every
+                // selector of the app
+                border.color: Cutlab.Style.activeBorder
+                color: Cutlab.Style.activeFill
                 target: backgroundImage
             }
             PropertyChanges {

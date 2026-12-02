@@ -891,7 +891,7 @@ Item {
                     width: ListView.view.width
                     height: 44
                     radius: 0
-                    color: current ? "#2b2766" : (rowMouse.pressed ? "#2a2650" : "transparent")
+                    color: current ? Cutlab.Style.activeFill : (rowMouse.pressed ? Cutlab.Style.buttonPressed : "transparent")
 
                     Text {
                         anchors.left: parent.left

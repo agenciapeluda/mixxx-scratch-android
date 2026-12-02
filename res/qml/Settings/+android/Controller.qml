@@ -89,7 +89,7 @@ Category {
                 Layout.preferredHeight: topBarCol.implicitHeight + 20
                 color: Cutlab.Style.raised
                 radius: Cutlab.Style.radiusPanel
-                border.color: "#3c3c3c"
+                border.color: Cutlab.Style.buttonBorder
                 border.width: 1
                 visible: root.selectedController == null
 
@@ -233,9 +233,9 @@ Category {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: guideContent.implicitHeight + 24
-                color: "#1f1f1f"
+                color: Cutlab.Style.raised
                 radius: Cutlab.Style.radiusPanel
-                border.color: "#393939"
+                border.color: Cutlab.Style.buttonBorder
                 border.width: 1
                 visible: root.selectedController == null
 
@@ -301,7 +301,7 @@ Category {
                                 width: 24
                                 height: 24
                                 radius: Cutlab.Style.radiusPanel
-                                color: "#0c02d1"
+                                color: Cutlab.Style.accent
                                 Text {
                                     elide: Text.ElideRight
                                     anchors.centerIn: parent
@@ -461,7 +461,7 @@ Category {
                                     Layout.preferredWidth: 260
                                     Layout.preferredHeight: 30
                                     radius: Cutlab.Style.radiusControl
-                                    color: audioBtnMouse.pressed ? "#211b9a" : (audioBtnMouse.containsMouse ? "#8b85ff" : Cutlab.Style.accentDark)
+                                    color: audioBtnMouse.pressed ? Cutlab.Style.accentDark : (audioBtnMouse.containsMouse ? Cutlab.Style.accentText : Cutlab.Style.accentDark)
                                     Text {
                                         elide: Text.ElideRight
                                         anchors.centerIn: parent
@@ -528,7 +528,7 @@ Category {
                                     Rectangle {
                                         Layout.fillWidth: true
                                         Layout.preferredHeight: 28
-                                        color: "#151515"
+                                        color: Cutlab.Style.raised
                                         radius: Cutlab.Style.radiusControl
                                         border.color: Cutlab.Style.raised
                                         border.width: 1
@@ -551,7 +551,7 @@ Category {
                                         Layout.preferredWidth: 150
                                         Layout.preferredHeight: 28
                                         radius: Cutlab.Style.radiusControl
-                                        color: copyMouse.pressed ? "#07008f" : (copyMouse.containsMouse ? "#0800a7" : Cutlab.Style.divider)
+                                        color: copyMouse.pressed ? Cutlab.Style.accentDark : (copyMouse.containsMouse ? Cutlab.Style.accentDark : Cutlab.Style.divider)
 
                                         Text {
                                             elide: Text.ElideRight
@@ -640,7 +640,7 @@ Category {
                         Layout.alignment: Qt.AlignHCenter
                         text: qsTr("Connect your controller via USB OTG and press 'Scan for USB devices'")
                         font.pixelSize: Cutlab.Style.textLabel
-                        color: "#616161"
+                        color: Cutlab.Style.textDim
                     }
                 }
             }
@@ -651,7 +651,7 @@ Category {
                 Layout.preferredHeight: 58
                 color: Cutlab.Style.accentDark
                 radius: Cutlab.Style.radiusPanel
-                border.color: "#4b42f5"
+                border.color: Cutlab.Style.accent
                 border.width: 1.5
                 visible: root.selectedController != null
 
@@ -694,7 +694,7 @@ Category {
                         Layout.preferredWidth: 105
                         Layout.preferredHeight: 32
                         radius: Cutlab.Style.radiusControl
-                        color: audioNavMouse.pressed ? "#1a148c" : (audioNavMouse.containsMouse ? Cutlab.Style.accentDark : "#211b9a")
+                        color: audioNavMouse.pressed ? Cutlab.Style.accentDark : (audioNavMouse.containsMouse ? Cutlab.Style.accentDark : Cutlab.Style.accentDark)
                         border.color: Cutlab.Style.neutral
                         border.width: 1
 
@@ -720,7 +720,7 @@ Category {
                         Layout.preferredWidth: 90
                         Layout.preferredHeight: 32
                         radius: Cutlab.Style.radiusControl
-                        color: backMouse.pressed ? "#110b8a" : (backMouse.containsMouse ? Cutlab.Style.accent : Cutlab.Style.accent)
+                        color: backMouse.pressed ? Cutlab.Style.accentDark : (backMouse.containsMouse ? Cutlab.Style.accent : Cutlab.Style.accent)
                         border.color: Cutlab.Style.accentText
                         border.width: 1
 
@@ -885,7 +885,7 @@ Category {
                     }
                 }
                 header: Rectangle {
-                    color: "#161616"
+                    color: Cutlab.Style.raised
                     implicitHeight: 36
                     width: ListView.view.width
                     visible: root.unmappedDevices.length > 0

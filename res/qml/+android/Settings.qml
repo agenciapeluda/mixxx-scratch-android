@@ -5,6 +5,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Shapes
 import "Theme"
+import "Cutlab" as Cutlab
 import "Settings" as Settings
 
 Popup {
@@ -17,8 +18,8 @@ Popup {
     property var categoryItems: []
     // Skins can give the window their own title and colors
     property string title: qsTr("Settings")
-    property color headerColor: "#1c1c1e"
-    property color backgroundColor: "#1c1c1e"
+    property color headerColor: Cutlab.Style.panel
+    property color backgroundColor: Cutlab.Style.panel
     // Phone upright (narrow): one column, the list of categories first and
     // then the chosen page with a back arrow
     readonly property bool narrow: width < 720
@@ -62,8 +63,8 @@ Popup {
         anchors.fill: parent
         color: root.backgroundColor
         opacity: parent.radius < 0 ? Math.max(0.1, 1 + parent.radius / 8) : 1
-        radius: 12
-        border.color: "#1d1b33"
+        radius: Cutlab.Style.radiusPanel
+        border.color: Cutlab.Style.divider
         border.width: 1
     }
 
@@ -112,7 +113,7 @@ Popup {
 
                 Text {
                     Layout.fillWidth: true
-                    color: "#ffffff"
+                    color: Cutlab.Style.white
                     font.weight: Font.Medium
                     font.pixelSize: 16
                     elide: Text.ElideRight
@@ -153,8 +154,8 @@ Popup {
                 Layout.preferredWidth: root.narrow ? parent.width : Math.min(240, Math.max(170, Math.floor(parent.width * 0.24)))
                 visible: !root.narrow || !root.showingPage
                 border.color: "transparent"
-                color: "#0e0d1a"
-                radius: 12
+                color: Cutlab.Style.panel
+                radius: Cutlab.Style.radiusPanel
 
                 ColumnLayout {
                     anchors.fill: parent
@@ -168,11 +169,11 @@ Popup {
                         property alias input: searchInput
 
                         Layout.fillWidth: true
-                        color: "#17162a"
+                        color: Cutlab.Style.raised
                         height: 44
-                        radius: 10
+                        radius: Cutlab.Style.radiusControl
                         border.width: active ? 2 : 1
-                        border.color: active ? "#00c2d8" : "#2a2940"
+                        border.color: active ? Cutlab.Style.activeBorder : Cutlab.Style.buttonBorder
 
                         Image {
                             id: searchIcon
@@ -195,7 +196,7 @@ Popup {
                             anchors.rightMargin: 12
                             anchors.verticalCenter: parent.verticalCenter
                             elide: Text.ElideRight
-                            color: "#6e7390"
+                            color: Cutlab.Style.textDim
                             font.pixelSize: 13
                             text: qsTr("Search settings...")
                             visible: !parent.active && searchInput.text.length === 0
@@ -277,11 +278,11 @@ Popup {
 
                             readonly property bool isSelected: ListView.isCurrentItem
 
-                            color: isSelected && !root.narrow ? "#005566" : (tapArea.pressed ? "#2a2650" : "transparent")
+                            color: isSelected && !root.narrow ? Cutlab.Style.activeFill : (tapArea.pressed ? Cutlab.Style.buttonPressed : "transparent")
                             border.width: isSelected && !root.narrow ? 2 : 0
-                            border.color: "#00c2d8"
+                            border.color: Cutlab.Style.activeBorder
                             height: 54
-                            radius: 10
+                            radius: Cutlab.Style.radiusControl
                             width: ListView.view.width
 
                             // Accent bar of the selected category
@@ -291,7 +292,7 @@ Popup {
                                 width: 3
                                 height: 22
                                 radius: 1.5
-                                color: "#e6e7ee"
+                                color: Cutlab.Style.neutral
                                 visible: false
                             }
 
@@ -303,7 +304,7 @@ Popup {
 
                                 Text {
                                     visible: iconGlyph !== ""
-                                    color: categoryDelegate.isSelected ? "#ffffff" : "#9ca1b8"
+                                    color: categoryDelegate.isSelected ? Cutlab.Style.white : Cutlab.Style.textSecondary
                                     font.pixelSize: 18
                                     text: iconGlyph
                                 }
@@ -314,7 +315,7 @@ Popup {
 
                                     Text {
                                         Layout.fillWidth: true
-                                        color: categoryDelegate.isSelected && !root.narrow ? "#ffffff" : "#d1d1d6"
+                                        color: categoryDelegate.isSelected && !root.narrow ? Cutlab.Style.white : Cutlab.Style.text
                                         elide: Text.ElideRight
                                         font.weight: categoryDelegate.isSelected && !root.narrow ? Font.Medium : Font.Normal
                                         font.pixelSize: 13
@@ -323,7 +324,7 @@ Popup {
 
                                     Text {
                                         Layout.fillWidth: true
-                                        color: "#8e8e93"
+                                        color: Cutlab.Style.textSecondary
                                         elide: Text.ElideRight
                                         font.pixelSize: 10
                                         text: qsTr(subtext)
@@ -428,8 +429,10 @@ Popup {
 
                     Layout.fillWidth: true
                     Layout.preferredHeight: 34
-                    color: Theme.darkGray3
-                    radius: 4
+                    color: Cutlab.Style.raised
+                    radius: Cutlab.Style.radiusControl
+                    border.color: Cutlab.Style.buttonBorder
+                    border.width: 1
                     visible: tabs && tabs.length > 0
 
                     RowLayout {
@@ -449,7 +452,6 @@ Popup {
                                 Layout.minimumWidth: 0
                                 Layout.preferredHeight: 28
                                 Layout.preferredWidth: Math.floor(parent.width / tabBar.tabs.length)
-                                activeColor: "#e6e7ee"
                                 checked: tabBar.selectedIndex === index
                                 text: modelData
 

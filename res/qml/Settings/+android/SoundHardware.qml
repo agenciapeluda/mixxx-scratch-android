@@ -454,7 +454,7 @@ Category {
                     Layout.preferredHeight: presetsCol.implicitHeight + 28
                     color: Cutlab.Style.raised
                     radius: Cutlab.Style.radiusPanel
-                    border.color: "#2a2854"
+                    border.color: Cutlab.Style.buttonBorder
                     border.width: 1
 
                     ColumnLayout {
@@ -1213,8 +1213,8 @@ Category {
                                 width: 150
                                 height: 28
                                 radius: Cutlab.Style.radiusPanel
-                                color: toggleRouterMouse.containsMouse ? "#3e3e3e" : Cutlab.Style.divider
-                                border.color: "#3e37bd"
+                                color: toggleRouterMouse.containsMouse ? Cutlab.Style.buttonPressed : Cutlab.Style.divider
+                                border.color: Cutlab.Style.accent
                                 border.width: 1
 
                                 Text {
@@ -1430,7 +1430,7 @@ Category {
                 Layout.preferredHeight: 38
                 Layout.preferredWidth: 130
                 activeColor: Cutlab.Style.danger
-                backgroundColor: "#222222"
+                backgroundColor: Cutlab.Style.raised
                 normalColor: Cutlab.Style.danger
                 font.weight: Cutlab.Style.weightStrong
                 font.pixelSize: Cutlab.Style.textLabel

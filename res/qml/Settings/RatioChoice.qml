@@ -5,6 +5,7 @@ import QtQuick.Shapes
 import Qt5Compat.GraphicalEffects
 import "../Theme"
 import ".." as Skin
+import "../Cutlab" as Cutlab
 
 Item {
     id: root
@@ -13,13 +14,13 @@ Item {
         Math.max.apply(null, options.map(option => fontMetrics.advanceWidth(option))) + root.spacing * 2;
     }
     property alias content: contentList
-    property color inactiveColor: Theme.darkGray2
+    property color inactiveColor: Cutlab.Style.raised
     property real maxWidth: 0
     property alias metric: fontMetrics
     property bool normalizedWidth: true
     required property list<string> options
     property var selected: options.length ? options[0] : null
-    property real spacing: 9
+    property real spacing: Cutlab.Style.spaceMd
     property list<var> tooltips: []
 
     // [AI-generated text, Claude (Anthropic) — start]
@@ -48,15 +49,19 @@ Item {
         id: fontMetrics
 
         font.capitalization: Font.MixedCase
-        font.pixelSize: 14
+        font.pixelSize: Cutlab.Style.textBody
     }
     Rectangle {
         id: contentList
 
         anchors.centerIn: parent
         color: root.inactiveColor
-        height: 24
-        radius: 0
+        border.color: Cutlab.Style.buttonBorder
+        border.width: 1
+        // Cutlab 1.33.5: the one choice control: a rounded bar, the picked
+        // option in the active cyan pair (same as the rest of the app)
+        height: Cutlab.Style.touchMin - 6
+        radius: Cutlab.Style.radiusControl
         visible: root.maxWidth == 0 || root.maxWidth > root.cellSize * root.options.length
         width: root.naturalWidth * root.fit
 
@@ -78,14 +83,19 @@ Item {
                         id: contentOption
 
                         anchors.fill: parent
-                        color: root.selected == modelData ? Theme.accentColor : 'transparent'
-                        radius: 0
+                        anchors.margins: 3
+                        color: root.selected == modelData ? Cutlab.Style.activeFill : 'transparent'
+                        border.color: root.selected == modelData ? Cutlab.Style.activeBorder : 'transparent'
+                        border.width: 1
+                        radius: Cutlab.Style.radiusControl - 3
 
                         Text {
                             anchors.fill: parent
-                            color: Theme.white
+                            color: root.selected == modelData ? Cutlab.Style.white : Cutlab.Style.textSecondary
                             elide: Text.ElideRight
-                            font: fontMetrics.font
+                            font.family: Cutlab.Style.font
+                            font.pixelSize: Cutlab.Style.textBody
+                            font.weight: Cutlab.Style.weightMedium
                             fontSizeMode: Text.HorizontalFit
                             horizontalAlignment: Text.AlignHCenter
                             minimumPixelSize: 9
@@ -112,32 +122,6 @@ Item {
                                 root.selected = modelData;
                             }
                         }
-                    }
-                    InnerShadow {
-                        id: bottomOptionInnerEffect
-
-                        anchors.fill: parent
-                        color: "#2a2940"
-                        horizontalOffset: -1
-                        radius: 0
-                        samples: 32
-                        source: contentOption
-                        spread: 0.4
-                        verticalOffset: -1
-                        visible: root.selected == modelData
-                    }
-                    InnerShadow {
-                        id: topOptionInnerEffect
-
-                        anchors.fill: parent
-                        color: "#2a2940"
-                        horizontalOffset: 1
-                        radius: 0
-                        samples: 32
-                        source: bottomOptionInnerEffect
-                        spread: 0.4
-                        verticalOffset: 1
-                        visible: root.selected == modelData
                     }
                 }
             }

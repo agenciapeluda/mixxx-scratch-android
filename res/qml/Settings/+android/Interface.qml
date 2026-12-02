@@ -444,8 +444,8 @@ Category {
                                         implicitWidth: 72
                                         implicitHeight: 34
                                         activeColor: Cutlab.Style.neutral
-                                        backgroundColor: shown ? "#1e3a5f" : "#262628"
-                                        normalColor: shown ? Cutlab.Style.white : "#607d8b"
+                                        backgroundColor: shown ? Cutlab.Style.activeFill : Cutlab.Style.raised
+                                        normalColor: shown ? Cutlab.Style.white : Cutlab.Style.textSecondary
                                         font.weight: Cutlab.Style.weightStrong
                                         font.pixelSize: Cutlab.Style.textLabel
                                         text: (shown ? "✓ " : "") + modelData.label
@@ -1094,7 +1094,7 @@ Category {
                 Layout.preferredHeight: 38
                 Layout.preferredWidth: 140
                 radius: Cutlab.Style.radiusControl
-                color: resetMouse.pressed ? Cutlab.Style.dangerFill : (resetMouse.containsMouse ? Cutlab.Style.dangerFill : "#371e1e")
+                color: resetMouse.pressed ? Cutlab.Style.dangerFill : (resetMouse.containsMouse ? Cutlab.Style.dangerFill : Cutlab.Style.dangerFill)
                 border.color: Cutlab.Style.danger
                 border.width: 1
 
@@ -1136,7 +1136,7 @@ Category {
                 Layout.preferredWidth: 110
                 radius: Cutlab.Style.radiusControl
                 visible: buttonActions.hasChanges
-                color: discardMouse.pressed ? Cutlab.Style.textDim : (discardMouse.containsMouse ? "#262a35" : Cutlab.Style.raised)
+                color: discardMouse.pressed ? Cutlab.Style.textDim : (discardMouse.containsMouse ? Cutlab.Style.buttonPressed : Cutlab.Style.raised)
                 border.color: Cutlab.Style.textDim
                 border.width: 1
 
@@ -1175,7 +1175,7 @@ Category {
                 radius: Cutlab.Style.radiusControl
                 color: buttonActions.hasChanges
                        ? (saveMouse.pressed ? Cutlab.Style.accentDark : Cutlab.Style.accent)
-                       : (saveMouse.pressed ? "#2c47b8" : (saveMouse.containsMouse ? "#4f7cff" : "#4f7cff"))
+                       : (saveMouse.pressed ? Cutlab.Style.accentDark : (saveMouse.containsMouse ? Cutlab.Style.accent : Cutlab.Style.accent))
                 border.color: Cutlab.Style.accentText
                 border.width: 1.5
 

@@ -618,7 +618,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 34
                 Layout.preferredWidth: statusRow.implicitWidth + 24
-                radius: 10
+                radius: Cutlab.Style.radiusControl
                 color: root.dirty ? Cutlab.Style.warningFill : Cutlab.Style.okFill
                 border.color: root.dirty ? Cutlab.Style.warning : Cutlab.Style.ok
                 border.width: 1
@@ -666,7 +666,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 38
                 Layout.preferredWidth: 140
-                radius: 10
+                radius: Cutlab.Style.radiusControl
                 color: resetMouse.pressed ? Cutlab.Style.dangerFill : (resetMouse.containsMouse ? Cutlab.Style.dangerFill : Cutlab.Style.divider)
                 border.color: Cutlab.Style.danger
                 border.width: 1
@@ -702,7 +702,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 38
                 Layout.preferredWidth: 110
-                radius: 10
+                radius: Cutlab.Style.radiusControl
                 visible: root.dirty
                 color: discardMouse.pressed ? Cutlab.Style.textDim : (discardMouse.containsMouse ? Cutlab.Style.divider : Cutlab.Style.raised)
                 border.color: Cutlab.Style.textDim
@@ -733,7 +733,7 @@ Category {
             Rectangle {
                 Layout.preferredHeight: 40
                 Layout.preferredWidth: 230
-                radius: 10
+                radius: Cutlab.Style.radiusControl
                 color: root.dirty
                        ? (saveMouse.pressed ? Cutlab.Style.accentDark : Cutlab.Style.accent)
                        : (saveMouse.pressed ? Cutlab.Style.accentDark : (saveMouse.containsMouse ? Cutlab.Style.accent : Cutlab.Style.accent))

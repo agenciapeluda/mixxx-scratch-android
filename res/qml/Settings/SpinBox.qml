@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import Qt5Compat.GraphicalEffects
 import "../Theme"
+import "../Cutlab" as Cutlab
 
 SpinBox {
     id: root
@@ -20,6 +21,7 @@ SpinBox {
     }
 
     editable: true
+    implicitHeight: Cutlab.Style.touchMin - 6
     from: decimalToInt(root.min)
     padding: 0
     spacing: 2
@@ -34,16 +36,22 @@ SpinBox {
     }
 
     background: Item {
+        implicitHeight: Cutlab.Style.touchMin - 6
         implicitWidth: 140
     }
     contentItem: Item {
-        width: root.textWidth + 2 * root.spacing
+        height: Cutlab.Style.touchMin - 6
+        implicitHeight: Cutlab.Style.touchMin - 6
+        width: 64
 
         Rectangle {
             id: content
 
             anchors.fill: parent
-            color: Theme.accentColor
+            border.color: Cutlab.Style.buttonBorder
+            border.width: 1
+            color: Cutlab.Style.raised
+            radius: Cutlab.Style.radiusControl
 
             Text {
                 id: textLabel
@@ -55,30 +63,6 @@ SpinBox {
                 text: `${root.textFromValue(root.value, root.locale)}${root.suffix}` ?? ""
                 verticalAlignment: Text.AlignVCenter
             }
-        }
-        InnerShadow {
-            id: bottomInnerEffect
-
-            anchors.fill: parent
-            color: "#2a2940"
-            horizontalOffset: -1
-            radius: 0
-            samples: 32
-            source: content
-            spread: 0.4
-            verticalOffset: -1
-        }
-        InnerShadow {
-            id: topInnerEffect
-
-            anchors.fill: parent
-            color: "#2a2940"
-            horizontalOffset: 1
-            radius: 0
-            samples: 32
-            source: bottomInnerEffect
-            spread: 0.4
-            verticalOffset: 1
         }
     }
     down.indicator: Indicator {
@@ -106,50 +90,27 @@ SpinBox {
         required property string text
 
         height: implicitHeight
-        implicitHeight: 24
-        implicitWidth: 24
+        implicitHeight: Cutlab.Style.touchMin - 6
+        implicitWidth: Cutlab.Style.touchMin - 6
 
         Rectangle {
             id: content
 
             anchors.fill: parent
-            border.width: 0
-            color: Theme.darkGray2
-            radius: 2
+            border.color: Cutlab.Style.buttonBorder
+            border.width: 1
+            color: Cutlab.Style.raised
+            radius: Cutlab.Style.radiusControl
 
             Text {
                 anchors.fill: parent
                 color: Theme.white
-                font.pixelSize: root.font.pixelSize
+                font.pixelSize: Cutlab.Style.textTitle
                 fontSizeMode: Text.Fit
                 horizontalAlignment: Text.AlignHCenter
                 text: indicator.text
                 verticalAlignment: Text.AlignVCenter
             }
-        }
-        InnerShadow {
-            id: bottomInnerEffect
-
-            anchors.fill: parent
-            color: "#40000000"
-            horizontalOffset: -2
-            radius: 0
-            samples: 16
-            source: content
-            spread: 0.3
-            verticalOffset: -2
-        }
-        InnerShadow {
-            id: topInnerEffect
-
-            anchors.fill: parent
-            color: "#40000000"
-            horizontalOffset: 2
-            radius: 0
-            samples: 16
-            source: bottomInnerEffect
-            spread: 0.3
-            verticalOffset: 2
         }
     }
 }

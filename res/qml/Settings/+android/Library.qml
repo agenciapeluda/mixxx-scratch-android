@@ -485,7 +485,7 @@ Category {
                                         width: dirLabel.implicitWidth + 20
                                         radius: Cutlab.Style.radiusPanel
                                         color: Cutlab.Style.raised
-                                        border.color: "#444444"
+                                        border.color: Cutlab.Style.buttonBorder
                                         border.width: 1
 
                                         FormRow {
@@ -517,7 +517,7 @@ Category {
                                     visible: !root.subDirectoriesList || root.subDirectoriesList.length === 0
                                     text: qsTr("(No more subfolders)")
                                     font.pixelSize: Cutlab.Style.textLabel
-                                    color: "#787878"
+                                    color: Cutlab.Style.textDim
                                 }
                             }
 
@@ -667,7 +667,7 @@ Category {
                             color: Theme.white
                             Layout.fillWidth: true
                         }
-                        Switch {
+                        Cutlab.CLSwitch {
                             checked: Mixxx.Cutlab.lyricsBatch
                             onToggled: Mixxx.Cutlab.lyricsBatch = checked
                         }
@@ -684,7 +684,7 @@ Category {
                             color: Theme.white
                             Layout.fillWidth: true
                         }
-                        Switch {
+                        Cutlab.CLSwitch {
                             checked: Mixxx.Cutlab.lyricsWifiOnly
                             onToggled: Mixxx.Cutlab.lyricsWifiOnly = checked
                         }
@@ -1130,7 +1130,7 @@ Category {
                             Layout.fillWidth: true
                         }
 
-                        Switch {
+                        Cutlab.CLSwitch {
                             checked: Mixxx.Config.librarySearchCompletionsEnable
                             onToggled: {
                                 Mixxx.Config.librarySearchCompletionsEnable = checked;
@@ -1158,7 +1158,7 @@ Category {
                             Layout.fillWidth: true
                         }
 
-                        Switch {
+                        Cutlab.CLSwitch {
                             checked: Mixxx.Config.librarySyncTrackMetadataExport
                             onToggled: {
                                 Mixxx.Config.librarySyncTrackMetadataExport = checked;

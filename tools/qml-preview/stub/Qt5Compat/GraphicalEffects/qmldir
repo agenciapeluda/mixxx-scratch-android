@@ -1,2 +1,6 @@
 module Qt5Compat.GraphicalEffects
 OpacityMask 1.0 OpacityMask.qml
+InnerShadow 1.0 InnerShadow.qml
+DropShadow 1.0 DropShadow.qml
+Glow 1.0 Glow.qml
+ColorOverlay 1.0 ColorOverlay.qml

@@ -2,6 +2,7 @@ import Qt5Compat.GraphicalEffects
 import QtQuick 2.12
 import QtQuick.Controls
 import "../Theme"
+import "../Cutlab" as Cutlab
 
 Item {
     id: root
@@ -93,10 +94,18 @@ Item {
             x: control.leftPadding + 7
 
             Rectangle {
-                color: "#0e0d1a"
+                color: Cutlab.Style.buttonBorder
                 height: 4
                 radius: 2
                 width: parent.width
+
+                // The part up to the handle, in the active color
+                Rectangle {
+                    color: Cutlab.Style.activeBorder
+                    height: parent.height
+                    radius: 2
+                    width: control.visualPosition * parent.width
+                }
             }
             Repeater {
                 id: delegate
@@ -129,7 +138,7 @@ Item {
                         id: label
 
                         color: Qt.alpha(Theme.white, 0.25)
-                        font.pixelSize: 9
+                        font.pixelSize: Cutlab.Style.textLabel
                         text: modelData ?? ""
                         visible: modelData != null
 
@@ -142,39 +151,21 @@ Item {
                 }
             }
         }
+        // Cutlab 1.33.5: one handle for every slider, a circle
         handle: Item {
-            height: 14
-            width: 14
+            height: 22
+            width: 22
             x: control.leftPadding + control.visualPosition * (control.availableWidth - width)
-            y: -5
+            y: -9
 
             Rectangle {
                 id: handle
 
                 anchors.fill: parent
-                color: Theme.accentColor
-                radius: 0
-            }
-            InnerShadow {
-                id: handleEffect1
-
-                anchors.fill: parent
-                color: "#2a2940"
-                horizontalOffset: 0
-                radius: 0
-                samples: 16
-                source: handle
-                verticalOffset: 0
-            }
-            DropShadow {
-                id: handleEffect2
-
-                anchors.fill: parent
-                color: Qt.alpha(Theme.darkGray, 0.25)
-                horizontalOffset: 0
-                radius: 0
-                source: handleEffect1
-                verticalOffset: 0
+                border.color: Cutlab.Style.white
+                border.width: 2
+                color: Cutlab.Style.activeBorder
+                radius: width / 2
             }
         }
 
@@ -197,31 +188,11 @@ Item {
             id: backgroundInput
 
             anchors.fill: parent
-            anchors.margins: 4
-            color: Theme.darkGray2
-            radius: 0
-        }
-        DropShadow {
-            id: dropSetting
-
-            anchors.fill: backgroundInput
-            color: Theme.darkGray
-            horizontalOffset: 0
-            radius: 0
-            source: backgroundInput
-            verticalOffset: 0
-        }
-        InnerShadow {
-            id: effect2
-
-            anchors.fill: backgroundInput
-            color: "#2a2940"
-            horizontalOffset: 0
-            radius: 0
-            samples: 24
-            source: dropSetting
-            spread: 0.2
-            verticalOffset: 0
+            anchors.margins: 2
+            border.color: Cutlab.Style.buttonBorder
+            border.width: 1
+            color: Cutlab.Style.raised
+            radius: Cutlab.Style.radiusControl
         }
         Item {
             anchors.fill: parent

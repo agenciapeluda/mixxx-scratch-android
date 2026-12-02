@@ -5,6 +5,7 @@ import QtQuick.Shapes
 import Qt5Compat.GraphicalEffects
 import Mixxx 1.0 as Mixxx
 import "Theme"
+import "Cutlab" as Cutlab
 
 ComboBox {
     id: root
@@ -34,23 +35,36 @@ ComboBox {
         }
     }
 
-    indicator.width: 20
+    // Cutlab 1.33.5: our chevron, not the one of the style
+    indicator: Image {
+        x: root.width - width - 12
+        y: (root.height - height) / 2
+        width: 16
+        height: 16
+        opacity: 0.8
+        source: "Cutlab/icons/chevron_down.svg"
+        sourceSize.width: 32
+        sourceSize.height: 32
+    }
+    rightPadding: 36
 
     // Cutlab: flat, rounded, with a thin border; indigo while open
     background: Rectangle {
         anchors.fill: parent
         anchors.margins: 3
-        border.color: root.popup.visible ? "#e6e7ee" : "#4a4a4d"
+        border.color: root.popup.visible ? Cutlab.Style.activeBorder : Cutlab.Style.buttonBorder
         border.width: 1
-        color: root.down ? "#333336" : "#262628"
-        radius: 9
+        color: root.down ? Cutlab.Style.buttonPressed : Cutlab.Style.raised
+        radius: Cutlab.Style.radiusControl
     }
     contentItem: Text {
         clip: root.clip
         color: Theme.deckTextColor
         elide: root.clip ? Text.ElideNone : Text.ElideRight
-        font: root.font
-        leftPadding: 5
+        font.family: Cutlab.Style.font
+        font.pixelSize: Cutlab.Style.textBody
+        font.weight: Cutlab.Style.weightMedium
+        leftPadding: 12
         text: root.displayText
         verticalAlignment: Text.AlignVCenter
     }
@@ -68,8 +82,8 @@ ComboBox {
         readonly property bool selected: root.currentIndex === itemDlgt.index
 
         background: Rectangle {
-            color: itemDlgt.down ? "#2a2940" : (itemDlgt.highlighted ? "#2f2f32" : "transparent")
-            radius: 8
+            color: itemDlgt.down ? Cutlab.Style.buttonPressed : (itemDlgt.highlighted ? Cutlab.Style.raised : "transparent")
+            radius: Cutlab.Style.radiusControl - 2
         }
         // The chosen entry is ticked and in the accent color
         contentItem: Item {
@@ -141,10 +155,10 @@ ComboBox {
         }
 
         background: Rectangle {
-            color: "#0e0d1a"
-            border.color: "#2a2940"
+            color: Cutlab.Style.panel
+            border.color: Cutlab.Style.buttonBorder
             border.width: 1
-            radius: 8
+            radius: Cutlab.Style.radiusControl
 
             MouseArea {
                 anchors.fill: parent
