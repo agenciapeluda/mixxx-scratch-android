@@ -89,6 +89,87 @@ Row {
         group: root.group
         key: "rate"
     }
+
+    // ---- Vinyl stop and start: the platter loses and gains speed ----
+    // Stopping slows the deck down to a halt in stopMs and starting spins it
+    // up in startMs, instead of cutting the audio. Tapping again while it
+    // ramps jumps straight to the new state.
+    readonly property int stopMs: 350
+    readonly property int startMs: 180
+    property real rampElapsed: 0
+    property real rampMs: 0
+    property real rampFrom: 0
+    property real rampTo: 0
+    property bool rampStopping: false
+
+    function togglePlay() {
+        if (rampTimer.running) {
+            // Finish the ramp that is running and go the other way
+            const stopping = root.rampStopping;
+            rampTimer.stop();
+            scratchEnable.value = 0;
+            scratch.value = 0;
+            play.value = stopping ? 0 : 1;
+            return;
+        }
+        if (!root.loaded) {
+            return;
+        }
+        if (root.playing) {
+            root.startRamp(Math.max(0.1, rateRatio.value), 0, root.stopMs, true);
+        } else {
+            play.value = 1;
+            root.startRamp(0, Math.max(0.1, rateRatio.value), root.startMs, false);
+        }
+    }
+    function startRamp(from, to, ms, stopping) {
+        root.rampFrom = from;
+        root.rampTo = to;
+        root.rampMs = ms;
+        root.rampElapsed = 0;
+        root.rampStopping = stopping;
+        scratch.value = from;
+        scratchEnable.value = 1;
+        rampTimer.restart();
+    }
+    Timer {
+        id: rampTimer
+
+        interval: 16
+        repeat: true
+        onTriggered: {
+            root.rampElapsed += interval;
+            const t = Math.min(1, root.rampElapsed / Math.max(1, root.rampMs));
+            const eased = root.rampStopping ? 1 - Math.pow(1 - t, 2) : t * t;
+            scratch.value = root.rampFrom + (root.rampTo - root.rampFrom) * eased;
+            if (t >= 1) {
+                stop();
+                scratch.value = 0;
+                scratchEnable.value = 0;
+                if (root.rampStopping) {
+                    play.value = 0;
+                }
+            }
+        }
+    }
+    Mixxx.ControlProxy {
+        id: scratch
+
+        group: root.group
+        key: "scratch2"
+    }
+    Mixxx.ControlProxy {
+        id: scratchEnable
+
+        group: root.group
+        key: "scratch2_enable"
+    }
+    Mixxx.ControlProxy {
+        id: rateRatio
+
+        group: root.group
+        key: "rate_ratio"
+    }
     Timer {
         id: blink
 
@@ -120,7 +201,7 @@ Row {
         iconSize: Math.min(22, height * 0.46)
         fillColor: root.playing ? Style.deckColor(root.group) : "#1d1b33"
         highlighted: root.playing
-        onClicked: play.value = root.playing ? 0 : 1
+        onClicked: root.togglePlay()
     }
     // CUE, like a CDJ
     CLButton {
