@@ -18,7 +18,9 @@ Rectangle {
     property real bpmFile: 0
     property real pitch: 0
     property real remaining: 0
-    readonly property real u: Math.max(0.7, Math.min(1.3, height / 64))
+    // Cutlab 1.33.6: also by the width, so BPM, key, time and loop never
+    // run over each other on a narrow half (about 446 dp on a phone)
+    readonly property real u: Math.max(0.6, Math.min(1.3, height / 64, width / 490))
 
     radius: Style.radiusControl
     color: Style.raised

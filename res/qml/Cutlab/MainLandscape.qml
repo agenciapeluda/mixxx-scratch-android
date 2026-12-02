@@ -287,10 +287,14 @@ Rectangle {
                 y: area.controlsY
                 width: root.portrait ? (area.width - root.gap) / 2 : area.halfWidth
                 height: area.controlsHeight
-                visible: !toolsOpen && !(root.portrait && (root.tools1 || root.tools2))
+                // Cutlab 1.33.6: sideways the tools panel stops at the row of
+                // the buttons: the footer or the pads of the deck stay below it
+                visible: root.portrait ? !(toolsOpen || root.tools1 || root.tools2) : true
 
                 DeckRow {
                     id: deckRow
+
+                    visible: !deckControls.toolsOpen
 
                     width: parent.width
                     height: area.deckRowHeight
@@ -376,7 +380,7 @@ Rectangle {
                 x: (root.portrait ? 0 : (index === 0 ? 0 : area.width - width)) + (root.portrait ? 0 : (1 - amount) * (index === 0 ? -width : width))
                 y: root.portrait ? area.controlsY : 0
                 width: root.portrait ? area.width : area.halfWidth
-                height: root.portrait ? area.controlsHeight : area.height
+                height: root.portrait ? area.controlsHeight : area.controlsY + area.deckRowHeight
                 z: 3
                 active: shown || amount > 0
                 sourceComponent: ToolPanel {
@@ -384,6 +388,7 @@ Rectangle {
                     group: toolsArea.modelData
                     mirrored: toolsArea.index === 1
                     barWidth: root.portrait ? width : area.deckUsed
+                    barHeight: root.portrait ? 0 : area.deckRowHeight
                     tool: toolsArea.index === 0 ? root.host.tool1 : root.host.tool2
                     onToolChanged: root.host.setTool(toolsArea.modelData, tool)
                     onCloseRequested: root.host.closeTools(toolsArea.modelData)

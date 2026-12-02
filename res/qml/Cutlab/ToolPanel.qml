@@ -25,6 +25,8 @@ Rectangle {
     // Cutlab 1.33.6: the bar only takes the width of the buttons of the deck
     // (as when the panel is closed); what is left of the row is the crossfader
     property real barWidth: width
+    // 0: from the height of the panel; else the height of the row of buttons
+    property real barHeight: 0
     signal loadSampleRequested(string group)
 
     signal closeRequested
@@ -98,7 +100,7 @@ Rectangle {
         anchors.right: root.mirrored ? parent.right : undefined
         anchors.bottom: parent.bottom
         width: Math.min(root.width, root.barWidth)
-        height: Math.max(56, Math.min(72, root.height * 0.18))
+        height: root.barHeight > 0 ? root.barHeight : Math.max(56, Math.min(72, root.height * 0.18))
         color: Style.panel
         border.color: Style.divider
         border.width: 1
