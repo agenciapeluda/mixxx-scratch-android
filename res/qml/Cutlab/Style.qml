@@ -200,6 +200,8 @@ QtObject {
     //    green, cream yellow: lightness grows with the frequency), so kicks,
     //    voices and hats read apart (the default)
     //  - "diablo": the 1.33.5 orange: red, amber and white, stronger
+    //  - "violeta": like RGB Cutlab with the highs in a soft violet-blue,
+    //    the family of the logo
     //  - "deck": in the color of each deck
     //  - "config" (Clásico): the colors of the type picked in the settings,
     //    well apart from RGB Cutlab
@@ -208,7 +210,7 @@ QtObject {
     // settings all take their colors from waveColorSet().
     property string waveColors: {
         const stored = Mixxx.Application.configValue("[Cutlab]", "wave_colors", "rgb");
-        return stored === "cutlab" ? "deck" : (["rgb", "diablo", "deck", "config"].indexOf(stored) >= 0 ? stored : "rgb");
+        return stored === "cutlab" ? "deck" : (["rgb", "diablo", "violeta", "deck", "config"].indexOf(stored) >= 0 ? stored : "rgb");
     }
     function setWaveColors(colors) {
         waveColors = colors;
@@ -217,6 +219,8 @@ QtObject {
     readonly property color waveLow: "#d9645f"
     readonly property color waveMid: "#78c48a"
     readonly property color waveHigh: "#f0dc92"
+    // Cutlab Violeta: coral and sage green with the highs in violet-blue
+    readonly property color violetaHigh: "#b3bbff"
     // Cutlab Diablo: the previous orange set
     readonly property color diabloLow: "#e5533d"
     readonly property color diabloMid: "#f0a24a"
@@ -225,6 +229,9 @@ QtObject {
     // The colors of the waveform of `group` for the colors `mode` and the
     // waveform `type` (Mixxx.WaveformDisplay.Type): {low, mid, high, simple}
     function waveColorSet(mode, type, group) {
+        if (mode === "violeta") {
+            return {low: waveLow, mid: waveMid, high: violetaHigh, simple: violetaHigh};
+        }
         if (mode === "diablo") {
             return {low: diabloLow, mid: diabloMid, high: diabloHigh, simple: diabloHigh};
         }
