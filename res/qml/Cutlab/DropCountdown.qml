@@ -23,7 +23,7 @@ Rectangle {
         anchors.centerIn: parent
         color: root.close ? Style.white : Style.sectionDrop
         font.family: Style.mono
-        font.weight: Font.Bold
+        font.weight: Style.weightBold
         font.pixelSize: Style.textLabel
         text: qsTr("DROP EN %1").arg(root.bars)
     }

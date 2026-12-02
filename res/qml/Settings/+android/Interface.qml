@@ -217,7 +217,7 @@ Category {
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("APPEARANCE & DISPLAY")
-                                font.weight: Font.DemiBold
+                                font.weight: Cutlab.Style.weightStrong
                                 font.pixelSize: Cutlab.Style.textSmall
                                 color: Cutlab.Style.white
                             }
@@ -397,7 +397,7 @@ Category {
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("TOP BAR")
-                                font.weight: Font.DemiBold
+                                font.weight: Cutlab.Style.weightStrong
                                 font.pixelSize: Cutlab.Style.textSmall
                                 color: Cutlab.Style.white
                             }
@@ -446,7 +446,7 @@ Category {
                                         activeColor: Cutlab.Style.neutral
                                         backgroundColor: shown ? "#1e3a5f" : "#262628"
                                         normalColor: shown ? Cutlab.Style.white : "#607d8b"
-                                        font.weight: Font.DemiBold
+                                        font.weight: Cutlab.Style.weightStrong
                                         font.pixelSize: Cutlab.Style.textLabel
                                         text: (shown ? "✓ " : "") + modelData.label
                                         // The last view shown can't be hidden
@@ -485,7 +485,7 @@ Category {
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("LIBRARY & COLLECTION")
-                                font.weight: Font.DemiBold
+                                font.weight: Cutlab.Style.weightStrong
                                 font.pixelSize: Cutlab.Style.textSmall
                                 color: "#a9b3ff"
                             }
@@ -571,7 +571,7 @@ Category {
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("COLOR PALETTES")
-                                font.weight: Font.DemiBold
+                                font.weight: Cutlab.Style.weightStrong
                                 font.pixelSize: Cutlab.Style.textSmall
                                 color: "#a78bfa"
                             }
@@ -703,7 +703,7 @@ Category {
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("CUE MODES & LOADING BEHAVIOR")
-                                font.weight: Font.DemiBold
+                                font.weight: Cutlab.Style.weightStrong
                                 font.pixelSize: Cutlab.Style.textSmall
                                 color: Cutlab.Style.white
                             }
@@ -781,7 +781,7 @@ Category {
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("TIME FORMAT & DISPLAY")
-                                font.weight: Font.DemiBold
+                                font.weight: Cutlab.Style.weightStrong
                                 font.pixelSize: Cutlab.Style.textSmall
                                 color: "#a9b3ff"
                             }
@@ -841,7 +841,7 @@ Category {
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("PITCH, SPEED & SYNC")
-                                font.weight: Font.DemiBold
+                                font.weight: Cutlab.Style.weightStrong
                                 font.pixelSize: Cutlab.Style.textSmall
                                 color: Cutlab.Style.warning
                             }
@@ -953,7 +953,7 @@ Category {
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("SPEED / PITCH BEND BUTTON STEPS")
-                                font.weight: Font.DemiBold
+                                font.weight: Cutlab.Style.weightStrong
                                 font.pixelSize: Cutlab.Style.textSmall
                                 color: "#d1d1d6"
                             }
@@ -1060,7 +1060,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: buttonActions.hasChanges ? "●" : "✓"
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textSmall
                         color: buttonActions.hasChanges ? Cutlab.Style.warning : Cutlab.Style.ok
                     }
@@ -1068,7 +1068,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: buttonActions.hasChanges ? qsTr("Unsaved changes") : qsTr("Interface configured")
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textLabel
                         color: buttonActions.hasChanges ? Cutlab.Style.warning : Cutlab.Style.ok
                     }
@@ -1106,7 +1106,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: qsTr("Reset")
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textLabel
                         color: Cutlab.Style.danger
                     }
@@ -1144,7 +1144,7 @@ Category {
                     elide: Text.ElideRight
                     anchors.centerIn: parent
                     text: qsTr("Discard")
-                    font.weight: Font.DemiBold
+                    font.weight: Cutlab.Style.weightStrong
                     font.pixelSize: Cutlab.Style.textSmall
                     color: "#e0e0e0"
                 }
@@ -1195,7 +1195,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: buttonActions.hasChanges ? qsTr("Save interface") : qsTr("Saved")
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textSmall
                         color: Cutlab.Style.white
                     }

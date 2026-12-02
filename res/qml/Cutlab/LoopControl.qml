@@ -113,7 +113,7 @@ Item {
                 color: loopEnabled.value > 0 ? Style.loop : Style.text
                 font.family: Style.font
                 font.pixelSize: Math.max(10, loopIcon.height * 0.3)
-                font.weight: Font.Medium
+                font.weight: Style.weightMedium
                 text: root.sizeText(loopSize.value)
             }
             MouseArea {

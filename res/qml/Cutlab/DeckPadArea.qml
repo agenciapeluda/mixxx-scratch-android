@@ -49,7 +49,7 @@ Item {
                 color: Style.textDim
                 font.family: Style.font
                 font.pixelSize: Style.textLabel
-                font.weight: Font.DemiBold
+                font.weight: Style.weightStrong
                 font.letterSpacing: 0.6
                 text: qsTr("PADS")
             }
@@ -61,7 +61,7 @@ Item {
                 color: Style.text
                 font.family: Style.font
                 font.pixelSize: Style.textSmall
-                font.weight: Font.Bold
+                font.weight: Style.weightBold
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 7
                 elide: Text.ElideNone
@@ -93,7 +93,7 @@ Item {
             color: Style.text
             font.family: Style.font
             font.pixelSize: Style.textLabel
-            font.weight: Font.Bold
+            font.weight: Style.weightBold
             font.letterSpacing: 0.6
             text: qsTr("PADS · %1").arg(root.modes[root.mode])
         }

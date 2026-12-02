@@ -224,7 +224,7 @@ Rectangle {
                     color: modelData.good ? Style.ok : Style.cue
                     font.family: Style.mono
                     font.pixelSize: Style.textSmall
-                    font.weight: Font.Bold
+                    font.weight: Style.weightBold
                     text: modelData.value
                 }
             }
@@ -237,7 +237,7 @@ Rectangle {
             color: Style.textSecondary
             font.family: Style.font
             font.pixelSize: Style.textLabel
-            font.weight: Font.DemiBold
+            font.weight: Style.weightStrong
             text: qsTr("POR PANTALLA · peor cuadro · tarde")
         }
         Repeater {
@@ -260,7 +260,7 @@ Rectangle {
                     color: modelData.worstMs <= 1.6 * root.frameMs ? Style.ok : Style.cue
                     font.family: Style.mono
                     font.pixelSize: Style.textSmall
-                    font.weight: Font.Bold
+                    font.weight: Style.weightBold
                     text: Number(modelData.worstMs).toFixed(1) + " ms · " + Number(modelData.latePct).toFixed(1) + " %"
                 }
             }
@@ -286,7 +286,7 @@ Rectangle {
                 color: Style.text
                 font.family: Style.font
                 font.pixelSize: Style.textBody
-                font.weight: Font.DemiBold
+                font.weight: Style.weightStrong
                 text: qsTr("Poner en cero los cortes")
             }
             MouseArea {
@@ -309,7 +309,7 @@ Rectangle {
                 color: Style.white
                 font.family: Style.font
                 font.pixelSize: Style.textBody
-                font.weight: Font.DemiBold
+                font.weight: Style.weightStrong
                 text: shareMouse.failed ? qsTr("No hay log para compartir") : qsTr("Compartir log")
             }
             MouseArea {
@@ -335,7 +335,7 @@ Rectangle {
                 color: Style.text
                 font.family: Style.font
                 font.pixelSize: Style.textBody
-                font.weight: Font.DemiBold
+                font.weight: Style.weightStrong
                 text: clearMouse.cleared < 0 ? qsTr("Borrar logs") : qsTr("Borrados: %1").arg(clearMouse.cleared)
             }
             MouseArea {

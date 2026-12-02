@@ -174,7 +174,7 @@ Category {
                 Layout.fillWidth: true
                 color: Theme.white
                 font.pixelSize: Cutlab.Style.textBody
-                font.weight: Font.DemiBold
+                font.weight: Cutlab.Style.weightStrong
                 text: qsTr("Scrolling Waveforms")
             }
             FormRow {
@@ -506,7 +506,7 @@ Category {
                 Layout.fillWidth: true
                 color: Theme.white
                 font.pixelSize: Cutlab.Style.textBody
-                font.weight: Font.DemiBold
+                font.weight: Cutlab.Style.weightStrong
                 text: qsTr("Caching")
             }
             FormRow {
@@ -564,7 +564,7 @@ Category {
                 Layout.fillWidth: true
                 color: Theme.white
                 font.pixelSize: Cutlab.Style.textBody
-                font.weight: Font.DemiBold
+                font.weight: Cutlab.Style.weightStrong
                 text: qsTr("Graphics API Status")
             }
             Text {
@@ -633,7 +633,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: root.dirty ? "●" : "✓"
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textSmall
                         color: root.dirty ? Cutlab.Style.warning : Cutlab.Style.ok
                     }
@@ -641,7 +641,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: root.dirty ? qsTr("Unsaved changes") : qsTr("Waveforms saved")
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textLabel
                         color: root.dirty ? Cutlab.Style.warning : Cutlab.Style.ok
                     }
@@ -681,7 +681,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: qsTr("Reset")
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textLabel
                         color: Cutlab.Style.danger
                     }
@@ -712,7 +712,7 @@ Category {
                     elide: Text.ElideRight
                     anchors.centerIn: parent
                     text: qsTr("Discard")
-                    font.weight: Font.DemiBold
+                    font.weight: Cutlab.Style.weightStrong
                     font.pixelSize: Cutlab.Style.textSmall
                     color: "#e0e0e0"
                 }
@@ -758,7 +758,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: root.dirty ? qsTr("Save waveforms") : qsTr("Saved")
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textSmall
                         color: Cutlab.Style.white
                     }

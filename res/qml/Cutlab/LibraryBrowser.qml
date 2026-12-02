@@ -856,7 +856,7 @@ Rectangle {
                                 anchors.centerIn: parent
                                 color: Style.background
                                 font.family: Style.mono
-                                font.weight: Font.Bold
+                                font.weight: Style.weightBold
                                 font.pixelSize: root.fs(11)
                                 text: Style.deckLetter(miniDeck.modelData)
                             }
@@ -867,7 +867,7 @@ Rectangle {
                             elide: Text.ElideRight
                             color: Style.text
                             font.family: Style.font
-                            font.weight: Font.DemiBold
+                            font.weight: Style.weightStrong
                             font.pixelSize: root.fs(14)
                             text: miniDeck.track && miniDeck.track.title ? miniDeck.track.title : qsTr("Sin tema")
                         }
@@ -875,7 +875,7 @@ Rectangle {
                             anchors.verticalCenter: parent.verticalCenter
                             color: Style.text
                             font.family: Style.mono
-                            font.weight: Font.Bold
+                            font.weight: Style.weightBold
                             font.pixelSize: root.fs(14)
                             text: (miniDeck.modelData === "[Channel1]" ? bpm1.value : bpm2.value) > 0 ? (miniDeck.modelData === "[Channel1]" ? bpm1.value : bpm2.value).toFixed(1) : ""
                         }
@@ -885,7 +885,7 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         color: miniDeck.playing ? Style.ok : Style.textSecondary
                         font.family: Style.font
-                        font.weight: Font.Bold
+                        font.weight: Style.weightBold
                         font.pixelSize: root.fs(10)
                         text: miniDeck.playing ? qsTr("● SONANDO") : (root.defaultGroup() === miniDeck.modelData ? qsTr("PARADO · LISTO PARA CARGAR") : qsTr("PARADO"))
                     }
@@ -919,7 +919,7 @@ Rectangle {
             Text {
                 color: Style.textSecondary
                 font.family: Style.font
-                font.weight: Font.DemiBold
+                font.weight: Style.weightStrong
                 font.pixelSize: Style.textLabel
                 text: root.section === 0 ? qsTr("Tus carpetas") : root.section === 1 ? qsTr("Géneros") : root.section === 2 ? qsTr("Listas") : root.section === 3 ? qsTr("Cola") : root.section === 4 ? qsTr("Recientes") : qsTr("MicroSD o pendrive")
             }
@@ -928,7 +928,7 @@ Rectangle {
                 elide: Text.ElideRight
                 color: Style.text
                 font.family: Style.font
-                font.weight: Font.Bold
+                font.weight: Style.weightBold
                 font.pixelSize: Style.textTitle
                 text: root.page ? root.page.title : ""
             }
@@ -1007,7 +1007,7 @@ Rectangle {
                     bottomPadding: Math.round(4 * root.u)
                     color: Style.textSecondary
                     font.family: Style.font
-                    font.weight: Font.DemiBold
+                    font.weight: Style.weightStrong
                     font.pixelSize: root.fs(11)
                     font.letterSpacing: 0.7
                     text: sourceItem.title
@@ -1083,7 +1083,7 @@ Rectangle {
                                 anchors.centerIn: parent
                                 color: "#0b0a16"
                                 font.family: Style.font
-                                font.weight: Font.Bold
+                                font.weight: Style.weightBold
                                 font.pixelSize: root.fs(11)
                                 text: Style.deckLetter(parent.modelData)
                             }
@@ -1099,7 +1099,7 @@ Rectangle {
                     color: sourceRow.current ? Style.white : Style.textSecondary
                     opacity: sourceRow.current ? 0.8 : 1
                     font.family: Style.mono
-                    font.weight: Font.Medium
+                    font.weight: Style.weightMedium
                     font.pixelSize: root.fs(12)
                     text: sourceRow.modelData.count !== undefined ? String(sourceRow.modelData.count) : ""
                 }
@@ -1192,7 +1192,7 @@ Rectangle {
                             anchors.centerIn: parent
                             color: parent.on ? Style.white : Style.text
                             font.family: Style.font
-                            font.weight: Font.DemiBold
+                            font.weight: Style.weightStrong
                             font.pixelSize: Style.textBody
                             text: parent.modelData
                         }
@@ -1299,7 +1299,7 @@ Rectangle {
                         anchors.centerIn: parent
                         color: Style.text
                         font.family: Style.font
-                        font.weight: Font.DemiBold
+                        font.weight: Style.weightStrong
                         font.pixelSize: root.fs(11)
                         text: root.searchAll ? qsTr("Toda tu música") : qsTr("Esta carpeta")
                     }
@@ -1353,7 +1353,7 @@ Rectangle {
                     anchors.centerIn: parent
                     color: root.compatible ? Style.white : (root.wide ? Style.text : Style.neutral)
                     font.family: Style.font
-                    font.weight: Font.DemiBold
+                    font.weight: Style.weightStrong
                     font.pixelSize: root.fs(root.wide ? 13 : 12)
                     // Narrow it never runs under the order: it cuts the end
                     width: Math.min(compatMetrics.advanceWidth + 1, parent.width - Math.round(20 * root.u))
@@ -1463,7 +1463,7 @@ Rectangle {
                         anchors.centerIn: parent
                         color: Style.background
                         font.family: Style.mono
-                        font.weight: Font.Bold
+                        font.weight: Style.weightBold
                         font.pixelSize: root.fs(11)
                         text: Style.deckLetter(root.versusGroup)
                     }
@@ -1472,7 +1472,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     color: root.focusSuggestions ? Style.neutral : Style.text
                     font.family: Style.font
-                    font.weight: Font.Bold
+                    font.weight: Style.weightBold
                     font.pixelSize: root.fs(13)
                     text: qsTr("Sugeridos para lo que suena en %1").arg(Style.deckLetter(root.versusGroup))
                 }
@@ -1481,7 +1481,7 @@ Rectangle {
                     visible: root.wide
                     color: Style.textSecondary
                     font.family: Style.font
-                    font.weight: Font.Medium
+                    font.weight: Style.weightMedium
                     font.pixelSize: root.fs(12)
                     text: qsTr("BPM ±6% · tonalidad · género · tu historial")
                 }
@@ -1493,7 +1493,7 @@ Rectangle {
                 visible: root.wide
                 color: Style.textSecondary
                 font.family: Style.font
-                font.weight: Font.Medium
+                font.weight: Style.weightMedium
                 font.pixelSize: root.fs(12)
                 textFormat: Text.StyledText
                 text: qsTr("<b><font color=\"#f4f5fb\">SHIFT + BROWSE</font></b> para recorrerlos")
@@ -1547,7 +1547,7 @@ Rectangle {
                             elide: Text.ElideRight
                             color: Style.text
                             font.family: Style.font
-                            font.weight: Font.DemiBold
+                            font.weight: Style.weightStrong
                             font.pixelSize: root.fs(13)
                             text: suggestion.modelData.title
                         }
@@ -1568,7 +1568,7 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         color: Style.text
                         font.family: Style.mono
-                        font.weight: Font.Bold
+                        font.weight: Style.weightBold
                         font.pixelSize: root.fs(12)
                         text: suggestion.modelData.bpm > 0 ? suggestion.modelData.bpm.toFixed(1) : ""
                     }
@@ -1600,7 +1600,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 color: Style.textSecondary
                 font.family: Style.font
-                font.weight: Font.DemiBold
+                font.weight: Style.weightStrong
                 font.pixelSize: root.fs(11)
                 font.letterSpacing: 0.5
                 text: qsTr("TEMA")
@@ -1626,7 +1626,7 @@ Rectangle {
                         horizontalAlignment: modelData.right ? Text.AlignRight : Text.AlignLeft
                         color: Style.textSecondary
                         font.family: Style.font
-                        font.weight: Font.DemiBold
+                        font.weight: Style.weightStrong
                         font.pixelSize: root.fs(11)
                         font.letterSpacing: 0.5
                         text: modelData.t
@@ -1869,7 +1869,7 @@ Rectangle {
                             color: Style.textSecondary
                             font.family: Style.font
                             font.pixelSize: root.fs(11)
-                            font.weight: Font.DemiBold
+                            font.weight: Style.weightStrong
                             font.letterSpacing: 0.6
                             text: root.labelOf(parentSection.modelData).toUpperCase()
                             visible: root.page && root.page.parents.length > 1
@@ -2059,7 +2059,7 @@ Rectangle {
                         anchors.centerIn: parent
                         color: parent.main ? Style.background : Style.text
                         font.family: Style.font
-                        font.weight: Font.Bold
+                        font.weight: Style.weightBold
                         font.pixelSize: Style.textBody
                         text: qsTr("Cargar en %1").arg(Style.deckLetter(parent.modelData))
                     }
@@ -2077,7 +2077,7 @@ Rectangle {
             anchors.bottomMargin: Style.spaceMd
             color: Style.textSecondary
             font.family: Style.font
-            font.weight: Font.Medium
+            font.weight: Style.weightMedium
             font.pixelSize: Style.textLabel
             text: root.pickedLists.length > 0 ? qsTr("También en: %1").arg(root.pickedLists.join(" · ")) : qsTr("Con la controladora: girá BROWSE y apretá LOAD")
         }
@@ -2236,7 +2236,7 @@ Rectangle {
                 color: Style.text
                 font.family: Style.font
                 font.pixelSize: Style.textTitle
-                font.weight: Font.Bold
+                font.weight: Style.weightBold
                 text: qsTr("¿Borrar del teléfono?")
             }
             Text {
@@ -2345,7 +2345,7 @@ Rectangle {
                 color: Style.text
                 font.family: Style.font
                 font.pixelSize: Style.textTitle
-                font.weight: Font.Bold
+                font.weight: Style.weightBold
                 text: nameDialog.kind === "crate" ? qsTr("Nueva caja") : qsTr("Nueva lista")
             }
             Rectangle {
@@ -2426,7 +2426,7 @@ Rectangle {
             color: Style.text
             font.family: Style.font
             font.pixelSize: Style.textBody
-            font.weight: Font.Medium
+            font.weight: Style.weightMedium
             wrapMode: Text.WordWrap
             horizontalAlignment: Text.AlignHCenter
         }

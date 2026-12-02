@@ -180,7 +180,7 @@ Item {
                     color: Style.white
                     font.family: Style.font
                     font.pixelSize: Math.max(8, Math.round(face.unit * 7.5))
-                    font.weight: Font.Bold
+                    font.weight: Style.weightBold
                     text: parent.keyText
                 }
             }
@@ -201,7 +201,7 @@ Item {
                     font.family: Style.font
                     font.features: {"tnum": 1}
                     font.pixelSize: Math.max(18, Math.round(face.unit * 27))
-                    font.weight: Font.Bold
+                    font.weight: Style.weightBold
                     text: root.bpmNow > 0 ? Math.floor(root.bpmNow).toString() : "--"
                 }
                 Text {
@@ -210,7 +210,7 @@ Item {
                     font.family: Style.font
                     font.features: {"tnum": 1}
                     font.pixelSize: Math.max(11, Math.round(face.unit * 14))
-                    font.weight: Font.Bold
+                    font.weight: Style.weightBold
                     text: root.bpmNow > 0 ? "." + Math.floor((root.bpmNow * 10) % 10) : ""
                 }
             }
@@ -227,7 +227,7 @@ Item {
                 font.family: Style.font
                 font.features: {"tnum": 1}
                 font.pixelSize: Math.max(8, Math.round(face.unit * 5.5))
-                font.weight: Font.Medium
+                font.weight: Style.weightMedium
                 text: root.loaded && fileBpm.value > 0
                     ? qsTr("orig. %1 · %2%3%").arg(fileBpm.value.toFixed(1)).arg(root.pitch >= 0 ? "+" : "").arg(root.pitch.toFixed(1))
                     : ""
@@ -244,7 +244,7 @@ Item {
                 font.family: Style.font
                 font.features: {"tnum": 1}
                 font.pixelSize: Math.max(10, Math.round(face.unit * 11))
-                font.weight: Font.Bold
+                font.weight: Style.weightBold
                 text: root.loaded ? root.clock(root.remaining) : ""
             }
         }

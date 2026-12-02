@@ -472,7 +472,7 @@ Category {
                                 Layout.minimumWidth: 0
                                 text: qsTr("Quick audio output profiles")
                                 font.pixelSize: Cutlab.Style.textBody
-                                font.weight: Font.DemiBold
+                                font.weight: Cutlab.Style.weightStrong
                                 color: "#c9ccd8"
                             }
                             Item { Layout.fillWidth: true }
@@ -517,7 +517,7 @@ Category {
                                             elide: Text.ElideRight
                                             text: qsTr("Phone / Bluetooth")
                                             font.pixelSize: Cutlab.Style.textSmall
-                                            font.weight: Font.DemiBold
+                                            font.weight: Cutlab.Style.weightStrong
                                             color: root.activePreset === "single" ? Cutlab.Style.white : Cutlab.Style.text
                                         }
                                         Rectangle {
@@ -536,7 +536,7 @@ Category {
                                                 elide: Text.ElideRight
                                                 text: qsTr("✓ ACTIVE")
                                                 font.pixelSize: Cutlab.Style.textLabel
-                                                font.weight: Font.DemiBold
+                                                font.weight: Cutlab.Style.weightStrong
                                                 color: Cutlab.Style.text
                                             }
                                         }
@@ -597,7 +597,7 @@ Category {
                                             elide: Text.ElideRight
                                             text: qsTr("DJ splitter cable")
                                             font.pixelSize: Cutlab.Style.textSmall
-                                            font.weight: Font.DemiBold
+                                            font.weight: Cutlab.Style.weightStrong
                                             color: root.activePreset === "splitter" ? Cutlab.Style.white : Cutlab.Style.text
                                         }
                                         Rectangle {
@@ -616,7 +616,7 @@ Category {
                                                 elide: Text.ElideRight
                                                 text: qsTr("✓ ACTIVE")
                                                 font.pixelSize: Cutlab.Style.textLabel
-                                                font.weight: Font.DemiBold
+                                                font.weight: Cutlab.Style.weightStrong
                                                 color: Cutlab.Style.text
                                             }
                                         }
@@ -665,7 +665,7 @@ Category {
                                             elide: Text.ElideRight
                                             text: qsTr("DJ controller (RCA + headphones)")
                                             font.pixelSize: Cutlab.Style.textSmall
-                                            font.weight: Font.DemiBold
+                                            font.weight: Cutlab.Style.weightStrong
                                             color: root.activePreset === "controller" ? Cutlab.Style.white : Cutlab.Style.text
                                         }
                                         Rectangle {
@@ -684,7 +684,7 @@ Category {
                                                 elide: Text.ElideRight
                                                 text: qsTr("✓ ACTIVE")
                                                 font.pixelSize: Cutlab.Style.textLabel
-                                                font.weight: Font.DemiBold
+                                                font.weight: Cutlab.Style.weightStrong
                                                 color: Cutlab.Style.text
                                             }
                                         }
@@ -733,7 +733,7 @@ Category {
                                             elide: Text.ElideRight
                                             text: qsTr("Tablet + controller headphones (hybrid)")
                                             font.pixelSize: Cutlab.Style.textSmall
-                                            font.weight: Font.DemiBold
+                                            font.weight: Cutlab.Style.weightStrong
                                             color: root.activePreset === "hybrid" ? Cutlab.Style.white : Cutlab.Style.text
                                         }
                                         Rectangle {
@@ -752,7 +752,7 @@ Category {
                                                 elide: Text.ElideRight
                                                 text: qsTr("✓ ACTIVE")
                                                 font.pixelSize: Cutlab.Style.textLabel
-                                                font.weight: Font.DemiBold
+                                                font.weight: Cutlab.Style.weightStrong
                                                 color: Cutlab.Style.text
                                             }
                                         }
@@ -820,7 +820,7 @@ Category {
                                     Layout.minimumWidth: 0
                                     text: qsTr("Custom routing active (virtual cables in the matrix)")
                                     font.pixelSize: Cutlab.Style.textLabel
-                                    font.weight: Font.DemiBold
+                                    font.weight: Cutlab.Style.weightStrong
                                     color: "#4238f8"
                                 }
                                 Item { Layout.fillWidth: true }
@@ -854,7 +854,7 @@ Category {
                                     Layout.minimumWidth: 0
                                     text: qsTr("How do I connect my speakers and headphones?")
                                     font.pixelSize: Cutlab.Style.textLabel
-                                    font.weight: Font.DemiBold
+                                    font.weight: Cutlab.Style.weightStrong
                                     color: "#9590f9"
                                 }
 
@@ -891,7 +891,7 @@ Category {
                             Layout.minimumWidth: 0
                             text: qsTr("Audio engine, latency & quality")
                             font.pixelSize: Cutlab.Style.textBody
-                            font.weight: Font.DemiBold
+                            font.weight: Cutlab.Style.weightStrong
                             color: Cutlab.Style.white
                         }
 
@@ -1204,7 +1204,7 @@ Category {
                                 Layout.minimumWidth: 0
                                 text: qsTr("Advanced routing matrix (virtual cables)")
                                 font.pixelSize: Cutlab.Style.textBody
-                                font.weight: Font.DemiBold
+                                font.weight: Cutlab.Style.weightStrong
                                 color: "#c9cce0"
                             }
                             Item { Layout.fillWidth: true }
@@ -1222,7 +1222,7 @@ Category {
                                     anchors.centerIn: parent
                                     text: root.showAdvancedRouter ? qsTr("Hide matrix") : qsTr("Show full matrix")
                                     font.pixelSize: Cutlab.Style.textLabel
-                                    font.weight: Font.DemiBold
+                                    font.weight: Cutlab.Style.weightStrong
                                     color: "#9590f9"
                                 }
 
@@ -1298,7 +1298,7 @@ Category {
                             Layout.minimumWidth: 0
                             text: qsTr("Output delays (acoustic latency compensation)")
                             font.pixelSize: Cutlab.Style.textBody
-                            font.weight: Font.DemiBold
+                            font.weight: Cutlab.Style.weightStrong
                             color: Cutlab.Style.white
                         }
 
@@ -1409,7 +1409,7 @@ Category {
                     id: statusText
                     anchors.centerIn: parent
                     text: root.hasChanges ? qsTr("● Unsaved changes") : qsTr("✓ Audio configured")
-                    font.weight: Font.DemiBold
+                    font.weight: Cutlab.Style.weightStrong
                     font.pixelSize: Cutlab.Style.textLabel
                     color: root.hasChanges ? Cutlab.Style.warning : Cutlab.Style.ok
                 }
@@ -1432,7 +1432,7 @@ Category {
                 activeColor: Cutlab.Style.danger
                 backgroundColor: "#222222"
                 normalColor: Cutlab.Style.danger
-                font.weight: Font.DemiBold
+                font.weight: Cutlab.Style.weightStrong
                 font.pixelSize: Cutlab.Style.textLabel
                 text: qsTr("Discard")
                 onClicked: {
@@ -1468,7 +1468,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: root.committing ? qsTr("Applying...") : qsTr("Apply and save outputs")
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textSmall
                         color: Cutlab.Style.white
                     }

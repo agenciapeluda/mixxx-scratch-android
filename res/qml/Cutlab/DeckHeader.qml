@@ -145,7 +145,7 @@ Item {
             color: Style.keyColor(text.replace("♪ ", "").split(" ")[0])
             font.family: Style.font
             font.pixelSize: artist.font.pixelSize
-            font.weight: Font.Medium
+            font.weight: Style.weightMedium
             // The key as it sounds now, with the pitch applied; 1.32.6: moved
             // by Key Shift / Pitch Play it shows the semitones and a tap
             // brings it back

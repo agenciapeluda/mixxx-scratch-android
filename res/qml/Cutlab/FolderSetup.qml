@@ -144,7 +144,7 @@ Rectangle {
                 width: parent.width
                 color: Style.text
                 font.family: Style.font
-                font.weight: Font.ExtraBold
+                font.weight: Style.weightBold
                 font.pixelSize: Style.textDisplay
                 font.letterSpacing: -0.6
                 lineHeight: 0.95
@@ -182,7 +182,7 @@ Rectangle {
                         width: parent.width
                         color: Style.text
                         font.family: Style.font
-                        font.weight: Font.Bold
+                        font.weight: Style.weightBold
                         font.pixelSize: Style.textTitle
                         wrapMode: Text.WordWrap
                         text: qsTr("Hay una copia de tu biblioteca")
@@ -290,7 +290,7 @@ Rectangle {
                             elide: Text.ElideMiddle
                             font.family: Style.font
                             font.pixelSize: Style.textBody
-                            font.weight: Font.DemiBold
+                            font.weight: Style.weightStrong
                             text: folderRow.modelData.name
                         }
                         Text {
@@ -359,7 +359,7 @@ Rectangle {
                     anchors.centerIn: parent
                     color: Style.text
                     font.family: Style.font
-                    font.weight: Font.DemiBold
+                    font.weight: Style.weightStrong
                     font.pixelSize: Style.textBody
                     text: qsTr("+ Elegir otra carpeta")
                 }
@@ -387,7 +387,7 @@ Rectangle {
                     Text {
                         color: Style.textSecondary
                         font.family: Style.font
-                        font.weight: Font.DemiBold
+                        font.weight: Style.weightStrong
                         font.pixelSize: Style.textLabel
                         font.letterSpacing: 0.7
                         text: qsTr("QUEDAN AFUERA SOLOS")
@@ -427,7 +427,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     color: Style.deck2
                     font.family: Style.mono
-                    font.weight: Font.Bold
+                    font.weight: Style.weightBold
                     font.pixelSize: Style.textTitle
                     text: "⏏"
                 }
@@ -516,7 +516,7 @@ Rectangle {
                 elide: Text.ElideLeft
                 color: Style.text
                 font.family: Style.font
-                font.weight: Font.Bold
+                font.weight: Style.weightBold
                 font.pixelSize: Style.textTitle
                 text: picker.path.replace("/storage/emulated/0", qsTr("Teléfono"))
             }

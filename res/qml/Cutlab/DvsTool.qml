@@ -73,7 +73,7 @@ Item {
                 color: root.dvsOn ? Style.white : Style.text
                 font.family: Style.font
                 font.pixelSize: Style.textTitle
-                font.weight: Font.Bold
+                font.weight: Style.weightBold
                 text: root.dvsOn ? qsTr("DVS activado") : qsTr("DVS apagado")
             }
             Row {
@@ -135,7 +135,7 @@ Item {
                         color: modeButton.on ? Style.white : Style.text
                         font.family: Style.font
                         font.pixelSize: Math.max(13, Math.min(20, modeButton.width * 0.22))
-                        font.weight: Font.Bold
+                        font.weight: Style.weightBold
                         text: modeButton.modelData[1]
                     }
                     MouseArea {
@@ -191,7 +191,7 @@ Item {
                     color: root.raw > 0 ? Style.text : Style.textDim
                     font.family: Style.font
                     font.pixelSize: Style.textBody
-                    font.weight: Font.DemiBold
+                    font.weight: Style.weightStrong
                     text: root.raw > 0 ? root.raw.toFixed(2) + " RPM" : qsTr("sin señal")
                 }
             }
@@ -220,7 +220,7 @@ Item {
             color: Style.textDim
             font.family: Style.font
             font.pixelSize: Style.textLabel
-            font.weight: Font.DemiBold
+            font.weight: Style.weightStrong
             font.letterSpacing: 0.6
             text: qsTr("CAPTURA · guarda lo último que entra y lo dispara como sampler")
             elide: Text.ElideRight

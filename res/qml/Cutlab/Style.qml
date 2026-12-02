@@ -85,6 +85,11 @@ QtObject {
     readonly property real textBody: 14
     readonly property real textTitle: 18
     readonly property real textDisplay: 28
+    // Weights: four steps, nothing else
+    readonly property int weightRegular: Font.Normal
+    readonly property int weightMedium: Font.Medium
+    readonly property int weightStrong: Font.DemiBold
+    readonly property int weightBold: Font.Bold
     // Borders: hairline for cards, strong for what is on
     readonly property real borderHair: 1
     readonly property real borderStrong: 2

@@ -57,7 +57,7 @@ Item {
             minimumPixelSize: 8
             color: root.accent
             font.family: Style.font
-            font.weight: Font.Bold
+            font.weight: Style.weightBold
             font.pixelSize: Style.textSmall
             text: root.modeNames[root.mode]
         }

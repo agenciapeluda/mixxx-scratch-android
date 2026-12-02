@@ -167,7 +167,7 @@ Category {
                             elide: Text.ElideRight
                             Layout.minimumWidth: 0
                             text: qsTr("Local music folders")
-                            font.weight: Font.DemiBold
+                            font.weight: Cutlab.Style.weightStrong
                             font.pixelSize: Cutlab.Style.textBody
                             color: Theme.white
                             Layout.fillWidth: true
@@ -186,7 +186,7 @@ Category {
                                 id: scannerStatusText
                                 anchors.centerIn: parent
                                 font.pixelSize: Cutlab.Style.textLabel
-                                font.weight: Font.DemiBold
+                                font.weight: Cutlab.Style.weightStrong
                                 color: root.isScanning ? Cutlab.Style.warning : Cutlab.Style.ok
                                 text: root.isScanning ? qsTr("Scanning...") : qsTr("✓ Collection ready")
                             }
@@ -207,7 +207,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: qsTr("Folders currently added:")
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textLabel
                         color: "#c9cce0"
                     }
@@ -247,7 +247,7 @@ Category {
                                         Text {
                                             Layout.minimumWidth: 0
                                             text: modelData.path
-                                            font.weight: Font.DemiBold
+                                            font.weight: Cutlab.Style.weightStrong
                                             font.pixelSize: Cutlab.Style.textLabel
                                             color: Cutlab.Style.white
                                             elide: Text.ElideMiddle
@@ -270,7 +270,7 @@ Category {
                                         activeColor: Cutlab.Style.danger
                                         backgroundColor: Cutlab.Style.dangerFill
                                         normalColor: Cutlab.Style.danger
-                                        font.weight: Font.DemiBold
+                                        font.weight: Cutlab.Style.weightStrong
                                         font.pixelSize: Cutlab.Style.textLabel
                                         text: qsTr("Remove")
                                         onClicked: {
@@ -308,7 +308,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: qsTr("Shortcuts (standard Android locations):")
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textLabel
                         color: "#c9cce0"
                     }
@@ -323,7 +323,7 @@ Category {
                             activeColor: Cutlab.Style.neutral
                             backgroundColor: root.isFolderAdded("/storage/emulated/0/Music") ? Cutlab.Style.okFill : Cutlab.Style.raised
                             normalColor: root.isFolderAdded("/storage/emulated/0/Music") ? Cutlab.Style.ok : Cutlab.Style.white
-                            font.weight: Font.DemiBold
+                            font.weight: Cutlab.Style.weightStrong
                             font.pixelSize: Cutlab.Style.textLabel
                             text: (root.isFolderAdded("/storage/emulated/0/Music") ? "✓ " : "+ ") + qsTr("Music (/sdcard)")
                             onClicked: {
@@ -337,7 +337,7 @@ Category {
                             activeColor: Cutlab.Style.neutral
                             backgroundColor: root.isFolderAdded("/storage/emulated/0/Download") ? Cutlab.Style.okFill : Cutlab.Style.raised
                             normalColor: root.isFolderAdded("/storage/emulated/0/Download") ? Cutlab.Style.ok : Cutlab.Style.white
-                            font.weight: Font.DemiBold
+                            font.weight: Cutlab.Style.weightStrong
                             font.pixelSize: Cutlab.Style.textLabel
                             text: (root.isFolderAdded("/storage/emulated/0/Download") ? "✓ " : "+ ") + qsTr("Downloads (/Download)")
                             onClicked: {
@@ -351,7 +351,7 @@ Category {
                             activeColor: Cutlab.Style.neutral
                             backgroundColor: root.isFolderAdded("/storage/emulated/0/Mixxx") ? Cutlab.Style.okFill : Cutlab.Style.raised
                             normalColor: root.isFolderAdded("/storage/emulated/0/Mixxx") ? Cutlab.Style.ok : Cutlab.Style.white
-                            font.weight: Font.DemiBold
+                            font.weight: Cutlab.Style.weightStrong
                             font.pixelSize: Cutlab.Style.textLabel
                             text: (root.isFolderAdded("/storage/emulated/0/Mixxx") ? "✓ " : "+ ") + "Mixxx DJ (/Mixxx)"
                             onClicked: {
@@ -371,7 +371,7 @@ Category {
                             activeColor: Cutlab.Style.neutral
                             backgroundColor: root.showFolderBrowser ? "#262433" : Cutlab.Style.raised
                             normalColor: Cutlab.Style.textSecondary
-                            font.weight: Font.DemiBold
+                            font.weight: Cutlab.Style.weightStrong
                             font.pixelSize: Cutlab.Style.textLabel
                             text: root.showFolderBrowser ? qsTr("▲ Hide browser") : qsTr("Browse / other folder...")
                             onClicked: {
@@ -388,7 +388,7 @@ Category {
                             activeColor: Cutlab.Style.neutral
                             backgroundColor: Cutlab.Style.accent
                             normalColor: Cutlab.Style.white
-                            font.weight: Font.DemiBold
+                            font.weight: Cutlab.Style.weightStrong
                             font.pixelSize: Cutlab.Style.textLabel
                             text: qsTr("Rescan music")
                             enabled: !root.isScanning
@@ -420,7 +420,7 @@ Category {
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("Device folder browser:")
-                                font.weight: Font.DemiBold
+                                font.weight: Cutlab.Style.weightStrong
                                 font.pixelSize: Cutlab.Style.textLabel
                                 color: Cutlab.Style.neutral
                             }
@@ -436,7 +436,7 @@ Category {
                                     activeColor: Cutlab.Style.neutral
                                     backgroundColor: Cutlab.Style.divider
                                     normalColor: Cutlab.Style.white
-                                    font.weight: Font.DemiBold
+                                    font.weight: Cutlab.Style.weightStrong
                                     font.pixelSize: Cutlab.Style.textLabel
                                     text: qsTr("⬆ Up")
                                     onClicked: {
@@ -532,7 +532,7 @@ Category {
                                     activeColor: Cutlab.Style.ok
                                     backgroundColor: Cutlab.Style.okFill
                                     normalColor: Cutlab.Style.white
-                                    font.weight: Font.DemiBold
+                                    font.weight: Cutlab.Style.weightStrong
                                     font.pixelSize: Cutlab.Style.textLabel
                                     text: qsTr("✓ Add '%1' to the library").arg(root.currentBrowserPath)
                                     onClicked: {
@@ -582,7 +582,7 @@ Category {
                         Layout.minimumWidth: 0
                         elide: Text.ElideRight
                         text: qsTr("Genres and suggestions")
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textBody
                         color: Cutlab.Style.neutral
                     }
@@ -651,7 +651,7 @@ Category {
                         Layout.minimumWidth: 0
                         elide: Text.ElideRight
                         text: qsTr("Lyrics")
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textBody
                         color: Cutlab.Style.neutral
                     }
@@ -726,7 +726,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: qsTr("Streaming storage & cache")
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textBody
                         color: Cutlab.Style.neutral
                         Layout.fillWidth: true
@@ -776,7 +776,7 @@ Category {
                                         if (mb > 1024) return (mb / 1024).toFixed(2) + " GB";
                                         return mb.toFixed(1) + " MB";
                                     }
-                                    font.weight: Font.DemiBold
+                                    font.weight: Cutlab.Style.weightStrong
                                     font.pixelSize: Cutlab.Style.textSmall
                                     color: Cutlab.Style.ok
                                 }
@@ -800,7 +800,7 @@ Category {
                             activeColor: Cutlab.Style.danger
                             backgroundColor: Cutlab.Style.dangerFill
                             normalColor: Cutlab.Style.danger
-                            font.weight: Font.DemiBold
+                            font.weight: Cutlab.Style.weightStrong
                             text: qsTr("Clear cache")
                             onClicked: {
                                 if (Mixxx.StreamingManager) {
@@ -831,7 +831,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: qsTr("Library backup")
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textBody
                         color: Cutlab.Style.neutral
                         Layout.fillWidth: true
@@ -856,7 +856,7 @@ Category {
                             activeColor: Cutlab.Style.ok
                             backgroundColor: Cutlab.Style.okFill
                             normalColor: Cutlab.Style.ok
-                            font.weight: Font.DemiBold
+                            font.weight: Cutlab.Style.weightStrong
                             text: qsTr("Back up now")
                             onClicked: {
                                 const result = Mixxx.MobileLibrary.createBackup();
@@ -911,7 +911,7 @@ Category {
                                 activeColor: Cutlab.Style.warning
                                 backgroundColor: Cutlab.Style.warningFill
                                 normalColor: Cutlab.Style.warning
-                                font.weight: Font.DemiBold
+                                font.weight: Cutlab.Style.weightStrong
                                 text: qsTr("Restore")
                                 onClicked: {
                                     restorePopup.backupName = backupRow.modelData;
@@ -958,7 +958,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: qsTr("Rekordbox stick backup")
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textBody
                         color: Cutlab.Style.neutral
                         Layout.fillWidth: true
@@ -984,7 +984,7 @@ Category {
                             activeColor: Cutlab.Style.neutral
                             backgroundColor: Cutlab.Style.raised
                             normalColor: "#ada9ff"
-                            font.weight: Font.DemiBold
+                            font.weight: Cutlab.Style.weightStrong
                             text: Mixxx.MobileLibrary.rekordboxDrivesLoading ? qsTr("Looking…") : qsTr("Find sticks")
                             onClicked: {
                                 driveBackupCard.message = "";
@@ -1032,7 +1032,7 @@ Category {
                                 activeColor: Cutlab.Style.ok
                                 backgroundColor: Cutlab.Style.okFill
                                 normalColor: Cutlab.Style.ok
-                                font.weight: Font.DemiBold
+                                font.weight: Cutlab.Style.weightStrong
                                 text: qsTr("BACK UP")
                                 onClicked: {
                                     const error = Mixxx.MobileLibrary.backUpRekordboxDrive(driveRow.modelData.path, driveBackupName.text.trim());
@@ -1074,7 +1074,7 @@ Category {
                             activeColor: Cutlab.Style.danger
                             backgroundColor: Cutlab.Style.dangerFill
                             normalColor: Cutlab.Style.danger
-                            font.weight: Font.DemiBold
+                            font.weight: Cutlab.Style.weightStrong
                             text: qsTr("STOP")
                             onClicked: Mixxx.MobileLibrary.cancelDriveBackup()
                         }
@@ -1111,7 +1111,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: qsTr("Search & organization")
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textBody
                         color: Theme.white
                         Layout.fillWidth: true
@@ -1188,7 +1188,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: qsTr("Collection pre-analysis (BPM & Camelot key)")
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textBody
                         color: Cutlab.Style.neutral
                         Layout.fillWidth: true
@@ -1215,7 +1215,7 @@ Category {
                             activeColor: Cutlab.Style.ok
                             backgroundColor: Cutlab.Style.okFill
                             normalColor: Cutlab.Style.white
-                            font.weight: Font.DemiBold
+                            font.weight: Cutlab.Style.weightStrong
                             font.pixelSize: Cutlab.Style.textLabel
                             text: qsTr("Analyze tracks without BPM/key")
                             onClicked: {
@@ -1232,7 +1232,7 @@ Category {
                             activeColor: Cutlab.Style.warning
                             backgroundColor: Cutlab.Style.raised
                             normalColor: Cutlab.Style.warning
-                            font.weight: Font.DemiBold
+                            font.weight: Cutlab.Style.weightStrong
                             font.pixelSize: Cutlab.Style.textLabel
                             text: qsTr("Re-analyze the whole collection")
                             onClicked: reanalyzePopup.open()
@@ -1277,7 +1277,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: root.isScanning ? "" : (root.dirty ? "●" : "✓")
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textSmall
                         color: (root.isScanning || root.dirty) ? Cutlab.Style.warning : Cutlab.Style.ok
                     }
@@ -1285,7 +1285,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: root.isScanning ? qsTr("Scanning...") : (root.dirty ? qsTr("Unsaved changes") : qsTr("Collection ready"))
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textLabel
                         color: (root.isScanning || root.dirty) ? Cutlab.Style.warning : Cutlab.Style.ok
                     }
@@ -1311,7 +1311,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: root.isScanning ? qsTr("Scanning...") : qsTr("Scan tracks")
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textLabel
                         color: Cutlab.Style.white
                     }
@@ -1345,7 +1345,7 @@ Category {
                     elide: Text.ElideRight
                     anchors.centerIn: parent
                     text: qsTr("Discard")
-                    font.weight: Font.DemiBold
+                    font.weight: Cutlab.Style.weightStrong
                     font.pixelSize: Cutlab.Style.textSmall
                     color: "#e0e0e0"
                 }
@@ -1389,7 +1389,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: root.dirty ? qsTr("Save library") : qsTr("Saved")
-                        font.weight: Font.DemiBold
+                        font.weight: Cutlab.Style.weightStrong
                         font.pixelSize: Cutlab.Style.textSmall
                         color: Cutlab.Style.white
                     }
@@ -1433,7 +1433,7 @@ Category {
                 Layout.minimumWidth: 0
                 Layout.fillWidth: true
                 text: qsTr("Re-analyze the whole collection?")
-                font.weight: Font.DemiBold
+                font.weight: Cutlab.Style.weightStrong
                 font.pixelSize: Cutlab.Style.textBody
                 color: Theme.white
                 wrapMode: Text.WordWrap
@@ -1478,7 +1478,7 @@ Category {
                     activeColor: Cutlab.Style.white
                     backgroundColor: Cutlab.Style.okFill
                     normalColor: Cutlab.Style.white
-                    font.weight: Font.DemiBold
+                    font.weight: Cutlab.Style.weightStrong
                     text: qsTr("KEEP BEATGRIDS")
                     onClicked: {
                         Mixxx.MobileLibrary.analyzeAllTracks(false);
@@ -1492,7 +1492,7 @@ Category {
                     activeColor: Cutlab.Style.warning
                     backgroundColor: Cutlab.Style.warningFill
                     normalColor: Cutlab.Style.warning
-                    font.weight: Font.DemiBold
+                    font.weight: Cutlab.Style.weightStrong
                     text: qsTr("ALSO BEATGRIDS")
                     onClicked: {
                         Mixxx.MobileLibrary.analyzeAllTracks(true);
@@ -1535,7 +1535,7 @@ Category {
                 Layout.minimumWidth: 0
                 Layout.fillWidth: true
                 text: qsTr("Restore the backup of %1?").arg(root.backupLabel(restorePopup.backupName))
-                font.weight: Font.DemiBold
+                font.weight: Cutlab.Style.weightStrong
                 font.pixelSize: Cutlab.Style.textBody
                 color: Theme.white
                 wrapMode: Text.WordWrap
@@ -1583,7 +1583,7 @@ Category {
                     activeColor: Cutlab.Style.warning
                     backgroundColor: Cutlab.Style.warningFill
                     normalColor: Cutlab.Style.warning
-                    font.weight: Font.DemiBold
+                    font.weight: Cutlab.Style.weightStrong
                     text: qsTr("Restore")
                     onClicked: {
                         const result = Mixxx.MobileLibrary.restoreBackup(restorePopup.backupName);

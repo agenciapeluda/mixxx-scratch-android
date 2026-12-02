@@ -46,7 +46,7 @@ Rectangle {
         font.family: Style.font
         font.italic: true
         font.pixelSize: Math.max(10, Math.min(16, root.height * 0.16))
-        font.weight: Font.Medium
+        font.weight: Style.weightMedium
         text: root.tag
         visible: text !== "" && root.height >= 90
     }

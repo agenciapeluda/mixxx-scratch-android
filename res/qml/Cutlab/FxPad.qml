@@ -408,7 +408,7 @@ Item {
                     color: Style.textSecondary
                     font.family: Style.font
                     font.pixelSize: Math.max(8, Math.round(10 * root.u))
-                    font.weight: Font.DemiBold
+                    font.weight: Style.weightStrong
                     font.letterSpacing: 0.6
                     text: chip.isHeader ? chip.modelData.header : ""
                 }
@@ -426,7 +426,7 @@ Item {
                         anchors.centerIn: parent
                         color: chip.picked ? Style.white : Style.text
                         font.family: Style.font
-                        font.weight: Font.DemiBold
+                        font.weight: Style.weightStrong
                         font.pixelSize: Math.max(10, Math.round(13 * root.u))
                         text: chip.isHeader ? "" : chip.modelData.name
                     }
@@ -506,7 +506,7 @@ Item {
                         color: Style.text
                         font.family: Style.font
                         font.pixelSize: Math.max(10, Math.round(14 * root.u))
-                        font.weight: Font.Bold
+                        font.weight: Style.weightBold
                         text: shot.modelData.name
                     }
                     Text {
@@ -554,7 +554,7 @@ Item {
         horizontalAlignment: Text.AlignHCenter
         color: Style.textSecondary
         font.family: Style.font
-        font.weight: Font.DemiBold
+        font.weight: Style.weightStrong
         font.pixelSize: Math.max(8, Math.round(10 * root.u))
         font.letterSpacing: 0.6
         text: qsTr("UN TOQUE")
@@ -632,7 +632,7 @@ Item {
                         color: parent.live ? Style.text : Style.textSecondary
                         font.family: Style.mono
                         font.pixelSize: Style.textBody
-                        font.weight: Font.Bold
+                        font.weight: Style.weightBold
                         text: root.fractionText(parent.modelData)
                     }
                 }
@@ -702,7 +702,7 @@ Item {
             color: Style.deckLight(root.group)
             font.family: Style.mono
             font.pixelSize: Math.max(9, Math.round(12 * root.u))
-            font.weight: Font.Bold
+            font.weight: Style.weightBold
             text: root.engagedPlaying && !touch.pressed ? qsTr("PALANCA ON · %1").arg(root.fractionText(root.liveFraction))
                 : (root.effect === "roll" || root.effect === "trans" || root.effect === "gater" || root.effect === "glitch") && root.playing
                 ? qsTr("%1 %2 · arrastrá ← →").arg(root.effect.toUpperCase()).arg(root.fractionText(root.liveFraction))

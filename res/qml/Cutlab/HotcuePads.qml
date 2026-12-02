@@ -309,7 +309,7 @@ Item {
                         color: Style.white
                         font.family: Style.font
                         font.pixelSize: Math.max(11, root.swatch * 0.3)
-                        font.weight: Font.Bold
+                        font.weight: Style.weightBold
                         text: qsTr("Borrar")
                     }
                 }

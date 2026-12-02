@@ -105,7 +105,7 @@ Item {
                     color: Style.text
                     font.family: Style.font
                     font.pixelSize: Style.textLabel
-                    font.weight: Font.Bold
+                    font.weight: Style.weightBold
                     style: Text.Outline
                     styleColor: Style.background
                     text: lane.index === 0 ? "A" : "B"

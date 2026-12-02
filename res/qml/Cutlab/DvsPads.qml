@@ -113,7 +113,7 @@ Item {
                         color: button.on ? Style.white : Style.text
                         font.family: Style.font
                         font.pixelSize: Math.max(11, Math.min(18, button.width * 0.2))
-                        font.weight: Font.Bold
+                        font.weight: Style.weightBold
                         text: button.modelData[1]
                     }
                     // How well the timecode is read, under DVS

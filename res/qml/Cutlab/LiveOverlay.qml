@@ -67,7 +67,7 @@ Rectangle {
                     color: Style.text
                     font.family: Style.font
                     font.pixelSize: root.px(15)
-                    font.weight: Font.Bold
+                    font.weight: Style.weightBold
                     font.letterSpacing: 0.8
                     text: qsTr("EN VIVO")
                 }
@@ -110,7 +110,7 @@ Rectangle {
                     color: Style.white
                     font.family: Style.font
                     font.pixelSize: root.px(15)
-                    font.weight: Font.Bold
+                    font.weight: Style.weightBold
                     text: captureMouse.pressed && captureMouse.held ? qsTr("GRABANDO…") : qsTr("CAPTURAR")
                 }
                 MouseArea {

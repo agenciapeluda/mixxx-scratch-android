@@ -25,7 +25,7 @@ Rectangle {
         color: Style.background
         font.family: Style.font
         font.pixelSize: Style.textLabel
-        font.weight: Font.Bold
+        font.weight: Style.weightBold
         text: qsTr("letsktch! %1  ✕").arg(root.group === "[Channel2]" ? "B" : "A")
     }
     TapHandler {

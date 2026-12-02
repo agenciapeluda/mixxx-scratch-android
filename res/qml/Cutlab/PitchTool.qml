@@ -89,7 +89,7 @@ Item {
                     color: Style.text
                     font.family: Style.font
                     font.pixelSize: Style.textTitle
-                    font.weight: Font.Bold
+                    font.weight: Style.weightBold
                     text: (root.semitones > 0 ? "+" : root.semitones < 0 ? "−" : "") + Math.abs(root.semitones) + " st"
                 }
             }
@@ -137,7 +137,7 @@ Item {
                 color: Style.textDim
                 font.family: Style.font
                 font.pixelSize: Style.textLabel
-                font.weight: Font.DemiBold
+                font.weight: Style.weightStrong
                 text: qsTr("LOOP")
             }
             Repeater {
@@ -159,7 +159,7 @@ Item {
                         color: parent.on ? Style.white : Style.text
                         font.family: Style.font
                         font.pixelSize: Style.textBody
-                        font.weight: Font.Bold
+                        font.weight: Style.weightBold
                         text: String(parent.modelData)
                     }
                     MouseArea {
@@ -194,7 +194,7 @@ Item {
                         color: modelData.on ? Style.white : Style.text
                         font.family: Style.font
                         font.pixelSize: Style.textSmall
-                        font.weight: Font.DemiBold
+                        font.weight: Style.weightStrong
                         text: modelData.label
                     }
                     MouseArea {

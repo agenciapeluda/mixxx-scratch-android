@@ -77,7 +77,7 @@ Rectangle {
             color: Style.text
             font.family: Style.font
             font.pixelSize: Style.textSmall
-            font.weight: Font.Medium
+            font.weight: Style.weightMedium
             text: "DVS " + root.modes[Math.max(0, Math.min(2, Math.round(mode.value)))]
         }
         Row {

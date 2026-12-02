@@ -103,7 +103,7 @@ Item {
         color: Style.textSecondary
         font.family: Style.font
         font.pixelSize: Style.textLabel
-        font.weight: Font.Medium
+        font.weight: Style.weightMedium
         text: root.label
         visible: root.label !== ""
     }

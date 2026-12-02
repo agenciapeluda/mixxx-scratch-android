@@ -130,7 +130,7 @@ Popup {
                     color: Style.text
                     font.family: Style.font
                     font.pixelSize: Style.textBody
-                    font.weight: Font.Bold
+                    font.weight: Style.weightBold
                     text: button.title
                 }
                 Text {
@@ -170,7 +170,7 @@ Popup {
         color: Style.textSecondary
         font.family: Style.font
         font.pixelSize: Style.textLabel
-        font.weight: Font.DemiBold
+        font.weight: Style.weightStrong
         font.letterSpacing: 0.8
         elide: Text.ElideRight
     }
@@ -205,7 +205,7 @@ Popup {
                     color: Style.text
                     font.family: Style.font
                     font.pixelSize: Style.textTitle
-                    font.weight: Font.ExtraBold
+                    font.weight: Style.weightBold
                     font.letterSpacing: -0.6
                     text: "cutlab"
                 }

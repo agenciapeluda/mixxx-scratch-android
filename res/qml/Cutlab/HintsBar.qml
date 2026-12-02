@@ -27,7 +27,7 @@ Rectangle {
 
                 color: Style.textSecondary
                 font.family: Style.font
-                font.weight: Font.Medium
+                font.weight: Style.weightMedium
                 font.pixelSize: Math.max(9, Math.round(12 * root.u))
                 textFormat: Text.StyledText
                 text: `<b><font color="${Style.text}">${modelData[0]}</font></b> ${modelData[1]}`

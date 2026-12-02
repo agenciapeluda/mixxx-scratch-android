@@ -55,7 +55,7 @@ Item {
                         color: parent.on ? Style.white : Style.textSecondary
                         font.family: Style.font
                         font.pixelSize: Style.textSmall
-                        font.weight: Font.DemiBold
+                        font.weight: Style.weightStrong
                         text: parent.modelData
                     }
                     MouseArea {
@@ -80,7 +80,7 @@ Item {
                 color: Style.textDim
                 font.family: Style.font
                 font.pixelSize: Style.textLabel
-                font.weight: Font.DemiBold
+                font.weight: Style.weightStrong
                 text: qsTr("CUE")
             }
             Repeater {
@@ -119,7 +119,7 @@ Item {
                         color: parent.on ? Style.white : Style.text
                         font.family: Style.font
                         font.pixelSize: Style.textLabel
-                        font.weight: Font.Bold
+                        font.weight: Style.weightBold
                         text: parent.index + 1
                     }
                     MouseArea {

@@ -165,7 +165,7 @@ Rectangle {
                     color: Style.text
                     font.family: Style.mono
                     font.pixelSize: Math.round(28 * root.u)
-                    font.weight: Font.Bold
+                    font.weight: Style.weightBold
                     text: root.loaded && root.bpmNow > 0 ? root.bpmNow.toFixed(1) : "--"
                 }
                 Text {
@@ -173,7 +173,7 @@ Rectangle {
                     color: Style.textDim
                     font.family: Style.font
                     font.pixelSize: Math.round(11 * root.u)
-                    font.weight: Font.DemiBold
+                    font.weight: Style.weightStrong
                     text: "BPM"
                 }
             }
@@ -209,7 +209,7 @@ Rectangle {
                 color: Style.keyColor(parent.keyText)
                 font.family: Style.font
                 font.pixelSize: Math.round(15 * root.u)
-                font.weight: Font.Bold
+                font.weight: Style.weightBold
                 text: parent.keyText
             }
             MouseArea {
@@ -225,7 +225,7 @@ Rectangle {
             color: endOfTrack.value > 0 ? Style.danger : Style.text
             font.family: Style.mono
             font.pixelSize: Math.round(22 * root.u)
-            font.weight: Font.Bold
+            font.weight: Style.weightBold
             text: root.loaded ? "-" + Style.formatTime(root.remaining) : ""
         }
     }
@@ -260,7 +260,7 @@ Rectangle {
                 anchors.centerIn: parent
                 color: Style.text
                 font.pixelSize: Math.round(30 * root.u)
-                font.weight: Font.Bold
+                font.weight: Style.weightBold
                 text: "‹"
             }
             MouseArea {
@@ -289,7 +289,7 @@ Rectangle {
                 color: loopEnabled.value > 0 ? Style.ok : Style.text
                 font.family: Style.mono
                 font.pixelSize: Math.round(13 * root.u)
-                font.weight: Font.Bold
+                font.weight: Style.weightBold
                 text: Style.beatsText(loopSize.value)
             }
             MouseArea {
@@ -315,7 +315,7 @@ Rectangle {
                 anchors.centerIn: parent
                 color: Style.text
                 font.pixelSize: Math.round(30 * root.u)
-                font.weight: Font.Bold
+                font.weight: Style.weightBold
                 text: "›"
             }
             MouseArea {
@@ -383,7 +383,7 @@ Rectangle {
                         color: Style.text
                         font.family: Style.mono
                         font.pixelSize: Style.textBody
-                        font.weight: Font.Bold
+                        font.weight: Style.weightBold
                         text: modelData === 0.5 ? "1/2" : String(modelData)
                     }
                     MouseArea {

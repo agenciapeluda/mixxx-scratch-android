@@ -112,7 +112,7 @@ Item {
 
                 color: Theme.white
                 font.pixelSize: Cutlab.Style.textBody
-                font.weight: Font.DemiBold
+                font.weight: Cutlab.Style.weightStrong
                 text: label.value
                 visible: false
                 width: 200
@@ -133,7 +133,7 @@ Item {
 
                 color: Theme.white
                 font.pixelSize: Cutlab.Style.textBody
-                font.weight: Font.DemiBold
+                font.weight: Cutlab.Style.weightStrong
                 text: label.value
                 visible: !nameInput.visible
             }
@@ -307,7 +307,7 @@ Item {
             anchors.topMargin: root.focused ? undefined : 17
             color: '#ffffff'
             font.pixelSize: Cutlab.Style.textLabel
-            font.weight: Font.Light
+            font.weight: Cutlab.Style.weightRegular
             text: root.editable ? qsTr("User device") : qsTr("Supported since %1").arg(modelData.sinceVersion)
 
             states: [
@@ -855,7 +855,7 @@ Item {
                 color: Cutlab.Style.text
                 elide: Text.ElideRight
                 font.pixelSize: Cutlab.Style.textTitle
-                font.weight: Font.Medium
+                font.weight: Cutlab.Style.weightMedium
                 text: qsTr("Mapeo para %1").arg(root.modelData.name || "")
             }
             TextField {

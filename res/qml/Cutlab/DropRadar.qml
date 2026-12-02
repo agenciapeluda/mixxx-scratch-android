@@ -149,7 +149,7 @@ Item {
             anchors.centerIn: parent
             color: Style.background
             font.family: Style.mono
-            font.weight: Font.Bold
+            font.weight: Style.weightBold
             font.pixelSize: Math.max(11, Math.round(root.width * 0.07))
             text: root.ending ? qsTr("FINAL %1").arg(Style.formatTime(root.remaining))
                 : (root.barsToDrop === 1 ? qsTr("DROP EN 1") : qsTr("DROP EN %1").arg(root.barsToDrop))

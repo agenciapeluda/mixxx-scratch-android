@@ -91,7 +91,7 @@ Rectangle {
             anchors.centerIn: parent
             color: Style.background
             font.family: Style.mono
-            font.weight: Font.Bold
+            font.weight: Style.weightBold
             font.pixelSize: root.fs(12)
             text: root.onDeck !== "" ? Style.deckLetter(root.onDeck) : ""
         }
@@ -144,7 +144,7 @@ Rectangle {
                 color: Style.deckColor(cover.dropGroup)
                 font.family: Style.font
                 font.pixelSize: root.fs(20)
-                font.weight: Font.Bold
+                font.weight: Style.weightBold
                 text: cover.dropGroup !== "" ? Style.deckLetter(cover.dropGroup) : ""
             }
         }
@@ -190,7 +190,7 @@ Rectangle {
             horizontalAlignment: Text.AlignRight
             color: Style.text
             font.family: Style.mono
-            font.weight: Font.Bold
+            font.weight: Style.weightBold
             font.pixelSize: root.fs(15)
             text: root.bpm > 0 ? root.bpm.toFixed(1) : "…"
             opacity: root.bpm > 0 ? 1 : 0.4
@@ -215,7 +215,7 @@ Rectangle {
                     anchors.centerIn: parent
                     color: Style.background
                     font.family: Style.mono
-                    font.weight: Font.Bold
+                    font.weight: Style.weightBold
                     font.pixelSize: root.fs(12)
                     text: root.camelot
                 }
@@ -227,7 +227,7 @@ Rectangle {
             horizontalAlignment: Text.AlignRight
             color: Style.textSecondary
             font.family: Style.mono
-            font.weight: Font.Medium
+            font.weight: Style.weightMedium
             font.pixelSize: root.fs(13)
             text: root.duration > 0 ? Style.formatTime(root.duration) : ""
         }
@@ -238,7 +238,7 @@ Rectangle {
             color: root.url !== "" && (root.url === root.loadedUrlA || root.url === root.loadedUrlB) ? Style.textSecondary
                 : (root.match.clash ? "#ff8a95" : (root.match.text !== "" ? Style.ok : Style.textSecondary))
             font.family: Style.font
-            font.weight: Font.DemiBold
+            font.weight: Style.weightStrong
             font.pixelSize: root.fs(12)
             text: root.url !== "" && root.url === root.loadedUrlA ? qsTr("en deck A")
                 : root.url !== "" && root.url === root.loadedUrlB ? qsTr("en deck B")
@@ -259,7 +259,7 @@ Rectangle {
             anchors.right: parent.right
             color: Style.text
             font.family: Style.mono
-            font.weight: Font.Bold
+            font.weight: Style.weightBold
             font.pixelSize: root.fs(14)
             text: root.bpm > 0 ? root.bpm.toFixed(1) : "…"
         }
@@ -277,7 +277,7 @@ Rectangle {
                 anchors.centerIn: parent
                 color: Style.background
                 font.family: Style.mono
-                font.weight: Font.Bold
+                font.weight: Style.weightBold
                 font.pixelSize: root.fs(10)
                 text: root.camelot
             }
@@ -297,7 +297,7 @@ Rectangle {
             elide: Text.ElideRight
             color: Style.text
             font.family: Style.font
-            font.weight: Font.DemiBold
+            font.weight: Style.weightStrong
             font.pixelSize: root.fs(root.selected ? 18 : 15)
             text: root.title
         }
@@ -321,7 +321,7 @@ Rectangle {
                     anchors.centerIn: parent
                     color: Style.background
                     font.family: Style.mono
-                    font.weight: Font.Bold
+                    font.weight: Style.weightBold
                     font.pixelSize: root.fs(root.compact ? 9 : 10)
                     text: qsTr("STEMS")
                 }

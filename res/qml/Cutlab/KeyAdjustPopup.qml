@@ -72,7 +72,7 @@ Popup {
             color: Style.textSecondary
             font.family: Style.font
             font.pixelSize: Style.textBody
-            font.weight: Font.DemiBold
+            font.weight: Style.weightStrong
             text: qsTr("Tonalidad")
         }
         Row {
@@ -97,7 +97,7 @@ Popup {
                 color: Style.text
                 font.family: Style.font
                 font.pixelSize: Style.textTitle
-                font.weight: Font.Bold
+                font.weight: Style.weightBold
                 text: (root.loaded && Mixxx.KeyUtils.keyIsValid(keyControl.value) ? Mixxx.KeyUtils.keyToString(keyControl.value) : "--")
                     + (Math.round(shiftControl.value) !== 0 ? "  " + (shiftControl.value > 0 ? "+" : "−") + Math.abs(Math.round(shiftControl.value)) : "")
             }

@@ -72,7 +72,7 @@ Rectangle {
             anchors.centerIn: parent
             color: Style.background
             font.family: Style.mono
-            font.weight: Font.Bold
+            font.weight: Style.weightBold
             font.pixelSize: Math.max(9, Math.round(11 * root.u))
             text: Style.deckLetter(root.group)
         }

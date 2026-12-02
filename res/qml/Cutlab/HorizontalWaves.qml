@@ -72,7 +72,7 @@ Item {
                         anchors.centerIn: parent
                         color: Style.background
                         font.family: Style.mono
-                        font.weight: Font.Bold
+                        font.weight: Style.weightBold
                         font.pixelSize: Style.textSmall
                         text: Style.deckLetter(lane.modelData)
                     }

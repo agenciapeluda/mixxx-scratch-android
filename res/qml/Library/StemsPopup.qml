@@ -127,7 +127,7 @@ Popup {
                 Layout.fillWidth: true
                 text: qsTr("Separate into stems")
                 color: "#ffffff"
-                font.weight: Font.Medium
+                font.weight: Cutlab.Style.weightMedium
                 font.pixelSize: 20
             }
 
@@ -346,7 +346,7 @@ Popup {
             Text {
                 text: StemsText.modelLabel(choice.name)
                 color: "#ffffff"
-                font.weight: Font.DemiBold
+                font.weight: Cutlab.Style.weightStrong
                 font.pixelSize: 12
             }
             Text {

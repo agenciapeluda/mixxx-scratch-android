@@ -35,7 +35,7 @@ Rectangle {
             color: Style.text
             font.family: Style.font
             font.pixelSize: Style.textSmall
-            font.weight: Font.DemiBold
+            font.weight: Style.weightStrong
             text: qsTr("EN VIVO")
         }
     }
