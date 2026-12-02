@@ -13,7 +13,9 @@ Item {
         {key: "parameter2", kill: "button_parameter2", label: qsTr("MEDIOS")},
         {key: "parameter1", kill: "button_parameter1", label: qsTr("GRAVES")}
     ]
-    readonly property real knobWidth: Math.max(44, Math.min(72, (width - 4 * 8) / 3))
+    // Cutlab 1.33.6: bigger knobs that fill the panel (as many as the
+    // width and the two rows allow): 3 on top with their cut, 2 below
+    readonly property real knobWidth: Math.max(44, Math.min(120, (width - 4 * 8) / 3 * 0.8, (height - 100 - Style.spaceSm) / 2))
 
     // High, mid and low
     Row {
@@ -42,13 +44,13 @@ Item {
                 }
                 CLControlButton {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: Math.max(48, Math.min(64, root.knobWidth))
+                    width: Math.max(56, Math.min(96, root.knobWidth * 0.9))
                     height: 48
                     group: root.eqGroup
                     key: modelData.kill
                     mode: "toggle"
-                    text: qsTr("KILL")
-                    fontSize: 11
+                    text: qsTr("Corte")
+                    fontSize: 12
                     litColor: Style.danger
                 }
             }
@@ -59,7 +61,7 @@ Item {
         anchors.top: topRow.bottom
         anchors.topMargin: Style.spaceSm
         anchors.horizontalCenter: parent.horizontalCenter
-        spacing: Math.max(16, root.knobWidth * 0.6)
+        spacing: Math.max(16, root.knobWidth * 0.9)
 
         CLKnob {
             width: root.knobWidth
