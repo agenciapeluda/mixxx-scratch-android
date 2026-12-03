@@ -37,6 +37,11 @@ const Logger kLogger("StemsWorker");
 // Separating takes the memory of the whole decoded track
 constexpr double kMaxTrackMinutes = 20.0;
 constexpr SINT kDecodeChunkFrames = 65536;
+// Memory the models need on top of the track, in MB. Below it Android kills
+// the app without a crash report (the tablet died on the first separation),
+// so the job stops before with a message instead.
+constexpr int kHtdemucsMemoryMb = 1500;
+constexpr int kSpleeterMemoryMb = 600;
 // Below the UI, far below the audio
 constexpr int kWorkerNiceness = 10;
 
@@ -144,6 +149,8 @@ QString StemsWorker::separate(const Job& job, QString* pStemFile) {
     }
 
     // Decode the whole track
+    kLogger.info() << "Separation starts, memory available (MB):" << availableMemoryMb()
+                   << "of" << totalMemoryMb();
     emit progress(job.location, Stage::Decoding, 0.0);
     TrackPointer pTrack = Track::newTemporary(job.location);
     SoundSourceProxy proxy(pTrack);
@@ -159,6 +166,17 @@ QString StemsWorker::separate(const Job& job, QString* pStemFile) {
     }
     if (range.length() < sampleRate) {
         return QStringLiteral("decode");
+    }
+    // The track as it is decoded, its copy at the rate of the model and the
+    // stems being written: about 40 bytes per frame
+    const int neededMb = (job.model == Model::HTDemucs ? kHtdemucsMemoryMb : kSpleeterMemoryMb) +
+            static_cast<int>(range.length() * 40 / (1024 * 1024));
+    const int freeMb = availableMemoryMb();
+    if (freeMb >= 0 && freeMb < neededMb) {
+        kLogger.warning() << "Not enough memory to separate:" << freeMb << "MB free,"
+                          << neededMb << "MB needed";
+        pAudioSource->close();
+        return QStringLiteral("memory");
     }
     std::vector<float> track;
     track.reserve(2 * static_cast<size_t>(range.length()));
@@ -207,14 +225,19 @@ QString StemsWorker::separate(const Job& job, QString* pStemFile) {
     }
 
     // Load the model
+    kLogger.info() << "Track decoded, loading the model, memory available (MB):"
+                   << availableMemoryMb();
     emit progress(job.location, Stage::Loading, 0.0);
     std::unique_ptr<StemSeparator> pSeparator = StemSeparator::create(job.model);
     StemSeparator::Options options;
     options.threads = job.threads;
     if (!pSeparator->load(StemModels::modelDir(job.model), options)) {
         kLogger.warning() << "Unable to load the model" << pSeparator->error();
-        return QStringLiteral("model");
+        return pSeparator->error() == QStringLiteral("Low memory") ? QStringLiteral("memory")
+                                                                   : QStringLiteral("model");
     }
+
+    kLogger.info() << "Model loaded, memory available (MB):" << availableMemoryMb();
 
     // Next to the track if its folder can be written, otherwise in the
     // app's storage. The drives Mixxx reads itself can't be written, their

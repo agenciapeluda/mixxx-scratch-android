@@ -9,7 +9,7 @@
 import Mixxx 1.0 as Mixxx
 import QtQuick
 
-Grid {
+Column {
     id: root
 
     required property string group
@@ -17,11 +17,18 @@ Grid {
     readonly property var engine: Live.forGroup(root.group)
     readonly property color deckColor: Style.deckColor(root.group)
 
-    columns: 4
-    rows: 2
+    readonly property int columns: 4
+    readonly property int rows: 2
+    readonly property real labelH: 16
+    readonly property real padH: Math.max(20, (root.height - labelH - 2 * spacing) / 2)
+
     spacing: Style.padGap
 
-    Repeater {
+    Grid {
+        columns: root.columns
+        spacing: root.spacing
+
+        Repeater {
         model: 4
 
         Pad {
@@ -34,7 +41,7 @@ Grid {
             readonly property bool playing: loaded && play.value > 0
 
             width: (root.width - (root.columns - 1) * root.spacing) / root.columns
-            height: (root.height - (root.rows - 1) * root.spacing) / root.rows
+            height: root.padH
             text: loaded
                 ? (root.engine && root.engine.slotBeats[index] > 0 ? qsTr("%1 tiempos").arg(root.engine.slotBeats[index]) : qsTr("Captura"))
                 : (root.engine && root.engine.live ? qsTr("Capturar") : "")
@@ -99,7 +106,25 @@ Grid {
                 key: "eject"
             }
         }
+        }
     }
+    Text {
+        width: root.width
+        height: root.labelH
+        verticalAlignment: Text.AlignVCenter
+        color: Style.textDim
+        font.family: Style.font
+        font.pixelSize: Style.textLabel
+        font.capitalization: Font.AllUppercase
+        font.weight: Style.weightStrong
+        font.letterSpacing: 0.6
+        elide: Text.ElideRight
+        text: qsTr("Tiempos por captura")
+    }
+    Grid {
+        columns: root.columns
+        spacing: root.spacing
+
     Repeater {
         model: [1, 2, 4, 8]
 
@@ -108,12 +133,13 @@ Grid {
             readonly property bool chosen: root.engine && root.engine.beats === modelData
 
             width: (root.width - (root.columns - 1) * root.spacing) / root.columns
-            height: (root.height - (root.rows - 1) * root.spacing) / root.rows
+            height: root.padH
             text: qsTr("%1T").arg(modelData)
             tag: ""
             padColor: chosen ? root.deckColor : "transparent"
             active: chosen
             onClicked: if (root.engine) root.engine.setBeats(modelData)
         }
+    }
     }
 }

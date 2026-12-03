@@ -93,6 +93,9 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.margins: root.gap
+        // Cutlab 1.33.6: room for the gesture bar, so the crossfader ticks
+        // are not stuck to the edge of the screen
+        anchors.bottomMargin: root.gap + 12
 
         readonly property real rowHeight: 50
         readonly property real xfaderHeight: 52

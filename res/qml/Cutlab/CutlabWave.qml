@@ -26,4 +26,21 @@ Skin.WaveformDisplay {
     loopRangeColor: Qt.rgba(0.39, 0.36, 1, 0.35)
 
     onColorsChanged: Qt.callLater(root.rebuild)
+
+    // 1.33.6: the wave grows and shrinks with the trim of the deck, like it
+    // does in djay: its height (the amplitude) is scaled around the center
+    // line, the lane clips what goes over. 1 is the trim at noon.
+    readonly property real trimScale: Math.min(2.2, Math.max(0.25, trim.value > 0 ? trim.value : 1))
+
+    transform: Scale {
+        origin.y: root.height / 2
+        yScale: root.trimScale
+    }
+
+    Mixxx.ControlProxy {
+        id: trim
+
+        group: root.group
+        key: "pregain"
+    }
 }

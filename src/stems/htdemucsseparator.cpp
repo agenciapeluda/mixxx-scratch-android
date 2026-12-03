@@ -2,6 +2,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <algorithm>
 #include <cmath>
 
@@ -32,6 +33,21 @@ const char* const kOutputName = "stems";
 bool HTDemucsSeparator::load(const QString& modelDir, const Options& options) {
     const QDir dir(modelDir);
     const QString optimizedPath = dir.filePath(kOptimizedModelFile);
+    // The first run optimizes the model, which takes several times its size
+    // in memory: not worth risking the app when the device is short
+    if (!QFile::exists(optimizedPath)) {
+        const int freeMb = availableMemoryMb();
+        const int neededMb = static_cast<int>(QFileInfo(dir.filePath(kModelFile)).size() /
+                                     (1024 * 1024)) *
+                        3 +
+                400;
+        if (freeMb >= 0 && freeMb < neededMb) {
+            kLogger.warning() << "Not enough memory to optimize the model:" << freeMb
+                              << "MB free," << neededMb << "MB needed";
+            m_error = QStringLiteral("Low memory");
+            return false;
+        }
+    }
     try {
         Ort::SessionOptions sessionOptions = StemSeparator::sessionOptions(options);
         if (QFile::exists(optimizedPath)) {

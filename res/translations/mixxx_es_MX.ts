@@ -2860,7 +2860,7 @@ trace    - Arriba + Perfilar mensajes</translation>
     <message>
         <location filename="../../src/controllers/controlpickermenu.cpp" line="706"/>
         <source>Create %1-beat loop with the current play position as loop end</source>
-        <translation>Crea un bucle de 1%-beat con la posición de reproducción actual como final del bucle</translation>
+        <translation>Crea un bucle de %1 tiempos con la posición de reproducción actual como final del bucle</translation>
     </message>
     <message>
         <location filename="../../src/controllers/controlpickermenu.cpp" line="711"/>

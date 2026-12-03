@@ -185,10 +185,10 @@ Item {
             Rectangle {
                 width: parent.width * 0.38
                 height: root.rowH
-                radius: Style.radiusControl
-                color: Style.raised
+                radius: height / 2
+                color: root.raw > 0 ? Style.okFill : "transparent"
                 border.width: 1
-                border.color: Style.buttonBorder
+                border.color: root.raw > 0 ? Style.ok : Style.buttonBorder
 
                 Text {
                     anchors.centerIn: parent
@@ -196,7 +196,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     fontSizeMode: Text.HorizontalFit
                     minimumPixelSize: 9
-                    color: root.raw > 0 ? Style.text : Style.textDim
+                    color: root.raw > 0 ? Style.ok : Style.textDim
                     font.family: Style.font
                     font.pixelSize: Style.textBody
                     font.capitalization: Font.AllUppercase
@@ -232,7 +232,7 @@ Item {
             font.capitalization: Font.AllUppercase
             font.weight: Style.weightStrong
             font.letterSpacing: 0.6
-            text: qsTr("CAPTURA")
+            text: qsTr("CAPTURA · SLOTS EN VIVO")
             elide: Text.ElideRight
         }
         CapturePads {

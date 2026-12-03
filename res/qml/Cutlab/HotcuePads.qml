@@ -208,18 +208,30 @@ Item {
                 // the deck is; a cue made here always gets its own color
                 // and name
                 property bool fresh: false
+                property bool held: false
                 onPressedDown: {
+                    pad.held = true;
                     if (!isSet) {
                         pad.fresh = true;
                         const drop = number === 3 ? root.dropSamples() : -1;
                         if (drop >= 0) {
+                            // Sets the cue on the drop and goes there, like a
+                            // tap on a cue that is set
                             position.value = drop;
+                            Qt.callLater(() => {
+                                if (pad.held) {
+                                    activate.value = 1;
+                                }
+                            });
                             return;
                         }
                     }
                     activate.value = 1;
                 }
-                onReleased: activate.value = 0
+                onReleased: {
+                    pad.held = false;
+                    activate.value = 0;
+                }
                 onPressAndHold: {
                     activate.value = 0;
                     if (isSet) {
