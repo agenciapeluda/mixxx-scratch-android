@@ -270,9 +270,31 @@ GridPanel {
             col: 3
             row: 2 + index
             look: (index === 1) === root.is45 ? "on" : ""
-            text: modelData + " RPM"
-            fontSize: 12
+            // 1.33.12: the prototype: the speed 13, "RPM" 8 grey, 3 apart
+            text: ""
             onClicked: root.setSpeed(index === 1)
+
+            Row {
+                anchors.centerIn: parent
+                spacing: 3
+
+                Text {
+                    anchors.baseline: rpmLabel.baseline
+                    color: parent.parent.look === "on" ? "#ffffff" : Style.text
+                    font.family: Style.font
+                    font.pixelSize: 13
+                    font.weight: Font.Medium
+                    text: parent.parent.modelData
+                }
+                Text {
+                    id: rpmLabel
+
+                    color: "#8b8fa8"
+                    font.family: Style.font
+                    font.pixelSize: 8
+                    text: "RPM"
+                }
+            }
         }
     }
     GridCell {

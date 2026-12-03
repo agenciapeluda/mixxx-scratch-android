@@ -29,6 +29,20 @@ Rectangle {
     readonly property var tracklist: sidebar ? sidebar.tracklist : null
     readonly property bool wide: width > height
     // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.12: the library on the grid of the prototype: left column
+    // 30 → 246, right 253 → 861, from 7 under the header to 7 above the
+    // bottom; tabs on the row of the lower pads (44)
+    // Off on the tablet (the library docked under the decks keeps its own)
+    property bool gridAllowed: true
+    readonly property bool grid: wide && !typing && gridAllowed
+    // 1.33.13 (prototype): the queue and the history are numbered, and the
+    // history has no suggestions
+    readonly property bool numbered: grid && page !== null && page !== undefined && page.showTracks === true && (page.queue === true || section === 4)
+    function g(v) {
+        return Math.round(v * root.dp);
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
+    // [AI-generated text, Claude (Anthropic) — start]
     // Cutlab 1.33.8: sideways the layout follows the grid of the main
     // screen, drawn for 891 dp wide (S23 Ultra); dp scales it to the screen
     readonly property real dp: wide ? width / 891 : 1
@@ -77,6 +91,32 @@ Rectangle {
         return url !== "" ? other : root.playingGroup;
     }
     property var suggestions: []
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.12: the lists and the sessions live in the left column
+    // (prototype); the right shows the tracks of the one picked. leftParents:
+    // the sidebar nodes whose children are listed on the left; leftPicked:
+    // the label of the one open
+    property var leftParents: []
+    property string leftPicked: ""
+    property real queueSeconds: 0
+    function openFirstChild() {
+        for (const parent of root.leftParents) {
+            if (root.sidebar.rowCount(parent) > 0) {
+                const child = root.sidebar.index(0, 0, parent);
+                root.leftPicked = root.labelOf(child);
+                root.openNode(child);
+                return;
+            }
+        }
+    }
+    function queueText() {
+        const minutes = Math.round(root.queueSeconds / 60);
+        if (minutes <= 0) {
+            return "";
+        }
+        return minutes >= 60 ? qsTr("%1 h %2 min").arg(Math.floor(minutes / 60)).arg(minutes % 60) : qsTr("%1 min").arg(minutes);
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
     property var folderRows: []
     property var genreRows: []
     // MicroSD cards and USB drives plugged in
@@ -144,7 +184,42 @@ Rectangle {
     signal autoDJRequested
     signal foldersRequested
 
-    color: Style.background
+    // 1.33.13 (grid): the header of the main screen stays in sight above the
+    // library (prototype): the top 56 is see-through
+    color: root.grid ? "transparent" : Style.background
+
+    // [AI-generated text, Claude (Anthropic) — start]
+    Rectangle {
+        visible: root.grid
+        y: root.g(56)
+        width: parent.width
+        height: parent.height - y
+        color: Style.background
+        // Taps on the library never fall through to the decks
+        MouseArea {
+            anchors.fill: parent
+        }
+    }
+    // The deck a track goes to: its header framed in its color
+    Item {
+        visible: root.grid
+        z: 20
+        x: root.defaultGroup() === "[Channel1]" ? root.g(30) : root.width - root.g(30 + 384)
+        width: root.g(384)
+        height: root.g(56)
+        clip: true
+
+        Rectangle {
+            y: -root.g(10)
+            width: parent.width
+            height: parent.height + root.g(10)
+            radius: root.g(9)
+            color: "transparent"
+            border.width: 2
+            border.color: Style.deckColor(root.defaultGroup())
+        }
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
 
     onVisibleChanged: {
         if (!visible) {
@@ -186,6 +261,7 @@ Rectangle {
         root.genreRows = Mixxx.Cutlab.genres();
         root.volumes = Mixxx.Cutlab.storageVolumes();
         queueCount.count = Mixxx.Cutlab.queueCount();
+        root.queueSeconds = Mixxx.Cutlab.queueSeconds();
         root.focusColumn = 1;
         if (root.pages.length === 0) {
             root.pickSource(root.sourceRows[0]);
@@ -298,6 +374,12 @@ Rectangle {
                 .map(name => root.featureIndex(name))
                 .filter(index => index !== null);
             root.push({title: row.name, parents: parents, node: null, showTracks: false});
+            // 1.33.12: on the left, and the first list opens on the right
+            root.leftParents = parents;
+            root.leftPicked = "";
+            if (root.wide) {
+                Qt.callLater(root.openFirstChild);
+            }
             break;
         }
         case "queue":
@@ -308,6 +390,11 @@ Rectangle {
             root.section = 4;
             const history = root.featureIndex("history");
             root.push({title: row.name, parents: history ? [history] : [], node: null, showTracks: false});
+            root.leftParents = history ? [history] : [];
+            root.leftPicked = "";
+            if (root.wide) {
+                Qt.callLater(root.openFirstChild);
+            }
             break;
         }
         }
@@ -372,6 +459,15 @@ Rectangle {
         }
         return "[Channel1]";
     }
+    // [AI-generated text, Claude (Anthropic) — start]
+    // 1.33.13: AUTO DJ lit and the "SIGUE" row of the queue
+    Mixxx.ControlProxy {
+        id: autoDjOn
+
+        group: "[AutoDJ]"
+        key: "enabled"
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
     Mixxx.ControlProxy {
         id: crossfader
 
@@ -857,8 +953,9 @@ Rectangle {
         id: topBar
 
         width: parent.width
-        height: root.typing ? 0 : (root.wide ? Math.round(48 * root.dp) : Math.round(68 * root.u))
-        visible: height > 0
+        height: root.typing ? 0 : (root.wide ? Math.round(56 * root.dp) : Math.round(68 * root.u))
+        // 1.33.13: in the grid the header of the decks shows through
+        visible: height > 0 && !root.grid
         clip: true
         color: root.wide ? Style.panel : Style.background
 
@@ -1019,17 +1116,23 @@ Rectangle {
         id: sourcesPane
 
         anchors.top: topBar.bottom
-        anchors.bottom: hints.top
+        anchors.topMargin: root.grid ? root.g(7) : 0
+        anchors.bottom: root.grid ? parent.bottom : hints.top
+        anchors.bottomMargin: root.grid ? root.g(7) : 0
+        x: root.grid ? root.g(30) : 0
         // Cutlab 1.33.8: the column of the grid (216 dp); gone while typing
         width: root.wide && !root.typing ? Math.round(216 * root.dp) : 0
         visible: root.wide && root.source === 0 && !root.typing
-        color: Style.panelDark
+        // 1.33.12: the panel is only the list part (the tabs sit apart)
+        color: "transparent"
 
         Rectangle {
-            anchors.right: parent.right
-            width: 1
-            height: parent.height
-            color: Qt.rgba(1, 1, 1, 0.07)
+            id: sourcesPanel
+
+            width: parent.width
+            height: parent.height - tabBar.height - root.g(7)
+            radius: root.g(9)
+            color: Style.panel
         }
 
         ListView {
@@ -1038,9 +1141,8 @@ Rectangle {
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.bottom: tabBar.top
-            anchors.margins: Math.round(8 * root.dp)
-            anchors.rightMargin: Math.round(8 * root.dp) + 1
+            anchors.bottom: sourcesPanel.bottom
+            anchors.margins: root.g(6)
             clip: true
             boundsBehavior: Flickable.StopAtBounds
             // Cutlab 1.33.8: the folders tab lists folders, genres and
@@ -1210,56 +1312,242 @@ Rectangle {
         // the sessions open on the right, as before; the queue has its
         // count and its buttons here
         // [AI-generated text, Claude (Anthropic) — end]
-        Column {
+        // [AI-generated text, Claude (Anthropic) — start]
+        // Cutlab 1.33.12: LISTAS and HISTORIAL list their lists / sessions
+        // here, like the prototype (heads 9 bold, rows of 36 / 38 with the
+        // icon, the one open on #262842); COLA has its summary and buttons
+        Flickable {
+            id: leftLists
+
             anchors.top: parent.top
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.margins: Math.round(10 * root.dp)
-            spacing: Math.round(8 * root.dp)
+            anchors.bottom: sourcesPanel.bottom
+            anchors.margins: root.g(6)
             visible: root.tab !== 0
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            contentHeight: leftColumn.height + 24
 
-            Text {
-                width: parent.width
-                color: Style.textSecondary
-                font.family: Style.font
-                font.weight: Style.weightStrong
-                font.pixelSize: root.fs(11)
-                font.letterSpacing: 0.7
-                text: root.tab === 1 ? qsTr("TUS LISTAS") : root.tab === 2 ? qsTr("COLA · %1 TEMAS").arg(queueCount.count) : qsTr("HISTORIAL")
-            }
-            Text {
-                width: parent.width
-                wrapMode: Text.WordWrap
-                color: Style.text
-                font.family: Style.font
-                font.pixelSize: root.fs(13)
-                text: root.tab === 1 ? qsTr("Playlists, cajas y lo que trajiste de rekordbox o Engine. Tocá una a la derecha para ver sus temas.")
-                    : root.tab === 2 ? qsTr("Lo que sigue, en orden. Auto DJ la toca sola.")
-                    : qsTr("Tus sesiones, de la más nueva a la más vieja.")
-            }
-            CLButton {
-                visible: root.tab === 2
-                width: parent.width
-                height: Math.round(40 * root.dp)
-                radius: Math.round(8 * root.dp)
-                icon: "autodj"
-                iconSize: Math.round(16 * root.dp)
-                fontSize: root.fs(13)
-                text: qsTr("Auto DJ")
-                onClicked: root.autoDJRequested()
-            }
-            CLButton {
-                visible: root.tab === 2
-                width: parent.width
-                height: Math.round(40 * root.dp)
-                radius: Math.round(8 * root.dp)
-                icon: "queue"
-                iconSize: Math.round(16 * root.dp)
-                fontSize: root.fs(13)
-                text: qsTr("Llenar la cola")
-                onClicked: root.fillQueue()
+            Column {
+                id: leftColumn
+
+                width: leftLists.width
+
+                // + LISTA · + CAJA
+                Row {
+                    visible: root.tab === 1
+                    width: parent.width
+                    height: visible ? 36 : 0
+                    spacing: 6
+                    topPadding: 2
+
+                    Repeater {
+                        model: [["LISTA", "playlist"], ["CAJA", "crate"]]
+
+                        CLButton {
+                            required property var modelData
+
+                            width: (leftColumn.width - 6) / 2
+                            height: 30
+                            icon: "plus"
+                            iconSize: 13
+                            fontSize: 10
+                            fontWeight: Font.Bold
+                            text: modelData[0]
+                            onClicked: {
+                                root.knobMenu = false;
+                                root.newList(modelData[1], "");
+                            }
+                        }
+                    }
+                }
+                Repeater {
+                    model: root.tab === 1 || root.tab === 3 ? root.leftParents : []
+
+                    Column {
+                        id: leftSection
+
+                        required property var modelData
+
+                        width: leftColumn.width
+
+                        Text {
+                            leftPadding: 8
+                            topPadding: 8
+                            bottomPadding: 4
+                            color: "#7c7f98"
+                            font.family: Style.font
+                            font.pixelSize: 9
+                            font.weight: Font.Bold
+                            font.letterSpacing: 0.8
+                            text: root.labelOf(leftSection.modelData).toUpperCase()
+                        }
+                        Repeater {
+                            model: DelegateModel {
+                                id: leftChildren
+
+                                model: root.sidebar
+                                rootIndex: leftSection.modelData
+
+                                delegate: Rectangle {
+                                    id: leftRow
+
+                                    required property int index
+                                    required property var model
+                                    readonly property string label: model.label !== undefined ? model.label : (model.display || "")
+                                    readonly property bool picked: root.leftPicked === label && root.page && root.page.showTracks
+
+                                    width: leftColumn.width
+                                    height: root.tab === 3 ? 38 : 36
+                                    radius: 7
+                                    color: picked ? "#262842" : "transparent"
+
+                                    Image {
+                                        x: 8
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        width: 15
+                                        height: 15
+                                        opacity: 0.6
+                                        source: root.tab === 3 ? "icons/history.svg" : "icons/list.svg"
+                                        sourceSize.width: 30
+                                        sourceSize.height: 30
+                                    }
+                                    Text {
+                                        x: 31
+                                        width: parent.width - 39
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        color: leftRow.picked ? "#ffffff" : "#c9cbe0"
+                                        elide: Text.ElideRight
+                                        wrapMode: Text.Wrap
+                                        maximumLineCount: 2
+                                        lineHeight: 1.15
+                                        font.family: Style.font
+                                        font.pixelSize: 11.5
+                                        font.weight: Font.Medium
+                                        text: leftRow.label
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        onClicked: {
+                                            root.leftPicked = leftRow.label;
+                                            // Back to the base page, then the list
+                                            if (root.pages.length > 1) {
+                                                root.pages = root.pages.slice(0, 1);
+                                            }
+                                            root.openNode(leftChildren.modelIndex(leftRow.index));
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // COLA: the head, N temas big, the length, the three buttons
+                Column {
+                    visible: root.tab === 2
+                    width: parent.width
+                    spacing: 0
+
+                    Text {
+                        leftPadding: 8
+                        topPadding: 8
+                        bottomPadding: 4
+                        color: "#7c7f98"
+                        font.family: Style.font
+                        font.pixelSize: 9
+                        font.weight: Font.Bold
+                        font.letterSpacing: 0.8
+                        text: qsTr("COLA")
+                    }
+                    Text {
+                        leftPadding: 8
+                        color: "#ffffff"
+                        font.family: Style.font
+                        font.pixelSize: 22
+                        font.weight: Font.ExtraBold
+                        text: queueCount.count === 1 ? qsTr("1 tema") : qsTr("%1 temas").arg(queueCount.count)
+                    }
+                    Text {
+                        width: parent.width
+                        leftPadding: 8
+                        topPadding: 3
+                        bottomPadding: 10
+                        wrapMode: Text.Wrap
+                        color: "#8b8da6"
+                        font.family: Style.font
+                        font.pixelSize: 11
+                        font.weight: Font.Medium
+                        text: (root.queueText() !== "" ? root.queueText() + " · " : "") + qsTr("sigue después de lo que suena")
+                    }
+                    Column {
+                        x: 2
+                        width: parent.width - 4
+                        spacing: 7
+
+                        CLButton {
+                            width: parent.width
+                            height: 44
+                            icon: "autodj"
+                            iconSize: 15
+                            fontSize: 12
+                            fontWeight: Font.Bold
+                            text: qsTr("AUTO DJ")
+                            // 1.33.13: lit while it plays (prototype)
+                            lit: autoDjOn.value > 0
+                            onClicked: root.autoDJRequested()
+                        }
+                        CLButton {
+                            width: parent.width
+                            height: 44
+                            icon: "queue"
+                            iconSize: 15
+                            fontSize: 12
+                            fontWeight: Font.Bold
+                            text: qsTr("LLENAR CON LO QUE PEGA")
+                            onClicked: root.fillQueue()
+                        }
+                        CLButton {
+                            width: parent.width
+                            height: 44
+                            fontSize: 12
+                            fontWeight: Font.Bold
+                            textColor: Style.danger
+                            borderColor: Qt.rgba(0.878, 0.282, 0.361, 0.33)
+                            text: qsTr("VACIAR LA COLA")
+                            enabled: queueCount.count > 0
+                            opacity: enabled ? 1 : 0.4
+                            onClicked: {
+                                Mixxx.Cutlab.clearQueue();
+                                queueCount.count = Mixxx.Cutlab.queueCount();
+                                root.queueSeconds = Mixxx.Cutlab.queueSeconds();
+                                root.refreshQuery();
+                            }
+                        }
+                    }
+                }
             }
         }
+        // Fade at the foot of the column (#0e0f1a)
+        Rectangle {
+            visible: leftLists.visible
+            anchors.left: leftLists.left
+            anchors.right: leftLists.right
+            anchors.bottom: leftLists.bottom
+            height: 22
+            gradient: Gradient {
+                GradientStop {
+                    position: 0
+                    color: "#000e0f1a"
+                }
+                GradientStop {
+                    position: 1
+                    color: "#0e0f1a"
+                }
+            }
+        }
+        // [AI-generated text, Claude (Anthropic) — end]
 
         // Cutlab 1.33.8: the four tabs, on the row of the lower pads
         Row {
@@ -1268,28 +1556,60 @@ Rectangle {
             anchors.bottom: parent.bottom
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.margins: Math.round(6 * root.dp)
-            anchors.rightMargin: Math.round(6 * root.dp) + 1
-            height: Math.round(44 * root.dp)
-            spacing: Math.round(4 * root.dp)
+            height: root.g(44)
+            spacing: root.g(7)
 
             Repeater {
-                model: [qsTr("CARPETAS"), qsTr("LISTAS"), qsTr("COLA"), qsTr("HISTORIAL")]
+                model: [[qsTr("CARPETAS"), "folder"], [qsTr("LISTAS"), "list"], [qsTr("COLA"), "queue"], [qsTr("HISTORIAL"), "history"]]
 
-                CLButton {
-                    required property string modelData
+                // [AI-generated text, Claude (Anthropic) — start]
+                // 1.33.12: the tabs of the prototype: icon 15 over the name
+                // 8 heavy; the open one tinted #8f84f5 (fill 20 %, border
+                // and text)
+                Rectangle {
+                    id: tabButton
+
+                    required property var modelData
                     required property int index
+                    readonly property bool on: root.tab === index
 
                     width: (tabBar.width - 3 * tabBar.spacing) / 4
                     height: tabBar.height
-                    radius: Math.round(8 * root.dp)
-                    highlighted: root.tab === index
-                    fillColor: root.tab === index ? Style.neutralDark : Style.raised
-                    fontSize: root.fs(index === 3 ? 9 : 10)
-                    fontWeight: Style.weightBold
-                    text: index === 2 && queueCount.count > 0 ? modelData + " " + queueCount.count : modelData
-                    onClicked: root.pickTab(index)
+                    radius: root.g(9)
+                    scale: tabTouch.pressed ? 0.96 : 1
+                    color: on ? Qt.rgba(0.561, 0.518, 0.961, 0.2) : Style.button
+                    border.width: 1
+                    border.color: on ? "#8f84f5" : Style.buttonBorder
+
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: 3
+
+                        Image {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: 15
+                            height: 15
+                            source: tabButton.on ? `icons/${tabButton.modelData[1]}_lit.svg` : `icons/${tabButton.modelData[1]}.svg`
+                            sourceSize.width: 30
+                            sourceSize.height: 30
+                        }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            color: tabButton.on ? "#8f84f5" : Style.text
+                            font.family: Style.font
+                            font.pixelSize: 8
+                            font.weight: Font.ExtraBold
+                            text: tabButton.index === 2 && queueCount.count > 0 ? tabButton.modelData[0] + " " + queueCount.count : tabButton.modelData[0]
+                        }
+                    }
+                    MouseArea {
+                        id: tabTouch
+
+                        anchors.fill: parent
+                        onClicked: root.pickTab(tabButton.index)
+                    }
                 }
+                // [AI-generated text, Claude (Anthropic) — end]
             }
         }
     }
@@ -1299,11 +1619,14 @@ Rectangle {
         id: mainPane
 
         anchors.top: topBar.bottom
-        anchors.bottom: root.wide ? hints.top : loadBar.top
+        anchors.topMargin: root.grid ? root.g(7) : 0
+        anchors.bottom: root.wide ? (root.grid ? parent.bottom : hints.top) : loadBar.top
         // Cutlab 1.33.8: typing, the results stay above the keyboard
-        anchors.bottomMargin: root.typing ? root.keyboardOverlap : 0
+        anchors.bottomMargin: root.typing ? root.keyboardOverlap : (root.grid ? root.g(7) : 0)
         anchors.left: sourcesPane.right
+        anchors.leftMargin: root.grid ? root.g(7) : 0
         anchors.right: parent.right
+        anchors.rightMargin: root.grid ? root.g(30) : 0
         visible: root.source === 0
 
         // Upright: the sections as chips
@@ -1363,25 +1686,27 @@ Rectangle {
 
             anchors.top: chipRow.bottom
             width: parent.width
-            height: root.wide ? Math.round(54 * root.dp) : 44
+            height: root.grid ? root.g(40) : (root.wide ? Math.round(54 * root.dp) : 44)
 
             Rectangle {
                 id: searchBox
 
                 visible: root.wide || root.searchOpen
-                x: Math.round(14 * root.u)
+                x: root.grid ? 0 : Math.round(14 * root.u)
                 anchors.verticalCenter: parent.verticalCenter
-                width: root.wide ? parent.width - x - targetPicker.width - compatButton.width - orderButton.width - Math.round(40 * root.u) : parent.width - 24
-                height: Math.round(40 * root.u)
-                radius: Math.round(10 * root.u)
+                width: root.grid ? parent.width - root.g(84 + 76 + 92 + 66 + 4 * 7) : (root.wide ? parent.width - x - targetPicker.width - compatButton.width - orderButton.width - Math.round(40 * root.u) : parent.width - 24)
+                height: root.grid ? parent.height : Math.round(40 * root.u)
+                radius: root.grid ? root.g(9) : Math.round(10 * root.u)
                 color: Style.raised
+                border.width: root.grid ? 1 : 0
+                border.color: Style.buttonBorder
 
                 Image {
                     id: searchIcon
 
-                    x: Math.round(12 * root.u)
+                    x: root.grid ? 12 : Math.round(12 * root.u)
                     anchors.verticalCenter: parent.verticalCenter
-                    width: Math.round(16 * root.u)
+                    width: root.grid ? 15 : Math.round(16 * root.u)
                     height: width
                     source: "icons/search.svg"
                     sourceSize.width: 32
@@ -1404,15 +1729,15 @@ Rectangle {
                     }
 
                     anchors.left: searchIcon.right
-                    anchors.leftMargin: Math.round(8 * root.u)
+                    anchors.leftMargin: root.grid ? 9 : Math.round(8 * root.u)
                     anchors.right: scopeChip.visible ? scopeChip.left : (clearSearch.visible ? clearSearch.left : parent.right)
                     anchors.rightMargin: Math.round(8 * root.u)
                     anchors.verticalCenter: parent.verticalCenter
                     color: Style.text
                     font.family: Style.font
-                    font.pixelSize: root.fs(14)
+                    font.pixelSize: root.grid ? 12.5 : root.fs(14)
                     placeholderText: root.searchAll ? qsTr("Buscar en toda tu música") : qsTr("Buscar en %1").arg(root.page ? root.page.title : qsTr("tu música"))
-                    placeholderTextColor: Style.textSecondary
+                    placeholderTextColor: root.grid ? "#7c7f98" : Style.textSecondary
                     inputMethodHints: Qt.ImhNoPredictiveText
                     background: Item {
                     }
@@ -1484,7 +1809,7 @@ Rectangle {
             Item {
                 id: targetPicker
 
-                visible: root.wide
+                visible: root.wide && !root.grid
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.right: compatButton.left
                 anchors.rightMargin: Math.round(8 * root.u)
@@ -1551,7 +1876,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.right: root.wide ? orderButton.left : undefined
                 anchors.rightMargin: Math.round(8 * root.u)
-                visible: root.wide || !root.searchOpen
+                visible: !root.grid && (root.wide || !root.searchOpen)
                 x: 12
                 // Narrow, up to the order button
                 // 1.32.8: from the measured text, not from the label (whose
@@ -1603,7 +1928,7 @@ Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
                 anchors.right: root.wide ? parent.right : searchToggle.left
                 anchors.rightMargin: root.wide ? Math.round(14 * root.u) : 4
-                visible: root.wide || !root.searchOpen
+                visible: !root.grid && (root.wide || !root.searchOpen)
                 width: orderText.implicitWidth + Math.round(28 * root.u)
                 height: compatButton.height
                 radius: height / 2
@@ -1622,6 +1947,158 @@ Rectangle {
                 }
                 onClicked: sortMenu.popup(orderButton, 0, orderButton.height + 4)
             }
+            // [AI-generated text, Claude (Anthropic) — start]
+            // Cutlab 1.33.12 (grid): the row of the prototype after the
+            // search: CARGAR EN A | B (84), COMPAT. (76), ORDEN (92) and the
+            // tracks without analysis (66), 7 apart
+            Row {
+                visible: root.grid
+                anchors.right: parent.right
+                height: parent.height
+                spacing: root.g(7)
+
+                Rectangle {
+                    width: root.g(84)
+                    height: parent.height
+                    radius: root.g(9)
+                    color: Style.button
+                    border.width: 1
+                    border.color: Style.buttonBorder
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        y: 4
+                        color: "#8b8da6"
+                        font.family: Style.font
+                        font.pixelSize: 7.5
+                        font.weight: Font.Bold
+                        font.letterSpacing: 0.45
+                        text: qsTr("CARGAR EN")
+                    }
+                    Row {
+                        x: 4
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 4
+                        width: parent.width - 8
+                        height: 20
+                        spacing: 4
+
+                        Repeater {
+                            model: ["[Channel1]", "[Channel2]"]
+
+                            Rectangle {
+                                required property string modelData
+                                readonly property bool on: root.defaultGroup() === modelData
+
+                                width: (parent.width - 4) / 2
+                                height: parent.height
+                                radius: 5
+                                color: on ? (modelData === "[Channel1]" ? "#8f84f5" : "#45bfd4") : "#22243a"
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    color: parent.on ? "#14152a" : "#8b8da6"
+                                    font.family: Style.font
+                                    font.pixelSize: 11
+                                    font.weight: Font.ExtraBold
+                                    text: Style.deckLetter(parent.modelData)
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    onClicked: {
+                                        root.targetGroup = parent.modelData;
+                                        root.refreshSuggestions();
+                                        if (root.compatible) {
+                                            root.freezeCompatible();
+                                            root.applySearch();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                CLButton {
+                    width: root.g(76)
+                    height: parent.height
+                    radius: root.g(9)
+                    fontSize: 10.5
+                    fontWeight: Font.Bold
+                    text: qsTr("COMPAT.")
+                    highlighted: root.compatible
+                    lit: root.compatible
+                    litColor: "#ffffff"
+                    fillColor: root.compatible ? Style.neutral : Style.button
+                    textColor: root.compatible ? "#14152a" : Style.text
+                    onClicked: {
+                        if (!root.compatible) {
+                            root.freezeCompatible();
+                        }
+                        root.compatible = !root.compatible;
+                        root.applySearch();
+                    }
+                }
+                CLButton {
+                    id: gridOrder
+
+                    width: root.g(92)
+                    height: parent.height
+                    radius: root.g(9)
+                    onClicked: sortMenu.popup(gridOrder, 0, gridOrder.height + 4)
+
+                    Column {
+                        anchors.centerIn: parent
+
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            color: "#8b8da6"
+                            font.family: Style.font
+                            font.pixelSize: 8
+                            font.weight: Font.Bold
+                            text: qsTr("ORDEN")
+                        }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            color: Style.text
+                            font.family: Style.font
+                            font.pixelSize: 11
+                            font.weight: Font.Bold
+                            text: root.sortNames[root.sortId].toUpperCase() + (root.sortAscending ? " ↑" : " ↓")
+                        }
+                    }
+                }
+                CLButton {
+                    width: root.g(66)
+                    height: parent.height
+                    radius: root.g(9)
+                    onClicked: {
+                        Mixxx.Cutlab.analyzeMissing();
+                        root.missing = Mixxx.Cutlab.missingAnalysis();
+                    }
+
+                    Column {
+                        anchors.centerIn: parent
+
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            color: root.missing + root.failedAnalysis > 0 ? "#f0a030" : Style.ok
+                            font.family: Style.font
+                            font.pixelSize: 12
+                            font.weight: Font.ExtraBold
+                            text: root.missing + root.failedAnalysis > 0 ? String(root.missing + root.failedAnalysis) : "✓"
+                        }
+                        Text {
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            color: "#8b8da6"
+                            font.family: Style.font
+                            font.pixelSize: 7
+                            font.weight: Font.Bold
+                            text: root.missing + root.failedAnalysis > 0 ? qsTr("SIN ANALIZAR") : qsTr("ANALIZADO")
+                        }
+                    }
+                }
+            }
+            // [AI-generated text, Claude (Anthropic) — end]
             CLButton {
                 id: searchToggle
 
@@ -1649,7 +2126,7 @@ Rectangle {
                 width: parent.width
                 height: 1
                 color: Qt.rgba(1, 1, 1, 0.07)
-                visible: root.wide
+                visible: root.wide && !root.grid
             }
         }
 
@@ -1659,14 +2136,126 @@ Rectangle {
 
             anchors.top: searchRow.bottom
             width: parent.width
-            height: !root.typing && root.suggestions.length > 0 && root.page && root.page.showTracks && (root.wide || root.focusSuggestions)
-                ? suggestionHeader.height + Math.round(52 * root.u) + Math.round(26 * root.u) : 0
+            readonly property bool queueRow: root.grid && !root.typing && root.page && root.page.queue === true
+            height: queueRow ? root.g(7 + 44) : !root.typing && root.suggestions.length > 0 && root.page && root.page.showTracks && !root.page.queue && !(root.grid && root.section === 4) && (root.wide || root.focusSuggestions)
+                ? (root.grid ? root.g(7 + 44) : suggestionHeader.height + Math.round(52 * root.u) + Math.round(26 * root.u)) : 0
             visible: height > 0
             clip: true
 
+            // [AI-generated text, Claude (Anthropic) — start]
+            // Cutlab 1.33.13 (grid, COLA): instead of the suggestions, the
+            // track that comes next (prototype "SIGUE")
+            Rectangle {
+                id: nextRow
+
+                readonly property var next: suggestionStrip.queueRow && trackView.count > 0 && root.tracklist ? root.tracklist.getTrack(0) : null
+
+                visible: suggestionStrip.queueRow
+                y: root.g(7)
+                width: parent.width
+                height: root.g(44)
+                radius: root.g(9)
+                color: "#0e0f1a"
+                border.width: 1
+                border.color: "#262842"
+
+                Row {
+                    x: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 10
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: "#ffffff"
+                        font.family: Style.font
+                        font.pixelSize: 11.5
+                        font.weight: Font.ExtraBold
+                        text: qsTr("SIGUE")
+                    }
+                    Rectangle {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 26
+                        height: 26
+                        radius: 4
+                        color: "#22243a"
+                        clip: true
+
+                        Image {
+                            anchors.fill: parent
+                            fillMode: Image.PreserveAspectCrop
+                            source: nextRow.next ? nextRow.next.coverArtUrl : ""
+                            visible: status === Image.Ready
+                        }
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Math.max(0, nextRow.width - 12 - 10 - 26 - 10 - 40 - nextWhere.implicitWidth - 24 - 12)
+                        elide: Text.ElideRight
+                        color: "#c9cbe0"
+                        font.family: Style.font
+                        font.pixelSize: 11.5
+                        textFormat: Text.StyledText
+                        text: nextRow.next ? "<b><font color=\"#ffffff\">" + nextRow.next.title + "</font></b> · " + nextRow.next.artist : qsTr("La cola está vacía")
+                    }
+                }
+                Text {
+                    id: nextWhere
+
+                    anchors.right: parent.right
+                    anchors.rightMargin: 12
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: "#8b8da6"
+                    font.family: Style.font
+                    font.pixelSize: 11.5
+                    text: qsTr("entra en %1 cuando termine %2").arg(Style.deckLetter(root.defaultGroup())).arg(Style.deckLetter(root.versusGroup)) + (autoDjOn.value > 0 ? " · AUTO DJ" : "")
+                }
+            }
+            // Cutlab 1.33.12 (grid): the label cell of the prototype (a pad
+            // wide, tinted in the color of the deck it loads to)
+            Rectangle {
+                visible: root.grid && !suggestionStrip.queueRow
+                y: root.g(7)
+                width: root.g(77)
+                height: root.g(44)
+                radius: root.g(9)
+                readonly property color deck: Style.deckColor(root.defaultGroup())
+                color: Qt.rgba(deck.r, deck.g, deck.b, 0.13)
+                border.width: 1
+                border.color: Qt.rgba(deck.r, deck.g, deck.b, 0.4)
+
+                Column {
+                    x: 8
+                    anchors.verticalCenter: parent.verticalCenter
+
+                    Text {
+                        color: "#8b8da6"
+                        font.family: Style.font
+                        font.pixelSize: 8.5
+                        font.weight: Font.Bold
+                        font.letterSpacing: 0.5
+                        text: qsTr("SUGERIDOS")
+                    }
+                    Text {
+                        color: root.defaultGroup() === "[Channel1]" ? "#8f84f5" : "#45bfd4"
+                        font.family: Style.font
+                        font.pixelSize: 11
+                        font.weight: Font.ExtraBold
+                        text: qsTr("PARA %1").arg(Style.deckLetter(root.defaultGroup()))
+                    }
+                    Text {
+                        color: "#8b8da6"
+                        font.family: Style.font
+                        font.pixelSize: 8.5
+                        font.weight: Font.DemiBold
+                        text: qsTr("pegan con %1").arg(Style.deckLetter(root.versusGroup))
+                    }
+                }
+            }
+            // [AI-generated text, Claude (Anthropic) — end]
             Row {
                 id: suggestionHeader
 
+                visible: !root.grid
                 x: Math.round(14 * root.u)
                 y: Math.round(10 * root.u)
                 spacing: Math.round(8 * root.u)
@@ -1723,13 +2312,15 @@ Rectangle {
             ListView {
                 id: suggestionView
 
-                anchors.top: suggestionHeader.bottom
-                anchors.topMargin: Math.round(6 * root.u)
-                x: Math.round(14 * root.u)
-                width: parent.width - 2 * x
-                height: Math.round(52 * root.u)
+                visible: !suggestionStrip.queueRow
+
+                // 1.33.12 (grid): three cards after the label cell
+                y: root.grid ? root.g(7) : suggestionHeader.y + suggestionHeader.height + Math.round(6 * root.u)
+                x: root.grid ? root.g(77 + 7) : Math.round(14 * root.u)
+                width: root.grid ? parent.width - x : parent.width - 2 * x
+                height: root.grid ? root.g(44) : Math.round(52 * root.u)
                 orientation: ListView.Horizontal
-                spacing: Math.round(8 * root.u)
+                spacing: root.grid ? root.g(7) : Math.round(8 * root.u)
                 clip: true
                 model: root.suggestions
 
@@ -1740,21 +2331,21 @@ Rectangle {
                     required property int index
                     readonly property bool picked: root.focusSuggestions && root.selectedSuggestion === index
 
-                    width: root.wide ? (suggestionView.width - 3 * suggestionView.spacing) / 4 : 220
+                    width: root.grid ? (suggestionView.width - 2 * suggestionView.spacing) / 3 : (root.wide ? (suggestionView.width - 3 * suggestionView.spacing) / 4 : 220)
                     height: suggestionView.height
-                    radius: Math.round(10 * root.u)
-                    color: picked ? Style.track : Style.panel
+                    radius: root.grid ? root.g(9) : Math.round(10 * root.u)
+                    color: root.grid ? (picked ? Style.buttonPressed : Style.button) : (picked ? Style.track : Style.panel)
                     border.width: picked ? 2 : 1
-                    border.color: picked ? Style.neutral : Qt.rgba(0.55, 0.52, 1, 0.25)
+                    border.color: picked ? Style.neutral : (root.grid ? Style.buttonBorder : Qt.rgba(0.55, 0.52, 1, 0.25))
 
                     Rectangle {
                         id: sugCover
 
-                        x: Math.round(8 * root.u)
+                        x: root.grid ? 8 : Math.round(8 * root.u)
                         anchors.verticalCenter: parent.verticalCenter
-                        width: Math.round(36 * root.u)
+                        width: root.grid ? 30 : Math.round(36 * root.u)
                         height: width
-                        radius: Math.round(6 * root.u)
+                        radius: root.grid ? 4 : Math.round(6 * root.u)
                         color: Style.buttonPressed
                     }
                     Column {
@@ -1769,16 +2360,16 @@ Rectangle {
                             elide: Text.ElideRight
                             color: Style.text
                             font.family: Style.font
-                            font.weight: Style.weightStrong
-                            font.pixelSize: root.fs(13)
+                            font.weight: root.grid ? Font.Bold : Style.weightStrong
+                            font.pixelSize: root.grid ? 12 : root.fs(13)
                             text: suggestion.modelData.title
                         }
                         Text {
                             width: parent.width
                             elide: Text.ElideRight
-                            color: Style.textSecondary
+                            color: root.grid ? "#8b8da6" : Style.textSecondary
                             font.family: Style.font
-                            font.pixelSize: root.fs(11)
+                            font.pixelSize: root.grid ? 9.5 : root.fs(11)
                             text: suggestion.modelData.why || suggestion.modelData.artist
                         }
                     }
@@ -1789,9 +2380,9 @@ Rectangle {
                         anchors.rightMargin: Math.round(8 * root.u)
                         anchors.verticalCenter: parent.verticalCenter
                         color: Style.text
-                        font.family: Style.mono
+                        font.family: root.grid ? Style.font : Style.mono
                         font.weight: Style.weightBold
-                        font.pixelSize: root.fs(12)
+                        font.pixelSize: root.grid ? 12 : root.fs(12)
                         text: suggestion.modelData.bpm > 0 ? suggestion.modelData.bpm.toFixed(1) : ""
                     }
                     MouseArea {
@@ -1805,6 +2396,7 @@ Rectangle {
                 width: parent.width
                 height: 1
                 color: Qt.rgba(1, 1, 1, 0.07)
+                visible: !root.grid
             }
         }
 
@@ -1813,44 +2405,69 @@ Rectangle {
             id: tableHeader
 
             anchors.top: suggestionStrip.bottom
+            // 1.33.12 (grid): the list is a panel 7 under the suggestions
+            anchors.topMargin: root.grid ? root.g(7) : 0
             width: parent.width
-            height: root.wide && !root.typing && root.page && root.page.showTracks ? Math.round(28 * root.u) : 0
+            height: root.wide && !root.typing && root.page && root.page.showTracks ? (root.grid ? 24 : Math.round(28 * root.u)) : 0
             visible: height > 0
 
+            // [AI-generated text, Claude (Anthropic) — start]
+            // Cutlab 1.33.12: the panel of the list (#0e0f1a, radius 9) from
+            // this header to the bottom; the header 24 with its line
+            Rectangle {
+                visible: root.grid
+                z: -1
+                width: parent.width
+                height: mainPane.height - tableHeader.y
+                radius: root.g(9)
+                color: Style.panel
+            }
+            Rectangle {
+                visible: root.grid
+                anchors.bottom: parent.bottom
+                width: parent.width
+                height: 1
+                color: "#1d1f30"
+            }
+            // [AI-generated text, Claude (Anthropic) — end]
             Text {
-                x: Math.round(14 * root.u) + Math.round(8 * root.u) + Math.round(44 * root.u) + Math.round(12 * root.u)
+                x: root.grid ? (root.numbered ? 22 : 0) + 10 + 30 + 10 : Math.round(14 * root.u) + Math.round(8 * root.u) + Math.round(44 * root.u) + Math.round(12 * root.u)
+                width: root.grid ? parent.width - x - 236 : implicitWidth
+                elide: Text.ElideRight
                 anchors.verticalCenter: parent.verticalCenter
-                color: Style.textSecondary
+                color: root.grid ? "#7c7f98" : Style.textSecondary
                 font.family: Style.font
-                font.weight: Style.weightStrong
-                font.pixelSize: root.fs(11)
-                font.letterSpacing: 0.5
-                text: qsTr("TEMA")
+                font.weight: root.grid ? Font.Bold : Style.weightStrong
+                font.pixelSize: root.grid ? 8.5 : root.fs(11)
+                font.letterSpacing: root.grid ? 0.7 : 0.5
+                textFormat: root.grid ? Text.StyledText : Text.PlainText
+                text: root.grid && root.page ? root.page.title.toUpperCase() + (trackView.count > 0 ? " <font color=\"#55586e\">· " + qsTr("%1 temas").arg(trackView.count) + "</font>" : "") : qsTr("TEMA")
             }
             Row {
                 anchors.right: parent.right
-                anchors.rightMargin: Math.round(16 * root.u)
+                anchors.rightMargin: root.grid ? 10 : Math.round(16 * root.u)
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: Math.round(12 * root.u)
+                spacing: root.grid ? 0 : Math.round(12 * root.u)
 
                 Repeater {
                     model: [
-                        {t: qsTr("BPM"), w: 64, right: true},
-                        {t: qsTr("TON."), w: 46, right: false},
-                        {t: qsTr("DUR."), w: 56, right: true},
-                        {t: qsTr("CON %1").arg(Style.deckLetter(root.versusGroup)), w: 150, right: false}
+                        {t: qsTr("BPM"), w: 64, g: 44, right: true},
+                        {t: qsTr("TON."), w: 46, g: 40, right: false},
+                        {t: qsTr("DUR."), w: 56, g: 38, right: true},
+                        {t: qsTr("CON %1").arg(Style.deckLetter(root.versusGroup)), w: 150, g: 104, right: false}
                     ]
 
                     Text {
                         required property var modelData
 
-                        width: Math.round(modelData.w * root.u)
-                        horizontalAlignment: modelData.right ? Text.AlignRight : Text.AlignLeft
-                        color: Style.textSecondary
+                        width: root.grid ? modelData.g : Math.round(modelData.w * root.u)
+                        horizontalAlignment: modelData.right ? Text.AlignRight : (root.grid && modelData.g === 40 ? Text.AlignHCenter : Text.AlignLeft)
+                        leftPadding: root.grid && modelData.g === 104 ? 12 : 0
+                        color: root.grid ? "#7c7f98" : Style.textSecondary
                         font.family: Style.font
-                        font.weight: Style.weightStrong
-                        font.pixelSize: root.fs(11)
-                        font.letterSpacing: 0.5
+                        font.weight: root.grid ? Font.Bold : Style.weightStrong
+                        font.pixelSize: root.grid ? 8.5 : root.fs(11)
+                        font.letterSpacing: root.grid ? 0.7 : 0.5
                         text: modelData.t
                     }
                 }
@@ -1871,7 +2488,7 @@ Rectangle {
             anchors.top: tableHeader.bottom
             x: trackView.x
             width: trackView.width
-            visible: scanning || running || root.missing > 0 || failed > 0
+            visible: scanning || running || (!root.grid && (root.missing > 0 || failed > 0))
             height: visible ? Math.round(40 * root.u) : 0
             radius: Math.round(8 * root.u)
             color: Style.raised
@@ -1976,11 +2593,11 @@ Rectangle {
             anchors.top: analysisBar.bottom
             anchors.topMargin: analysisBar.visible ? 4 : 0
             anchors.bottom: parent.bottom
-            x: root.wide ? Math.round(8 * root.u) : 8
+            x: root.grid ? 0 : (root.wide ? Math.round(8 * root.u) : 8)
             width: parent.width - 2 * x
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            spacing: 2
+            spacing: root.grid ? 0 : 2
             model: root.page && root.page.showTracks ? root.tracklist : null
             onModelChanged: root.selectedRow = -1
             // 1.30: the rows that leave the screen are reused for the ones
@@ -1997,7 +2614,7 @@ Rectangle {
                 // Above the playlists and crates: make new ones
                 Row {
                     x: 8
-                    height: root.page && root.section === 2 && !root.page.showTracks ? 52 : 0
+                    height: root.page && !root.wide && root.section === 2 && !root.page.showTracks ? 52 : 0
                     visible: height > 0
                     spacing: 8
 
@@ -2074,7 +2691,8 @@ Rectangle {
                     }
                 }
                 Repeater {
-                    model: root.page ? root.page.parents : []
+                    // 1.33.12: in the grid they are on the left
+                    model: root.page && !root.wide ? root.page.parents : []
 
                     Column {
                         id: parentSection
@@ -2119,7 +2737,7 @@ Rectangle {
                 // Above the Auto DJ queue
                 Row {
                     x: 8
-                    height: root.page && root.page.queue ? 48 : 0
+                    height: root.page && root.page.queue && !root.wide ? 48 : 0
                     visible: height > 0
                     spacing: 8
 
@@ -2163,6 +2781,9 @@ Rectangle {
                 trackModel: trackView.model
                 compact: !root.wide
                 u: root.wide ? root.u : 1
+                grid: root.grid
+                numbered: root.numbered
+                pickColor: Style.deckColor(root.defaultGroup())
                 selected: root.selectedRow === index && root.focusColumn !== 2
                 versusBpm: root.versusGroup === "[Channel2]" ? bpm2.value : bpm1.value
                 versusKey: root.versusKey
@@ -2241,7 +2862,8 @@ Rectangle {
 
         anchors.bottom: parent.bottom
         width: parent.width
-        height: root.wide && !root.typing ? Math.round(34 * root.u) : 0
+        // 1.33.12: not in the grid of the prototype
+        height: 0
         visible: height > 0
         u: root.u
         hints: [

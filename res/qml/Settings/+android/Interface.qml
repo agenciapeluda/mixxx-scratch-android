@@ -218,10 +218,10 @@ Category {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: card1Col.implicitHeight + 20
-                        color: Cutlab.Style.raised
+                        color: "transparent" // 1.33.13: one panel, no cards (prototype)
                         radius: Cutlab.Style.radiusPanel
                         border.color: Cutlab.Style.divider
-                        border.width: 1
+                        border.width: 0
 
                         ColumnLayout {
                             id: card1Col
@@ -230,18 +230,22 @@ Category {
                             spacing: 10
 
                             Text {
+                                font.capitalization: Font.AllUppercase
+                                font.letterSpacing: 0.8
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("APPEARANCE & DISPLAY")
-                                font.weight: Cutlab.Style.weightStrong
-                                font.pixelSize: Cutlab.Style.textSmall
-                                color: Cutlab.Style.white
+                                font.weight: Font.ExtraBold
+                                font.pixelSize: 9
+                                color: "#7c7f98"
+                                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                             }
 
                             // Applied immediately, independently of the Save button
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Language"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Language"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 Skin.ComboBox {
                                     id: languageInput
 
@@ -301,7 +305,7 @@ Category {
                                 // Cutlab: one interface only
                                 visible: false
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Skin"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Skin"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 // Applied immediately, like the language: the
                                 // interface is reloaded with the other skin
                                 Skin.ComboBox {
@@ -322,7 +326,7 @@ Category {
                                 // Not used on Android (no light theme yet)
                                 visible: false
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Theme color"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Theme color"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 Skin.ComboBox {
                                     id: colorInput
                                     Layout.preferredWidth: 180
@@ -335,7 +339,7 @@ Category {
                                 // Not used on Android (the skins have one layout)
                                 visible: false
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Layout"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Layout"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 Skin.ComboBox {
                                     id: layoutInput
                                     Layout.preferredWidth: 180
@@ -348,7 +352,7 @@ Category {
                                 // Not used on Android (no mouse to hover with)
                                 visible: false
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Tooltips"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Tooltips"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 RatioChoice {
                                     id: tooltipsInput
                                     options: ["off", "library", "all"]
@@ -358,7 +362,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Keep screen on (screensaver)"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Keep screen on (screensaver)"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 RatioChoice {
                                     id: disableScreensaverInput
                                     options: ["no", "while running", "while playing"]
@@ -370,7 +374,7 @@ Category {
                                 // Not used on Android (always fullscreen)
                                 visible: false
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Start in fullscreen"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Start in fullscreen"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 RatioChoice {
                                     id: startFullscreenInput
                                     options: ["on", "off"]
@@ -382,7 +386,7 @@ Category {
                                 // Not used on Android (the top bar of the skins is always shown)
                                 visible: false
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Auto-hide top bar"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Auto-hide top bar"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 RatioChoice {
                                     id: autoHideMenuBarInput
                                     options: ["on", "off"]
@@ -398,10 +402,10 @@ Category {
                         visible: false
                         Layout.fillWidth: true
                         implicitHeight: topBarCol.implicitHeight + 20
-                        color: Cutlab.Style.raised
+                        color: "transparent" // 1.33.13: one panel, no cards (prototype)
                         radius: Cutlab.Style.radiusPanel
                         border.color: Cutlab.Style.divider
-                        border.width: 1
+                        border.width: 0
 
                         ColumnLayout {
                             id: topBarCol
@@ -410,19 +414,23 @@ Category {
                             spacing: 10
 
                             Text {
+                                font.capitalization: Font.AllUppercase
+                                font.letterSpacing: 0.8
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("TOP BAR")
-                                font.weight: Cutlab.Style.weightStrong
-                                font.pixelSize: Cutlab.Style.textSmall
-                                color: Cutlab.Style.white
+                                font.weight: Font.ExtraBold
+                                font.pixelSize: 9
+                                color: "#7c7f98"
+                                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                             }
                             Text {
                                 Layout.minimumWidth: 0
                                 Layout.fillWidth: true
                                 text: qsTr("Choose the views and buttons shown at the top of the screen. At least one view stays visible.")
-                                color: Cutlab.Style.textSecondary
-                                font.pixelSize: Cutlab.Style.textLabel
+                                color: "#7c7f98"
+                                font.pixelSize: 9.5
                                 wrapMode: Text.WordWrap
                             }
 
@@ -486,10 +494,10 @@ Category {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: card2Col.implicitHeight + 20
-                        color: Cutlab.Style.raised
+                        color: "transparent" // 1.33.13: one panel, no cards (prototype)
                         radius: Cutlab.Style.radiusPanel
                         border.color: Cutlab.Style.divider
-                        border.width: 1
+                        border.width: 0
 
                         ColumnLayout {
                             id: card2Col
@@ -498,17 +506,21 @@ Category {
                             spacing: 10
 
                             Text {
+                                font.capitalization: Font.AllUppercase
+                                font.letterSpacing: 0.8
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("LIBRARY & COLLECTION")
-                                font.weight: Cutlab.Style.weightStrong
-                                font.pixelSize: Cutlab.Style.textSmall
-                                color: Cutlab.Style.accentText
+                                font.weight: Font.ExtraBold
+                                font.pixelSize: 9
+                                color: "#7c7f98"
+                                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                             }
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Search completions"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Search completions"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 RatioChoice {
                                     id: searchCompletionInput
                                     options: ["on", "off"]
@@ -520,7 +532,7 @@ Category {
                                 // Not used on Android (keyboard shortcuts)
                                 visible: false
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Search history"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Search history"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 RatioChoice {
                                     id: searchHistoryKeyboardInput
                                     options: ["on", "off"]
@@ -530,7 +542,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("BPM column decimals"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("BPM column decimals"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 SettingComponents.SpinBox {
                                     id: bpmPrecisionInput
                                     Layout.preferredWidth: 140
@@ -545,7 +557,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Track row height"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Track row height"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 SettingComponents.Slider {
                                     id: libraryRowHeightInput
                                     Layout.preferredWidth: 200
@@ -584,17 +596,21 @@ Category {
                             spacing: 10
 
                             Text {
+                                font.capitalization: Font.AllUppercase
+                                font.letterSpacing: 0.8
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("COLOR PALETTES")
-                                font.weight: Cutlab.Style.weightStrong
-                                font.pixelSize: Cutlab.Style.textSmall
-                                color: Cutlab.Style.accentText
+                                font.weight: Font.ExtraBold
+                                font.pixelSize: 9
+                                color: "#7c7f98"
+                                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                             }
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Track palette"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Track palette"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 ColorPaletteComboBox {
                                     id: trackPaletteComboBox
                                     Layout.preferredWidth: 220
@@ -604,7 +620,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Hotcue palette"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Hotcue palette"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 ColorPaletteComboBox {
                                     id: hotcuePaletteComboBox
                                     Layout.preferredWidth: 220
@@ -614,7 +630,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Default hotcue color"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Default hotcue color"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 DefaultColorSelector {
                                     id: hotcuePaletteInput
                                     Layout.preferredWidth: colorPane.defaultPalette.length * 18
@@ -626,7 +642,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Default loop color"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Default loop color"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 DefaultColorSelector {
                                     id: loopPaletteInput
                                     Layout.preferredWidth: colorPane.defaultPalette.length * 18
@@ -640,7 +656,7 @@ Category {
                                 // Not used on Android (not saved by Mixxx)
                                 visible: false
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Default beatjump color"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Default beatjump color"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 DefaultColorSelector {
                                     id: jumpPaletteInput
                                     Layout.preferredWidth: colorPane.defaultPalette.length * 18
@@ -652,7 +668,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Key colors"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Key colors"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 RatioChoice {
                                     id: keyPaletteInput
                                     options: ["on", "off"]
@@ -663,7 +679,7 @@ Category {
                             FormRow {
                                 Layout.fillWidth: true
                                 visible: keyPaletteInput.selected === "on"
-                                Text { Layout.fillWidth: true; text: qsTr("Key palette"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Key palette"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 ColorPaletteComboBox {
                                     id: keyPaletteComboBox
                                     Layout.preferredWidth: 220
@@ -704,10 +720,10 @@ Category {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: deckCard1Col.implicitHeight + 20
-                        color: Cutlab.Style.raised
+                        color: "transparent" // 1.33.13: one panel, no cards (prototype)
                         radius: Cutlab.Style.radiusPanel
                         border.color: Cutlab.Style.divider
-                        border.width: 1
+                        border.width: 0
 
                         ColumnLayout {
                             id: deckCard1Col
@@ -716,17 +732,21 @@ Category {
                             spacing: 10
 
                             Text {
+                                font.capitalization: Font.AllUppercase
+                                font.letterSpacing: 0.8
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("CUE MODES & LOADING BEHAVIOR")
-                                font.weight: Cutlab.Style.weightStrong
-                                font.pixelSize: Cutlab.Style.textSmall
-                                color: Cutlab.Style.white
+                                font.weight: Font.ExtraBold
+                                font.pixelSize: 9
+                                color: "#7c7f98"
+                                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                             }
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Cue mode"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Cue mode"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 Skin.ComboBox {
                                     id: cueModeInput
                                     Layout.preferredWidth: 190
@@ -737,7 +757,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Track load point"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Track load point"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 Skin.ComboBox {
                                     id: trackLoadPointInput
                                     Layout.preferredWidth: 190
@@ -748,7 +768,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Set intro start to main cue"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Set intro start to main cue"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 RatioChoice {
                                     id: setIntroStartToMainCueInput
                                     options: ["on", "off"]
@@ -758,7 +778,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Loading a track when deck is playing"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Loading a track when deck is playing"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 RatioChoice {
                                     id: loadingTrackWhenPlayingInput
                                     options: ["reject", "allow", "when stopped"]
@@ -768,7 +788,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Double-tap LOAD to clone deck"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Double-tap LOAD to clone deck"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 RatioChoice {
                                     id: doublePressLoadToCloneInput
                                     options: ["on", "off"]
@@ -782,10 +802,10 @@ Category {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: deckCard2Col.implicitHeight + 20
-                        color: Cutlab.Style.raised
+                        color: "transparent" // 1.33.13: one panel, no cards (prototype)
                         radius: Cutlab.Style.radiusPanel
                         border.color: Cutlab.Style.divider
-                        border.width: 1
+                        border.width: 0
 
                         ColumnLayout {
                             id: deckCard2Col
@@ -794,17 +814,21 @@ Category {
                             spacing: 10
 
                             Text {
+                                font.capitalization: Font.AllUppercase
+                                font.letterSpacing: 0.8
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("TIME FORMAT & DISPLAY")
-                                font.weight: Cutlab.Style.weightStrong
-                                font.pixelSize: Cutlab.Style.textSmall
-                                color: Cutlab.Style.accentText
+                                font.weight: Font.ExtraBold
+                                font.pixelSize: 9
+                                color: "#7c7f98"
+                                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                             }
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Time format"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Time format"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 Skin.ComboBox {
                                     id: timeMode
                                     Layout.preferredWidth: 200
@@ -828,7 +852,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Track time display"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Track time display"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 RatioChoice {
                                     id: trackTimeDisplayInput
                                     options: ["elapsed", "remaining", "both"]
@@ -842,10 +866,10 @@ Category {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: deckCard3Col.implicitHeight + 20
-                        color: Cutlab.Style.raised
+                        color: "transparent" // 1.33.13: one panel, no cards (prototype)
                         radius: Cutlab.Style.radiusPanel
                         border.color: Cutlab.Style.divider
-                        border.width: 1
+                        border.width: 0
 
                         ColumnLayout {
                             id: deckCard3Col
@@ -854,17 +878,21 @@ Category {
                             spacing: 10
 
                             Text {
+                                font.capitalization: Font.AllUppercase
+                                font.letterSpacing: 0.8
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("PITCH, SPEED & SYNC")
-                                font.weight: Cutlab.Style.weightStrong
-                                font.pixelSize: Cutlab.Style.textSmall
-                                color: Cutlab.Style.warning
+                                font.weight: Font.ExtraBold
+                                font.pixelSize: 9
+                                color: "#7c7f98"
+                                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                             }
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Pitch slider range"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Pitch slider range"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 Skin.ComboBox {
                                     id: sliderRangeInput
                                     readonly property list<int> values: [4, 6, 8, 10, 16, 24, 50, 90]
@@ -876,7 +904,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Pitch fader orientation"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Pitch fader orientation"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 RatioChoice {
                                     id: sliderOrientationInput
                                     options: ["down", "up"]
@@ -886,7 +914,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("BPM sync algorithm"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("BPM sync algorithm"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 RatioChoice {
                                     id: syncModeInput
                                     options: ["follow soft leader", "use steady"]
@@ -896,7 +924,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Reset speed on track load"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Reset speed on track load"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 RatioChoice {
                                     id: resetOnTrackLoadInput
                                     options: ["none", "key", "both", "tempo"]
@@ -906,7 +934,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Keylock mode"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Keylock mode"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 RatioChoice {
                                     id: keylockModeInput
                                     options: ["original key", "current key"]
@@ -916,7 +944,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Keyunlock mode"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Keyunlock mode"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 RatioChoice {
                                     id: keyunlockModeInput
                                     options: ["reset key", "keep key"]
@@ -926,7 +954,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Pitch bend behavior"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Pitch bend behavior"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 RatioChoice {
                                     id: pitchBendBehaviourInput
                                     options: ["abrupt jump", "smooth ramping"]
@@ -936,7 +964,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Ramping sensitivity"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Ramping sensitivity"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 SettingComponents.Slider {
                                     id: rampingSensitivityInput
                                     Layout.preferredWidth: 200
@@ -954,10 +982,10 @@ Category {
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: deckCard4Col.implicitHeight + 20
-                        color: Cutlab.Style.raised
+                        color: "transparent" // 1.33.13: one panel, no cards (prototype)
                         radius: Cutlab.Style.radiusPanel
                         border.color: Cutlab.Style.divider
-                        border.width: 1
+                        border.width: 0
 
                         ColumnLayout {
                             id: deckCard4Col
@@ -966,17 +994,21 @@ Category {
                             spacing: 10
 
                             Text {
+                                font.capitalization: Font.AllUppercase
+                                font.letterSpacing: 0.8
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("SPEED / PITCH BEND BUTTON STEPS")
-                                font.weight: Cutlab.Style.weightStrong
-                                font.pixelSize: Cutlab.Style.textSmall
-                                color: Cutlab.Style.text
+                                font.weight: Font.ExtraBold
+                                font.pixelSize: 9
+                                color: "#7c7f98"
+                                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                             }
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Temporary fine (%)"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Temporary fine (%)"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 SettingComponents.SpinBox {
                                     id: adjustmentButtonsTemporaryFineInput
                                     Layout.preferredWidth: 140
@@ -991,7 +1023,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Temporary coarse (%)"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Temporary coarse (%)"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 SettingComponents.SpinBox {
                                     id: adjustmentButtonsTemporaryCoarseInput
                                     Layout.preferredWidth: 140
@@ -1006,7 +1038,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Permanent fine (%)"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Permanent fine (%)"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 SettingComponents.SpinBox {
                                     id: adjustmentButtonsPermanentFineInput
                                     Layout.preferredWidth: 140
@@ -1021,7 +1053,7 @@ Category {
 
                             FormRow {
                                 Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Permanent coarse (%)"); color: Theme.white; font.pixelSize: Cutlab.Style.textSmall; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Permanent coarse (%)"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
                                 SettingComponents.SpinBox {
                                     id: adjustmentButtonsPermanentCoarseInput
                                     Layout.preferredWidth: 140
@@ -1085,9 +1117,9 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: buttonActions.hasChanges ? qsTr("Unsaved changes") : qsTr("Interface configured")
-                        font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: Cutlab.Style.textLabel
-                        color: buttonActions.hasChanges ? Cutlab.Style.warning : Cutlab.Style.ok
+                        font.weight: Font.DemiBold
+                        font.pixelSize: 12
+                        color: "#f1f1f6"
                     }
                 }
             }
@@ -1123,9 +1155,9 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: qsTr("Reset")
-                        font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: Cutlab.Style.textLabel
-                        color: Cutlab.Style.danger
+                        font.weight: Font.DemiBold
+                        font.pixelSize: 12
+                        color: "#f1f1f6"
                     }
                 }
 

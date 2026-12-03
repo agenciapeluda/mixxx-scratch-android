@@ -35,13 +35,21 @@ SpinBox {
         return Math.round(Number.fromLocaleString(locale, text) * decimalFactor);
     }
 
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.13: the step of the prototype Ajustes: − value + in boxes
+    // of 32 high (32 · 64 · 32), 3 apart, radius 7; the value 11.5 bold
+    leftPadding: 35
+    rightPadding: 35
+    topPadding: 0
+    bottomPadding: 0
     background: Item {
-        implicitHeight: Cutlab.Style.touchMin - 6
-        implicitWidth: 140
+        implicitHeight: 32
+        implicitWidth: 134
     }
     contentItem: Item {
-        height: Cutlab.Style.touchMin - 6
-        implicitHeight: Cutlab.Style.touchMin - 6
+        height: 32
+        implicitHeight: 32
+        implicitWidth: 64
         width: 64
 
         Rectangle {
@@ -51,22 +59,25 @@ SpinBox {
             border.color: Cutlab.Style.buttonBorder
             border.width: 1
             color: Cutlab.Style.raised
-            radius: Cutlab.Style.radiusControl
+            radius: 7
 
             Text {
                 id: textLabel
 
                 anchors.fill: parent
                 color: Theme.white
-                font: root.font
+                font.family: Cutlab.Style.font
+                font.pixelSize: 11.5
+                font.weight: Font.Bold
                 horizontalAlignment: Text.AlignHCenter
                 text: `${root.textFromValue(root.value, root.locale)}${root.suffix}` ?? ""
                 verticalAlignment: Text.AlignVCenter
             }
         }
     }
+    // [AI-generated text, Claude (Anthropic) — end]
     down.indicator: Indicator {
-        text: "-"
+        text: "−"
         x: root.mirrored ? parent.width - width : 0
     }
     up.indicator: Indicator {
@@ -90,8 +101,8 @@ SpinBox {
         required property string text
 
         height: implicitHeight
-        implicitHeight: Cutlab.Style.touchMin - 6
-        implicitWidth: Cutlab.Style.touchMin - 6
+        implicitHeight: 32
+        implicitWidth: 32
 
         Rectangle {
             id: content
@@ -100,12 +111,14 @@ SpinBox {
             border.color: Cutlab.Style.buttonBorder
             border.width: 1
             color: Cutlab.Style.raised
-            radius: Cutlab.Style.radiusControl
+            radius: 7
 
             Text {
                 anchors.fill: parent
                 color: Theme.white
-                font.pixelSize: Cutlab.Style.textTitle
+                font.family: Cutlab.Style.font
+                font.pixelSize: 15
+                font.weight: Font.Bold
                 fontSizeMode: Text.Fit
                 horizontalAlignment: Text.AlignHCenter
                 text: indicator.text

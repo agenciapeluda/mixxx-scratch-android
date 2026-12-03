@@ -452,10 +452,10 @@ Category {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: presetsCol.implicitHeight + 28
-                    color: Cutlab.Style.raised
+                    color: "transparent" // 1.33.13: one panel, no cards (prototype)
                     radius: Cutlab.Style.radiusPanel
                     border.color: Cutlab.Style.buttonBorder
-                    border.width: 1
+                    border.width: 0
 
                     ColumnLayout {
                         id: presetsCol
@@ -468,20 +468,24 @@ Category {
                             spacing: 8
 
                             Text {
+                                font.capitalization: Font.AllUppercase
+                                font.letterSpacing: 0.8
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("Quick audio output profiles")
-                                font.pixelSize: Cutlab.Style.textBody
-                                font.weight: Cutlab.Style.weightStrong
-                                color: Cutlab.Style.textSecondary
+                                font.pixelSize: 9
+                                font.weight: Font.ExtraBold
+                                color: "#7c7f98"
+                                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                             }
                             Item { Layout.fillWidth: true }
                             Text {
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("Tap to configure automatically")
-                                font.pixelSize: Cutlab.Style.textLabel
-                                color: Cutlab.Style.textSecondary
+                                font.pixelSize: 9.5
+                                color: "#7c7f98"
                             }
                         }
 
@@ -535,17 +539,17 @@ Category {
                                                 horizontalAlignment: Text.AlignHCenter
                                                 elide: Text.ElideRight
                                                 text: qsTr("✓ ACTIVE")
-                                                font.pixelSize: Cutlab.Style.textLabel
-                                                font.weight: Cutlab.Style.weightStrong
-                                                color: Cutlab.Style.text
+                                                font.pixelSize: 12
+                                                font.weight: Font.DemiBold
+                                                color: "#f1f1f6"
                                             }
                                         }
                                     }
                                     Text {
                                         Layout.minimumWidth: 0
                                         text: qsTr("Single stereo output. All sound goes to the tablet speakers or Bluetooth headphones.")
-                                        font.pixelSize: Cutlab.Style.textLabel
-                                        color: Cutlab.Style.textSecondary
+                                        font.pixelSize: 9.5
+                                        color: "#7c7f98"
                                         wrapMode: Text.WordWrap
                                         Layout.fillWidth: true
                                     }
@@ -615,17 +619,17 @@ Category {
                                                 horizontalAlignment: Text.AlignHCenter
                                                 elide: Text.ElideRight
                                                 text: qsTr("✓ ACTIVE")
-                                                font.pixelSize: Cutlab.Style.textLabel
-                                                font.weight: Cutlab.Style.weightStrong
-                                                color: Cutlab.Style.text
+                                                font.pixelSize: 12
+                                                font.weight: Font.DemiBold
+                                                color: "#f1f1f6"
                                             }
                                         }
                                     }
                                     Text {
                                         Layout.minimumWidth: 0
                                         text: qsTr("Splitter cable on the jack: left channel = CUE (your headphones) and right channel = Main (speaker), both in mono.")
-                                        font.pixelSize: Cutlab.Style.textLabel
-                                        color: Cutlab.Style.textSecondary
+                                        font.pixelSize: 9.5
+                                        color: "#7c7f98"
                                         wrapMode: Text.WordWrap
                                         Layout.fillWidth: true
                                     }
@@ -683,9 +687,9 @@ Category {
                                                 horizontalAlignment: Text.AlignHCenter
                                                 elide: Text.ElideRight
                                                 text: qsTr("✓ ACTIVE")
-                                                font.pixelSize: Cutlab.Style.textLabel
-                                                font.weight: Cutlab.Style.weightStrong
-                                                color: Cutlab.Style.text
+                                                font.pixelSize: 12
+                                                font.weight: Font.DemiBold
+                                                color: "#f1f1f6"
                                             }
                                         }
                                     }
@@ -751,9 +755,9 @@ Category {
                                                 horizontalAlignment: Text.AlignHCenter
                                                 elide: Text.ElideRight
                                                 text: qsTr("✓ ACTIVE")
-                                                font.pixelSize: Cutlab.Style.textLabel
-                                                font.weight: Cutlab.Style.weightStrong
-                                                color: Cutlab.Style.text
+                                                font.pixelSize: 12
+                                                font.weight: Font.DemiBold
+                                                color: "#f1f1f6"
                                             }
                                         }
                                     }
@@ -819,17 +823,17 @@ Category {
                                     elide: Text.ElideRight
                                     Layout.minimumWidth: 0
                                     text: qsTr("Custom routing active (virtual cables in the matrix)")
-                                    font.pixelSize: Cutlab.Style.textLabel
-                                    font.weight: Cutlab.Style.weightStrong
-                                    color: Cutlab.Style.accentDark
+                                    font.pixelSize: 12
+                                    font.weight: Font.DemiBold
+                                    color: "#f1f1f6"
                                 }
                                 Item { Layout.fillWidth: true }
                                 Text {
                                     elide: Text.ElideRight
                                     Layout.minimumWidth: 0
                                     text: qsTr("Manual configuration in use")
-                                    font.pixelSize: Cutlab.Style.textLabel
-                                    color: Cutlab.Style.textSecondary
+                                    font.pixelSize: 9.5
+                                    color: "#7c7f98"
                                 }
                             }
                         }
@@ -853,16 +857,16 @@ Category {
                                     elide: Text.ElideRight
                                     Layout.minimumWidth: 0
                                     text: qsTr("How do I connect my speakers and headphones?")
-                                    font.pixelSize: Cutlab.Style.textLabel
-                                    font.weight: Cutlab.Style.weightStrong
-                                    color: Cutlab.Style.accentText
+                                    font.pixelSize: 12
+                                    font.weight: Font.DemiBold
+                                    color: "#f1f1f6"
                                 }
 
                                 Text {
                                     Layout.minimumWidth: 0
                                     text: qsTr("• <b>Main output (1-2)</b>: sound for the audience. Connect your speakers to the rear RCA outputs of your controller.<br>• <b>CUE pre-listening (3-4)</b>: private sound. Connect your headphones to the headphone jack of the controller.<br>• <b>Hybrid mode</b>: no external speakers? Choose <i>'Tablet + controller headphones'</i> so the music plays through the tablet and the pre-listening through your headphones.<br>• <b>Important</b>: after choosing your profile, press the blue <b>'Apply and save outputs'</b> button at the bottom.")
-                                    font.pixelSize: Cutlab.Style.textLabel
-                                    color: Cutlab.Style.textSecondary
+                                    font.pixelSize: 9.5
+                                    color: "#7c7f98"
                                     wrapMode: Text.WordWrap
                                     Layout.fillWidth: true
                                 }
@@ -875,10 +879,10 @@ Category {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: engineSettingsCol.implicitHeight + 28
-                    color: Cutlab.Style.panel
+                    color: "transparent" // 1.33.13: one panel, no cards (prototype)
                     radius: Cutlab.Style.radiusPanel
                     border.color: Cutlab.Style.divider
-                    border.width: 1
+                    border.width: 0
 
                     ColumnLayout {
                         id: engineSettingsCol
@@ -887,12 +891,16 @@ Category {
                         spacing: 12
 
                         Text {
+                            font.capitalization: Font.AllUppercase
+                            font.letterSpacing: 0.8
                             elide: Text.ElideRight
                             Layout.minimumWidth: 0
                             text: qsTr("Audio engine, latency & quality")
-                            font.pixelSize: Cutlab.Style.textBody
-                            font.weight: Cutlab.Style.weightStrong
-                            color: Cutlab.Style.white
+                            font.pixelSize: 9
+                            font.weight: Font.ExtraBold
+                            color: "#7c7f98"
+                            // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                            Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                         }
 
                         // Grid with settings
@@ -1156,8 +1164,8 @@ Category {
                                     Layout.minimumWidth: 0
                                     Layout.fillWidth: true
                                     wrapMode: Text.WordWrap
-                                    color: Cutlab.Style.textSecondary
-                                    font.pixelSize: Cutlab.Style.textLabel
+                                    color: "#7c7f98"
+                                    font.pixelSize: 9.5
                                     text: qsTr("Mixxx drives the USB sound card directly when Android cannot use all of its channels (e.g. the headphones of a DJ controller). Changes take effect after restarting Mixxx.")
                                 }
                             }
@@ -1200,12 +1208,16 @@ Category {
                             spacing: 8
 
                             Text {
+                                font.capitalization: Font.AllUppercase
+                                font.letterSpacing: 0.8
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("Advanced routing matrix (virtual cables)")
-                                font.pixelSize: Cutlab.Style.textBody
-                                font.weight: Cutlab.Style.weightStrong
-                                color: Cutlab.Style.textSecondary
+                                font.pixelSize: 9
+                                font.weight: Font.ExtraBold
+                                color: "#7c7f98"
+                                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                             }
                             Item { Layout.fillWidth: true }
 
@@ -1221,9 +1233,9 @@ Category {
                                     elide: Text.ElideRight
                                     anchors.centerIn: parent
                                     text: root.showAdvancedRouter ? qsTr("Hide matrix") : qsTr("Show full matrix")
-                                    font.pixelSize: Cutlab.Style.textLabel
-                                    font.weight: Cutlab.Style.weightStrong
-                                    color: Cutlab.Style.accentText
+                                    font.pixelSize: 12
+                                    font.weight: Font.DemiBold
+                                    color: "#f1f1f6"
                                 }
 
                                 MouseArea {
@@ -1282,10 +1294,10 @@ Category {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: delaysCol.implicitHeight + 28
-                    color: Cutlab.Style.panel
+                    color: "transparent" // 1.33.13: one panel, no cards (prototype)
                     radius: Cutlab.Style.radiusPanel
                     border.color: Cutlab.Style.divider
-                    border.width: 1
+                    border.width: 0
 
                     ColumnLayout {
                         id: delaysCol
@@ -1294,12 +1306,16 @@ Category {
                         spacing: 14
 
                         Text {
+                            font.capitalization: Font.AllUppercase
+                            font.letterSpacing: 0.8
                             elide: Text.ElideRight
                             Layout.minimumWidth: 0
                             text: qsTr("Output delays (acoustic latency compensation)")
-                            font.pixelSize: Cutlab.Style.textBody
-                            font.weight: Cutlab.Style.weightStrong
-                            color: Cutlab.Style.white
+                            font.pixelSize: 9
+                            font.weight: Font.ExtraBold
+                            color: "#7c7f98"
+                            // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                            Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                         }
 
                         GridLayout {
@@ -1410,9 +1426,9 @@ Category {
                     id: statusText
                     anchors.centerIn: parent
                     text: root.hasChanges ? qsTr("● Unsaved changes") : qsTr("✓ Audio configured")
-                    font.weight: Cutlab.Style.weightStrong
-                    font.pixelSize: Cutlab.Style.textLabel
-                    color: root.hasChanges ? Cutlab.Style.warning : Cutlab.Style.ok
+                    font.weight: Font.DemiBold
+                    font.pixelSize: 12
+                    color: "#f1f1f6"
                 }
             }
 

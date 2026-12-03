@@ -221,6 +221,14 @@ class QmlCutlab : public QObject {
     /// The Auto DJ queue
     /// How many tracks are waiting in the queue
     Q_INVOKABLE int queueCount() const;
+    // [AI-generated text, Claude (Anthropic) — start]
+    /// Cutlab 1.33.12: the length of the queue in seconds, for the summary
+    /// of the library (COLA: N temas · 3 h 24 min)
+    Q_INVOKABLE double queueSeconds() const;
+    /// Cutlab 1.33.12: empties the queue (VACIAR LA COLA); the track Auto DJ
+    /// already loaded stays
+    Q_INVOKABLE void clearQueue() const;
+    // [AI-generated text, Claude (Anthropic) — end]
     /// Adds the track at `url` to the end of the queue, or next with `top`
     Q_INVOKABLE bool addToQueue(const QUrl& url, bool top) const;
     /// Adds up to `count` tracks that chain from the end of the queue (or

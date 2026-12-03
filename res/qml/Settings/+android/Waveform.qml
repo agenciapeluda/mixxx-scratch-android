@@ -169,13 +169,17 @@ Category {
             spacing: 10
 
             Text {
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: 0.8
                 elide: Text.ElideRight
                 Layout.minimumWidth: 0
                 Layout.fillWidth: true
-                color: Theme.white
-                font.pixelSize: Cutlab.Style.textBody
-                font.weight: Cutlab.Style.weightStrong
+                color: "#7c7f98"
+                font.pixelSize: 9
+                font.weight: Font.ExtraBold
                 text: qsTr("Scrolling Waveforms")
+                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
             }
             FormRow {
                 Layout.fillWidth: true
@@ -216,13 +220,18 @@ Category {
             // Live: the colors picked on the type picked, for both decks
             Cutlab.WavePreview {
                 Layout.fillWidth: true
-                Layout.preferredHeight: 92
+                Layout.topMargin: 6
+                Layout.bottomMargin: 6
+                Layout.preferredHeight: 52
+                sideBySide: true
                 colors: root.waveColorKeys[Math.max(0, root.waveColorNames.indexOf(waveColorsInput.selected))]
                 waveformType: root.waveformTypes[Math.max(0, waveformTypeInput.currentIndex)]
             }
             Text {
                 Layout.minimumWidth: 0
                 Layout.fillWidth: true
+                // 1.33.13: not in the prototype (the preview says it)
+                visible: false
                 color: Theme.midGray
                 text: qsTr("RGB Cutlab: graves en coral, medios en verde y agudos en amarillo, suaves, para ver bombos, voces y platillos. Cutlab Diablo: rojo, naranja y blanco, más intensos. Cutlab Violeta: como RGB pero con los agudos en violeta. Color del deck: tonos del color de A y de B. Clásico: los colores propios del tipo elegido. Se aplican al tocar, en las ondas y en la barra del tema de arriba.")
                 wrapMode: Text.WordWrap
@@ -501,13 +510,17 @@ Category {
                 color: Theme.darkGray3
             }
             Text {
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: 0.8
                 elide: Text.ElideRight
                 Layout.minimumWidth: 0
                 Layout.fillWidth: true
-                color: Theme.white
-                font.pixelSize: Cutlab.Style.textBody
-                font.weight: Cutlab.Style.weightStrong
+                color: "#7c7f98"
+                font.pixelSize: 9
+                font.weight: Font.ExtraBold
                 text: qsTr("Caching")
+                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
             }
             FormRow {
                 Layout.fillWidth: true
@@ -559,13 +572,17 @@ Category {
                 color: Theme.darkGray3
             }
             Text {
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: 0.8
                 elide: Text.ElideRight
                 Layout.minimumWidth: 0
                 Layout.fillWidth: true
-                color: Theme.white
-                font.pixelSize: Cutlab.Style.textBody
-                font.weight: Cutlab.Style.weightStrong
+                color: "#7c7f98"
+                font.pixelSize: 9
+                font.weight: Font.ExtraBold
                 text: qsTr("Graphics API Status")
+                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
             }
             Text {
                 elide: Text.ElideRight
@@ -642,9 +659,9 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: root.dirty ? qsTr("Unsaved changes") : qsTr("Waveforms saved")
-                        font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: Cutlab.Style.textLabel
-                        color: root.dirty ? Cutlab.Style.warning : Cutlab.Style.ok
+                        font.weight: Font.DemiBold
+                        font.pixelSize: 12
+                        color: "#f1f1f6"
                     }
                 }
             }
@@ -682,9 +699,9 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: qsTr("Reset")
-                        font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: Cutlab.Style.textLabel
-                        color: Cutlab.Style.danger
+                        font.weight: Font.DemiBold
+                        font.pixelSize: 12
+                        color: "#f1f1f6"
                     }
                 }
 

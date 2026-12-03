@@ -139,5 +139,32 @@ GridLayout {
     Component.onCompleted: {
         row.stacked = row.wantStacked;
         row.apply();
+        // 1.33.13: rows in a page's column get the prototype's line under them
+        const kids = row.placed();
+        if (row.underline && row.Layout.fillWidth && kids.length > 0) {
+            lineComponent.createObject(kids[0], {rowItem: row});
+        }
     }
+
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.13 (prototype): settings rows are at least 40 high with a
+    // #161828 line under each. The line hangs from the label (a Component is
+    // not laid out by the grid), spanning the whole row.
+    property bool underline: true
+    Layout.minimumHeight: row.underline && row.Layout.fillWidth ? 32 : 0
+
+    Component {
+        id: lineComponent
+
+        Rectangle {
+            property Item rowItem
+
+            x: -parent.x
+            y: rowItem ? rowItem.height - parent.y + 5 : 0
+            width: rowItem ? rowItem.width : 0
+            height: 1
+            color: "#161828"
+        }
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
 }

@@ -55,15 +55,16 @@ ComboBox {
         border.color: root.popup.visible ? Cutlab.Style.activeBorder : Cutlab.Style.buttonBorder
         border.width: 1
         color: root.down ? Cutlab.Style.buttonPressed : Cutlab.Style.raised
-        radius: Cutlab.Style.radiusControl
+        // 1.33.13: the sel of the prototype Ajustes, radius 8 (AI-generated, Claude)
+        radius: 8
     }
     contentItem: Text {
         clip: root.clip
-        color: Theme.deckTextColor
+        color: "#f1f1f6"
         elide: root.clip ? Text.ElideNone : Text.ElideRight
         font.family: Cutlab.Style.font
-        font.pixelSize: Cutlab.Style.textSmall
-        font.weight: Cutlab.Style.weightMedium
+        font.pixelSize: 11.5
+        font.weight: Font.DemiBold
         leftPadding: 12
         text: root.displayText
         verticalAlignment: Text.AlignVCenter

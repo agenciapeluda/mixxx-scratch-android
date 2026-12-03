@@ -147,10 +147,10 @@ Category {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: localCol.implicitHeight + 24
-                color: Theme.darkGray3
+                color: "transparent" // 1.33.13: one panel, no cards (prototype)
                 radius: Cutlab.Style.radiusPanel
                 border.color: Cutlab.Style.divider
-                border.width: 1
+                border.width: 0
 
                 ColumnLayout {
                     id: localCol
@@ -164,13 +164,17 @@ Category {
                         spacing: 8
 
                         Text {
+                            font.capitalization: Font.AllUppercase
+                            font.letterSpacing: 0.8
                             elide: Text.ElideRight
                             Layout.minimumWidth: 0
                             text: qsTr("Local music folders")
-                            font.weight: Cutlab.Style.weightStrong
-                            font.pixelSize: Cutlab.Style.textBody
-                            color: Theme.white
+                            font.weight: Font.ExtraBold
+                            font.pixelSize: 9
+                            color: "#7c7f98"
                             Layout.fillWidth: true
+                            // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                            Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                         }
 
                         Rectangle {
@@ -185,9 +189,9 @@ Category {
                                 elide: Text.ElideRight
                                 id: scannerStatusText
                                 anchors.centerIn: parent
-                                font.pixelSize: Cutlab.Style.textLabel
-                                font.weight: Cutlab.Style.weightStrong
-                                color: root.isScanning ? Cutlab.Style.warning : Cutlab.Style.ok
+                                font.pixelSize: 12
+                                font.weight: Font.DemiBold
+                                color: "#f1f1f6"
                                 text: root.isScanning ? qsTr("Scanning...") : qsTr("✓ Collection ready")
                             }
                         }
@@ -196,8 +200,8 @@ Category {
                     Text {
                         Layout.minimumWidth: 0
                         text: qsTr("Choose the folders on your device where you keep your music. Mixxx will watch them and index the tracks it finds automatically.")
-                        font.pixelSize: Cutlab.Style.textLabel
-                        color: Cutlab.Style.textSecondary
+                        font.pixelSize: 9.5
+                        color: "#7c7f98"
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                     }
@@ -208,8 +212,8 @@ Category {
                         Layout.minimumWidth: 0
                         text: qsTr("Folders currently added:")
                         font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: Cutlab.Style.textLabel
-                        color: Cutlab.Style.textSecondary
+                        font.pixelSize: 9.5
+                        color: "#7c7f98"
                     }
 
                     ColumnLayout {
@@ -247,9 +251,9 @@ Category {
                                         Text {
                                             Layout.minimumWidth: 0
                                             text: modelData.path
-                                            font.weight: Cutlab.Style.weightStrong
-                                            font.pixelSize: Cutlab.Style.textLabel
-                                            color: Cutlab.Style.white
+                                            font.weight: Font.DemiBold
+                                            font.pixelSize: 12
+                                            color: "#f1f1f6"
                                             elide: Text.ElideMiddle
                                             Layout.fillWidth: true
                                         }
@@ -309,8 +313,8 @@ Category {
                         Layout.minimumWidth: 0
                         text: qsTr("Shortcuts (standard Android locations):")
                         font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: Cutlab.Style.textLabel
-                        color: Cutlab.Style.textSecondary
+                        font.pixelSize: 9.5
+                        color: "#7c7f98"
                     }
 
                     Flow {
@@ -404,10 +408,10 @@ Category {
                     Rectangle {
                         Layout.fillWidth: true
                         Layout.preferredHeight: browserCol.implicitHeight + 20
-                        color: Cutlab.Style.panel
+                        color: "transparent" // 1.33.13: one panel, no cards (prototype)
                         radius: Cutlab.Style.radiusPanel
                         border.color: "#00e5ff44"
-                        border.width: 1
+                        border.width: 0
                         visible: root.showFolderBrowser
 
                         ColumnLayout {
@@ -420,9 +424,9 @@ Category {
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("Device folder browser:")
-                                font.weight: Cutlab.Style.weightStrong
-                                font.pixelSize: Cutlab.Style.textLabel
-                                color: Cutlab.Style.neutral
+                                font.weight: Font.DemiBold
+                                font.pixelSize: 12
+                                color: "#f1f1f6"
                             }
 
                             // Current path display with Back/Up button
@@ -469,8 +473,8 @@ Category {
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("Subfolders in this location (tap to open):")
-                                font.pixelSize: Cutlab.Style.textLabel
-                                color: Cutlab.Style.textSecondary
+                                font.pixelSize: 9.5
+                                color: "#7c7f98"
                             }
 
                             Flow {
@@ -566,10 +570,10 @@ Category {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: genreCol.implicitHeight + 24
-                color: Theme.darkGray3
+                color: "transparent" // 1.33.13: one panel, no cards (prototype)
                 radius: Cutlab.Style.radiusPanel
                 border.color: Cutlab.Style.divider
-                border.width: 1
+                border.width: 0
 
                 ColumnLayout {
                     id: genreCol
@@ -578,20 +582,24 @@ Category {
                     spacing: 10
 
                     Text {
+                        font.capitalization: Font.AllUppercase
+                        font.letterSpacing: 0.8
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
                         elide: Text.ElideRight
                         text: qsTr("Genres and suggestions")
-                        font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: Cutlab.Style.textBody
-                        color: Cutlab.Style.neutral
+                        font.weight: Font.ExtraBold
+                        font.pixelSize: 9
+                        color: "#7c7f98"
+                        // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                     }
                     Text {
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
                         text: qsTr("Genre of each track. Automatic: the genre tag if it is a genre; if it is empty or an ISRC code (like USSM19600058), the folder: \"08 HipHop - Underground Moderno\" is HipHop, subgenre Underground Moderno. The files are not changed.")
-                        font.pixelSize: Cutlab.Style.textLabel
-                        color: Cutlab.Style.textSecondary
+                        font.pixelSize: 9.5
+                        color: "#7c7f98"
                         wrapMode: Text.WordWrap
                     }
                     SettingComponents.RatioChoice {
@@ -610,8 +618,8 @@ Category {
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
                         text: qsTr("Suggestions: open format takes any genre; same genre or same folder keep only those. Tempo and key always count.")
-                        font.pixelSize: Cutlab.Style.textLabel
-                        color: Cutlab.Style.textSecondary
+                        font.pixelSize: 9.5
+                        color: "#7c7f98"
                         wrapMode: Text.WordWrap
                     }
                     SettingComponents.RatioChoice {
@@ -635,10 +643,10 @@ Category {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: lyricsCol.implicitHeight + 24
-                color: Theme.darkGray3
+                color: "transparent" // 1.33.13: one panel, no cards (prototype)
                 radius: Cutlab.Style.radiusPanel
                 border.color: Cutlab.Style.divider
-                border.width: 1
+                border.width: 0
 
                 ColumnLayout {
                     id: lyricsCol
@@ -647,13 +655,17 @@ Category {
                     spacing: 10
 
                     Text {
+                        font.capitalization: Font.AllUppercase
+                        font.letterSpacing: 0.8
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
                         elide: Text.ElideRight
                         text: qsTr("Lyrics")
-                        font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: Cutlab.Style.textBody
-                        color: Cutlab.Style.neutral
+                        font.weight: Font.ExtraBold
+                        font.pixelSize: 9
+                        color: "#7c7f98"
+                        // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                     }
                     FormRow {
                         Layout.fillWidth: true
@@ -700,8 +712,8 @@ Category {
                             : state === "show" ? qsTr("Paused by the show mode · %1").arg(progress)
                             : state === "wifi" ? qsTr("Waiting for Wi-Fi · %1").arg(progress)
                             : qsTr("Downloading · %1").arg(progress)
-                        font.pixelSize: Cutlab.Style.textLabel
-                        color: Cutlab.Style.textSecondary
+                        font.pixelSize: 9.5
+                        color: "#7c7f98"
                         wrapMode: Text.WordWrap
                     }
                 }
@@ -711,10 +723,10 @@ Category {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: streamingCol.implicitHeight + 24
-                color: Theme.darkGray3
+                color: "transparent" // 1.33.13: one panel, no cards (prototype)
                 radius: Cutlab.Style.radiusPanel
                 border.color: Cutlab.Style.divider
-                border.width: 1
+                border.width: 0
 
                 ColumnLayout {
                     id: streamingCol
@@ -723,20 +735,24 @@ Category {
                     spacing: 10
 
                     Text {
+                        font.capitalization: Font.AllUppercase
+                        font.letterSpacing: 0.8
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: qsTr("Streaming storage & cache")
-                        font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: Cutlab.Style.textBody
-                        color: Cutlab.Style.neutral
+                        font.weight: Font.ExtraBold
+                        font.pixelSize: 9
+                        color: "#7c7f98"
                         Layout.fillWidth: true
+                        // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                     }
 
                     Text {
                         Layout.minimumWidth: 0
                         text: qsTr("Tracks played from streaming platforms (Navidrome, Audius, SoundCloud, Tidal) are stored locally so playback continues without dropouts even if the internet connection is lost.")
-                        font.pixelSize: Cutlab.Style.textLabel
-                        color: Cutlab.Style.textSecondary
+                        font.pixelSize: 9.5
+                        color: "#7c7f98"
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                     }
@@ -762,8 +778,8 @@ Category {
                                     elide: Text.ElideRight
                                     Layout.minimumWidth: 0
                                     text: qsTr("Space used:")
-                                    font.pixelSize: Cutlab.Style.textLabel
-                                    color: Cutlab.Style.textSecondary
+                                    font.pixelSize: 9.5
+                                    color: "#7c7f98"
                                 }
 
                                 Text {
@@ -816,10 +832,10 @@ Category {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: backupCol.implicitHeight + 24
-                color: Theme.darkGray3
+                color: "transparent" // 1.33.13: one panel, no cards (prototype)
                 radius: Cutlab.Style.radiusPanel
                 border.color: Cutlab.Style.divider
-                border.width: 1
+                border.width: 0
 
                 ColumnLayout {
                     id: backupCol
@@ -828,20 +844,24 @@ Category {
                     spacing: 10
 
                     Text {
+                        font.capitalization: Font.AllUppercase
+                        font.letterSpacing: 0.8
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: qsTr("Library backup")
-                        font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: Cutlab.Style.textBody
-                        color: Cutlab.Style.neutral
+                        font.weight: Font.ExtraBold
+                        font.pixelSize: 9
+                        color: "#7c7f98"
                         Layout.fillWidth: true
+                        // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                     }
 
                     Text {
                         Layout.minimumWidth: 0
                         text: qsTr("Saves the library (tracks, BPM, key, cues, playlists, crates and history) and the settings to %1. That folder is kept when Mixxx is uninstalled or its data is cleared, so a backup can be restored afterwards.").arg(Mixxx.MobileLibrary.backupDirectory)
-                        font.pixelSize: Cutlab.Style.textLabel
-                        color: Cutlab.Style.textSecondary
+                        font.pixelSize: 9.5
+                        color: "#7c7f98"
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                     }
@@ -955,20 +975,24 @@ Category {
                     spacing: 10
 
                     Text {
+                        font.capitalization: Font.AllUppercase
+                        font.letterSpacing: 0.8
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: qsTr("Rekordbox stick backup")
-                        font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: Cutlab.Style.textBody
-                        color: Cutlab.Style.neutral
+                        font.weight: Font.ExtraBold
+                        font.pixelSize: 9
+                        color: "#7c7f98"
                         Layout.fillWidth: true
+                        // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                     }
 
                     Text {
                         Layout.minimumWidth: 0
                         text: qsTr("Copies the Rekordbox export of a USB stick (playlists, analysis and tracks) to %1/<name>. The copy appears under Rekordbox in the library like the stick itself, also when the stick is not plugged in. Backing up the stick again only copies what changed, and deletes what was removed from the stick.").arg("/storage/emulated/0/Music/Mixxx/Rekordbox")
-                        font.pixelSize: Cutlab.Style.textLabel
-                        color: Cutlab.Style.textSecondary
+                        font.pixelSize: 9.5
+                        color: "#7c7f98"
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                     }
@@ -1096,10 +1120,10 @@ Category {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: searchCol.implicitHeight + 24
-                color: Theme.darkGray3
+                color: "transparent" // 1.33.13: one panel, no cards (prototype)
                 radius: Cutlab.Style.radiusPanel
                 border.color: Cutlab.Style.divider
-                border.width: 1
+                border.width: 0
 
                 ColumnLayout {
                     id: searchCol
@@ -1108,13 +1132,17 @@ Category {
                     spacing: 10
 
                     Text {
+                        font.capitalization: Font.AllUppercase
+                        font.letterSpacing: 0.8
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: qsTr("Search & organization")
-                        font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: Cutlab.Style.textBody
-                        color: Theme.white
+                        font.weight: Font.ExtraBold
+                        font.pixelSize: 9
+                        color: "#7c7f98"
                         Layout.fillWidth: true
+                        // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                     }
 
                     FormRow {
@@ -1173,10 +1201,10 @@ Category {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: analysisCol.implicitHeight + 24
-                color: Theme.darkGray3
+                color: "transparent" // 1.33.13: one panel, no cards (prototype)
                 radius: Cutlab.Style.radiusPanel
                 border.color: Cutlab.Style.divider
-                border.width: 1
+                border.width: 0
 
                 ColumnLayout {
                     id: analysisCol
@@ -1185,20 +1213,24 @@ Category {
                     spacing: 10
 
                     Text {
+                        font.capitalization: Font.AllUppercase
+                        font.letterSpacing: 0.8
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: qsTr("Collection pre-analysis (BPM & Camelot key)")
-                        font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: Cutlab.Style.textBody
-                        color: Cutlab.Style.neutral
+                        font.weight: Font.ExtraBold
+                        font.pixelSize: 9
+                        color: "#7c7f98"
                         Layout.fillWidth: true
+                        // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                     }
 
                     Text {
                         Layout.minimumWidth: 0
                         text: qsTr("Calculates the BPM, beatgrid and musical key of your tracks in the background. Pre-analyzed tracks load instantly and the harmonic assistant can highlight compatible tracks.")
-                        font.pixelSize: Cutlab.Style.textLabel
-                        color: Cutlab.Style.textSecondary
+                        font.pixelSize: 9.5
+                        color: "#7c7f98"
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
                     }
@@ -1286,9 +1318,9 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: root.isScanning ? qsTr("Scanning...") : (root.dirty ? qsTr("Unsaved changes") : qsTr("Collection ready"))
-                        font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: Cutlab.Style.textLabel
-                        color: (root.isScanning || root.dirty) ? Cutlab.Style.warning : Cutlab.Style.ok
+                        font.weight: Font.DemiBold
+                        font.pixelSize: 12
+                        color: "#f1f1f6"
                     }
                 }
             }
@@ -1312,9 +1344,9 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: root.isScanning ? qsTr("Scanning...") : qsTr("Scan tracks")
-                        font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: Cutlab.Style.textLabel
-                        color: Cutlab.Style.white
+                        font.weight: Font.DemiBold
+                        font.pixelSize: 12
+                        color: "#f1f1f6"
                     }
                 }
 
@@ -1444,8 +1476,8 @@ Category {
                 Layout.minimumWidth: 0
                 Layout.fillWidth: true
                 text: qsTr("The waveforms, keys and the rest of the analysis are done again in the background. You can keep the beatgrids or analyze them again too.")
-                font.pixelSize: Cutlab.Style.textLabel
-                color: Cutlab.Style.textSecondary
+                font.pixelSize: 9.5
+                color: "#7c7f98"
                 wrapMode: Text.WordWrap
             }
 
@@ -1546,8 +1578,8 @@ Category {
                 Layout.minimumWidth: 0
                 Layout.fillWidth: true
                 text: qsTr("Your current library and settings are replaced by the backup (a copy of them is kept). Mixxx closes; open it again to finish.")
-                font.pixelSize: Cutlab.Style.textLabel
-                color: Cutlab.Style.textSecondary
+                font.pixelSize: 9.5
+                color: "#7c7f98"
                 wrapMode: Text.WordWrap
             }
 

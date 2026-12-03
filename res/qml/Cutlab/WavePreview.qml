@@ -11,10 +11,13 @@ Item {
     property string colors: Style.waveColors
     // Mixxx.WaveformDisplay.Type
     property int waveformType: Mixxx.Config.waveformType
+    // 1.33.13 (prototype): A and B side by side, with their letter
+    property bool sideBySide: false
 
-    Column {
+    Grid {
         anchors.fill: parent
-        spacing: 4
+        columns: root.sideBySide ? 2 : 1
+        spacing: root.sideBySide ? 12 : 4
 
         Repeater {
             model: ["[Channel1]", "[Channel2]"]
@@ -25,10 +28,24 @@ Item {
                 required property string modelData
                 required property int index
 
-                width: parent.width
-                height: (root.height - 4) / 2
-                radius: Style.radiusControl
-                color: Style.panelDark
+                width: root.sideBySide ? (root.width - 12) / 2 : root.width
+                height: root.sideBySide ? root.height : (root.height - 4) / 2
+                radius: root.sideBySide ? 6 : Style.radiusControl
+                color: root.sideBySide ? "#0b0c16" : Style.panelDark
+
+                // [AI-generated text, Claude (Anthropic) — start]
+                Text {
+                    visible: root.sideBySide
+                    x: 6
+                    y: 3
+                    z: 2
+                    color: "#ffffff"
+                    font.family: Style.font
+                    font.pixelSize: 9
+                    font.weight: Font.ExtraBold
+                    text: Style.deckLetter(lane.modelData)
+                }
+                // [AI-generated text, Claude (Anthropic) — end]
 
                 Canvas {
                     id: canvas

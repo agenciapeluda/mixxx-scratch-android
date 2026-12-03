@@ -101,7 +101,8 @@ Item {
 
                 // The part up to the handle, in the active color
                 Rectangle {
-                    color: Cutlab.Style.activeBorder
+                    // 1.33.13: the fill of the prototype (AI-generated, Claude)
+                    color: "#8f84f5"
                     height: parent.height
                     radius: 2
                     width: control.visualPosition * parent.width
@@ -153,18 +154,20 @@ Item {
         }
         // Cutlab 1.33.5: one handle for every slider, a circle
         handle: Item {
-            height: 22
-            width: 22
+            // 1.33.13: the knob of the prototype: 18, white with a 3 px
+            // #8f84f5 ring (AI-generated, Claude)
+            height: 18
+            width: 18
             x: control.leftPadding + control.visualPosition * (control.availableWidth - width)
-            y: -9
+            y: -7
 
             Rectangle {
                 id: handle
 
                 anchors.fill: parent
-                border.color: Cutlab.Style.white
-                border.width: 2
-                color: Cutlab.Style.activeBorder
+                border.color: "#8f84f5"
+                border.width: 3
+                color: Cutlab.Style.white
                 radius: width / 2
             }
         }

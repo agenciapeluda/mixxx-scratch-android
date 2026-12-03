@@ -842,7 +842,15 @@ Rectangle {
             sections1: sectionsA
             sections2: sectionsB
             onLibraryRequested: group => root.openLibrary(group)
-            onMenuRequested: mainMenu.opened ? mainMenu.close() : mainMenu.open()
+            onMenuRequested: {
+                // 1.33.13: with the library open (phone), the logo goes back
+                // to the decks (prototype; AI-generated, Claude)
+                if (library.visible && !root.tablet) {
+                    library.close();
+                    return;
+                }
+                mainMenu.opened ? mainMenu.close() : mainMenu.open();
+            }
         }
     }
     Component {
@@ -854,7 +862,15 @@ Rectangle {
             sections1: sectionsA
             sections2: sectionsB
             onLibraryRequested: group => root.openLibrary(group)
-            onMenuRequested: mainMenu.opened ? mainMenu.close() : mainMenu.open()
+            onMenuRequested: {
+                // 1.33.13: with the library open (phone), the logo goes back
+                // to the decks (prototype; AI-generated, Claude)
+                if (library.visible && !root.tablet) {
+                    library.close();
+                    return;
+                }
+                mainMenu.opened ? mainMenu.close() : mainMenu.open();
+            }
         }
     }
 
@@ -1190,6 +1206,8 @@ Rectangle {
 
     LibraryBrowser {
         id: library
+
+        gridAllowed: !root.tablet
 
         anchors.fill: root.tablet ? undefined : parent
         anchors.left: root.tablet ? parent.left : undefined

@@ -48,6 +48,7 @@ GridPanel {
         CLKnob {
             anchors.fill: parent
             anchors.margins: 6
+            proto: true
             group: knobCell.knobGroup
             key: knobCell.knobKey
             label: knobCell.label
@@ -63,6 +64,7 @@ GridPanel {
         height: root.height
         group: root.group
         mirrored: root.mirrored
+        proto: true
     }
 
     KnobCell {
@@ -107,14 +109,28 @@ GridPanel {
         text: root.cfxNames[Math.max(0, Math.min(3, root.cfx))]
         sub: qsTr("SMART CFX")
         fontSize: 20
+        // 1.33.12: the prototype: the value 20 bold, white on / grey off;
+        // on, the border and a 3 px bar inside the foot in the deck color
+        fontWeight: Font.Bold
+        textColor: root.cfx > 0 ? "#ffffff" : "#8b8fa8"
         border.color: root.cfx > 0 ? root.deckColor : Style.buttonBorder
+
+        Rectangle {
+            visible: root.cfx > 0
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: 1
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: parent.width - 2 * parent.radius
+            height: 3
+            color: root.deckColor
+        }
         onClicked: smartCfx.value = (root.cfx + 1) % root.cfxNames.length
 
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 12
-            spacing: 3
+            spacing: 2
 
             Repeater {
                 model: root.cfxNames.length
@@ -122,9 +138,9 @@ GridPanel {
                 Rectangle {
                     required property int index
 
-                    width: 4
-                    height: 4
-                    radius: 2
+                    width: 3
+                    height: 3
+                    radius: 1.5
                     color: index === root.cfx ? root.deckColor : "#4a4c60"
                 }
             }
@@ -138,9 +154,32 @@ GridPanel {
         row: 2
         rowSpan: 2
         look: pfl.value > 0 ? "on" : ""
-        text: "CUE"
-        sub: qsTr("AURICULARES")
-        fontSize: 14
+        // 1.33.12: the prototype: headphones 26x24 over "CUE" 12
+        text: ""
+        fontSize: 12
+
+        Column {
+            anchors.centerIn: parent
+            spacing: 6
+
+            Image {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: 26
+                height: 24
+                source: "icons/headphones.svg"
+                sourceSize.width: 52
+                sourceSize.height: 48
+            }
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                color: pfl.value > 0 ? "#ffffff" : Style.text
+                font.family: Style.font
+                font.pixelSize: 12
+                font.weight: Font.Medium
+                font.letterSpacing: 0.24
+                text: "CUE"
+            }
+        }
         onClicked: pfl.value = pfl.value > 0 ? 0 : 1
     }
 }

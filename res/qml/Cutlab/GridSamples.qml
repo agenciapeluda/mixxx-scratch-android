@@ -282,6 +282,12 @@ GridPanel {
                 text: loaded ? (capInfo !== "" ? qsTr("CAP %1").arg(index + 1) : (sample && sample.title !== "" ? sample.title : qsTr("SMP %1").arg(index + 1))) : String(index + 1)
                 sub: capInfo
                 fontSize: 11
+                // 1.33.12: the prototype slot: name 11 over the source 7,
+                // loaded #1d2a2a with a #2f5a52 border and a 3 px foot line
+                subSize: 7
+                subBelow: true
+                readyInset: true
+                border.color: look === "ready" ? "#2f5a52" : (look === "on" ? accent : Style.buttonBorder)
                 onClicked: {
                     if (!loaded) {
                         root.loadRequested(samplerGroup);

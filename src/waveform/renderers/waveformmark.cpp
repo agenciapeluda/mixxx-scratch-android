@@ -377,8 +377,17 @@ class MarkerGeometry {
         // though as soon as other OS-based font and app scaling mechanics join the
         // party the resulting font size is hard to predict (affects all supported OS).
 
+#ifdef __ANDROID__
+        // [AI-generated text, Claude (Anthropic) — start]
+        // Cutlab 1.33.13: the cue labels of the prototype: Roboto 12, black
+        m_font.setFamily(QStringLiteral("Roboto"));
+        m_font.setPixelSize(12);
+        m_font.setWeight(QFont::Black);
+        // [AI-generated text, Claude (Anthropic) — end]
+#else
         m_font.setPixelSize(13);
         m_font.setWeight(QFont::Bold);
+#endif
         m_font.setItalic(false);
 
         const qreal margin{3.f};

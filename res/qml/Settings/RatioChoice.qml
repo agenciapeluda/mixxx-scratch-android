@@ -14,7 +14,8 @@ Item {
         Math.max.apply(null, options.map(option => fontMetrics.advanceWidth(option))) + root.spacing * 2;
     }
     property alias content: contentList
-    property color inactiveColor: Cutlab.Style.raised
+    // Cutlab 1.33.13: the seg of the prototype Ajustes (AI-generated, Claude)
+    property color inactiveColor: "#0b0c16"
     property real maxWidth: 0
     property alias metric: fontMetrics
     property bool normalizedWidth: true
@@ -49,7 +50,8 @@ Item {
         id: fontMetrics
 
         font.capitalization: Font.MixedCase
-        font.pixelSize: Cutlab.Style.textSmall
+        font.pixelSize: 10.5
+        font.weight: Font.Bold
     }
     Rectangle {
         id: contentList
@@ -60,8 +62,8 @@ Item {
         border.width: 1
         // Cutlab 1.33.5: the one choice control: a rounded bar, the picked
         // option in the active cyan pair (same as the rest of the app)
-        height: Cutlab.Style.touchMin - 6
-        radius: Cutlab.Style.radiusControl
+        height: 34
+        radius: 8
         visible: root.maxWidth == 0 || root.maxWidth > root.cellSize * root.options.length
         width: root.naturalWidth * root.fit
 
@@ -84,18 +86,20 @@ Item {
 
                         anchors.fill: parent
                         anchors.margins: 3
-                        color: root.selected == modelData ? Cutlab.Style.activeFill : 'transparent'
-                        border.color: root.selected == modelData ? Cutlab.Style.activeBorder : 'transparent'
-                        border.width: 1
-                        radius: Cutlab.Style.radiusControl - 3
+                        anchors.rightMargin: 0
+                        // 1.33.13: picked #8f84f5 with white text, the rest
+                        // #8b8da6, 10.5 bold (prototype)
+                        color: root.selected == modelData ? "#8f84f5" : 'transparent'
+                        border.width: 0
+                        radius: 6
 
                         Text {
                             anchors.fill: parent
-                            color: root.selected == modelData ? Cutlab.Style.white : Cutlab.Style.textSecondary
+                            color: root.selected == modelData ? Cutlab.Style.white : "#8b8da6"
                             elide: Text.ElideRight
                             font.family: Cutlab.Style.font
-                            font.pixelSize: Cutlab.Style.textSmall
-                            font.weight: Cutlab.Style.weightMedium
+                            font.pixelSize: 10.5
+                            font.weight: Font.Bold
                             fontSizeMode: Text.HorizontalFit
                             horizontalAlignment: Text.AlignHCenter
                             minimumPixelSize: 9

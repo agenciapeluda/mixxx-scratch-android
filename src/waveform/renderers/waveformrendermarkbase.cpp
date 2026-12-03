@@ -73,7 +73,14 @@ void WaveformRenderMarkBase::updateMarksFromCues() {
             continue;
         }
 
-        QString newLabel = pCue->getLabel();
+        // [AI-generated text, Claude (Anthropic) — start]
+        // Cutlab 1.33.13: the label of the prototype, "N: NAME" (or just the
+        // number when the cue has no name)
+        const QString cueName = pCue->getLabel().trimmed();
+        QString newLabel = cueName.isEmpty()
+                ? QString::number(hotCue + 1)
+                : QString::number(hotCue + 1) + QStringLiteral(": ") + cueName.toUpper();
+        // [AI-generated text, Claude (Anthropic) — end]
         QColor newColor = mixxx::RgbColor::toQColor(pCue->getColor());
         pMark->setText(newLabel);
         pMark->setBaseColor(newColor, dimBrightThreshold);

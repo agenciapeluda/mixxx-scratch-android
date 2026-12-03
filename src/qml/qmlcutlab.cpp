@@ -49,6 +49,7 @@
 #include "track/trackref.h"
 #include "library/dao/playlistdao.h"
 #include "library/dao/trackdao.h"
+#include "library/dao/trackschema.h"
 #include "library/library.h"
 #include "library/trackcollection.h"
 #include "library/trackset/crate/crate.h"
@@ -2267,6 +2268,38 @@ int QmlCutlab::queueCount() const {
     }
     return static_cast<int>(pCollection->getPlaylistDAO().getAutoDJTrackIds().size());
 }
+
+// [AI-generated text, Claude (Anthropic) — start]
+double QmlCutlab::queueSeconds() const {
+    TrackCollection* pCollection = internalCollection();
+    QSqlDatabase db = database();
+    if (!pCollection || !db.isOpen()) {
+        return 0;
+    }
+    const int playlistId = pCollection->getPlaylistDAO().getPlaylistIdFromName(AUTODJ_TABLE);
+    if (playlistId < 0) {
+        return 0;
+    }
+    QSqlQuery query(db);
+    query.prepare(QStringLiteral(
+            "SELECT SUM(library.duration) FROM PlaylistTracks "
+            "JOIN library ON library.id = PlaylistTracks.track_id "
+            "WHERE PlaylistTracks.playlist_id = :id"));
+    query.bindValue(QStringLiteral(":id"), playlistId);
+    if (!query.exec() || !query.next()) {
+        return 0;
+    }
+    return query.value(0).toDouble();
+}
+
+void QmlCutlab::clearQueue() const {
+    TrackCollection* pCollection = internalCollection();
+    if (!pCollection) {
+        return;
+    }
+    pCollection->getPlaylistDAO().clearAutoDJQueue();
+}
+// [AI-generated text, Claude (Anthropic) — end]
 
 bool QmlCutlab::addToQueue(const QUrl& url, bool top) const {
     TrackCollection* pCollection = internalCollection();

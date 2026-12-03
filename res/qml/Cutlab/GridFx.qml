@@ -78,6 +78,8 @@ GridPanel {
     // ---- Side column ----
     // The category of the first effect in view (the picked one if seen)
     GridCell {
+        id: catCell
+
         readonly property int first: Math.round(strip.contentX / root.pitch)
         readonly property bool selVisible: root.selected >= first && root.selected < first + 4
         readonly property int cat: root.effects[Math.max(0, Math.min(root.effects.length - 1, selVisible ? root.selected : first))].cat
@@ -85,9 +87,42 @@ GridPanel {
         panel: root
         col: 0
         row: 0
-        text: root.cats[cat]
-        fontSize: 8
+        // 1.33.12: the prototype: name 8 bold over 3 dots (the current in
+        // the deck color), 5 apart
+        text: ""
         onClicked: strip.contentX = Math.min(strip.contentWidth - strip.width, root.firstOfCat((cat + 1) % root.cats.length) * root.pitch)
+
+        Column {
+            anchors.centerIn: parent
+            spacing: 5
+
+            Text {
+                anchors.horizontalCenter: parent.horizontalCenter
+                color: Style.text
+                font.family: Style.font
+                font.pixelSize: 8
+                font.weight: Font.Bold
+                font.letterSpacing: 0.16
+                text: root.cats[catCell.cat]
+            }
+            Row {
+                anchors.horizontalCenter: parent.horizontalCenter
+                spacing: 2
+
+                Repeater {
+                    model: root.cats.length
+
+                    Rectangle {
+                        required property int index
+
+                        width: 3
+                        height: 3
+                        radius: 1.5
+                        color: index === catCell.cat ? root.deckColor : "#4a4c60"
+                    }
+                }
+            }
+        }
     }
     GridCell {
         readonly property int index: Math.max(0, root.beats.indexOf(root.fraction))
@@ -96,6 +131,7 @@ GridPanel {
         col: 0
         row: 1
         sub: "BEAT"
+        subSize: 7
         text: root.beatText(root.beats[index])
         fontSize: 13
         onClicked: if (root.engine) root.engine.fraction = root.beats[(index + 1) % root.beats.length]
@@ -107,6 +143,7 @@ GridPanel {
         look: root.hold ? "on" : ""
         text: "HOLD"
         fontSize: 9
+        fontWeight: Font.Bold
         onClicked: {
             if (!root.engine) {
                 return;
@@ -124,6 +161,7 @@ GridPanel {
         look: root.playing ? "on" : ""
         text: root.playing ? "ON" : "OFF"
         fontSize: 10
+        fontWeight: Font.Bold
         onClicked: {
             if (!root.engine) {
                 return;

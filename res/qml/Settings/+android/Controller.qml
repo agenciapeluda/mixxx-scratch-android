@@ -87,10 +87,10 @@ Category {
             Rectangle {
                 Layout.fillWidth: true
                 Layout.preferredHeight: topBarCol.implicitHeight + 20
-                color: Cutlab.Style.raised
+                color: "transparent" // 1.33.13: one panel, no cards (prototype)
                 radius: Cutlab.Style.radiusPanel
                 border.color: Cutlab.Style.buttonBorder
-                border.width: 1
+                border.width: 0
                 visible: root.selectedController == null
 
                 ColumnLayout {
@@ -114,10 +114,10 @@ Category {
                                 elide: Text.ElideRight
                                 anchors.centerIn: parent
                                 text: "USB"
-                                font.weight: Cutlab.Style.weightStrong
-                                font.pixelSize: Cutlab.Style.textLabel
+                                font.weight: Font.DemiBold
+                                font.pixelSize: 12
                                 font.letterSpacing: 1
-                                color: Cutlab.Style.accentText
+                                color: "#f1f1f6"
                             }
                         }
 
@@ -129,13 +129,17 @@ Category {
                             // Cutlab 1.31.1: the texts fill the column so they
                             // elide instead of running under the scan button
                             Text {
+                                font.capitalization: Font.AllUppercase
+                                font.letterSpacing: 0.8
                                 elide: Text.ElideRight
                                 Layout.fillWidth: true
                                 Layout.minimumWidth: 0
                                 text: qsTr("DJ controllers & USB / MIDI devices")
-                                font.pixelSize: Cutlab.Style.textBody
-                                font.weight: Cutlab.Style.weightStrong
-                                color: Cutlab.Style.white
+                                font.pixelSize: 9
+                                font.weight: Font.ExtraBold
+                                color: "#7c7f98"
+                                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                             }
                             Text {
                                 elide: Text.ElideRight
@@ -272,8 +276,8 @@ Category {
                                 elide: Text.ElideRight
                                 anchors.centerIn: parent
                                 text: root.showGuide ? qsTr("Hide") : qsTr("Show guide")
-                                font.pixelSize: Cutlab.Style.textLabel
-                                color: Cutlab.Style.textSecondary
+                                font.pixelSize: 9.5
+                                color: "#7c7f98"
                             }
 
                             MouseArea {
@@ -306,9 +310,9 @@ Category {
                                     elide: Text.ElideRight
                                     anchors.centerIn: parent
                                     text: "1"
-                                    color: Cutlab.Style.white
-                                    font.weight: Cutlab.Style.weightStrong
-                                    font.pixelSize: Cutlab.Style.textLabel
+                                    color: "#f1f1f6"
+                                    font.weight: Font.DemiBold
+                                    font.pixelSize: 12
                                 }
                             }
 
@@ -327,8 +331,8 @@ Category {
                                     elide: Text.ElideRight
                                     Layout.minimumWidth: 0
                                     text: qsTr("Use an OTG-capable USB-C to USB-B/A adapter or cable directly to the phone.")
-                                    font.pixelSize: Cutlab.Style.textLabel
-                                    color: Cutlab.Style.textSecondary
+                                    font.pixelSize: 9.5
+                                    color: "#7c7f98"
                                 }
                             }
                         }
@@ -347,9 +351,9 @@ Category {
                                     elide: Text.ElideRight
                                     anchors.centerIn: parent
                                     text: "2"
-                                    color: Cutlab.Style.white
-                                    font.weight: Cutlab.Style.weightStrong
-                                    font.pixelSize: Cutlab.Style.textLabel
+                                    color: "#f1f1f6"
+                                    font.weight: Font.DemiBold
+                                    font.pixelSize: 12
                                 }
                             }
 
@@ -389,9 +393,9 @@ Category {
                                     elide: Text.ElideRight
                                     anchors.centerIn: parent
                                     text: "3"
-                                    color: Cutlab.Style.white
-                                    font.weight: Cutlab.Style.weightStrong
-                                    font.pixelSize: Cutlab.Style.textLabel
+                                    color: "#f1f1f6"
+                                    font.weight: Font.DemiBold
+                                    font.pixelSize: 12
                                 }
                             }
 
@@ -409,8 +413,8 @@ Category {
                                 Text {
                                     Layout.minimumWidth: 0
                                     text: qsTr("MIDI controllers (like the DDJ-400) need no permission. If Android asks 'Allow Mixxx to access the USB device?' (HID controllers), tick 'Always use for this device' and press OK.")
-                                    font.pixelSize: Cutlab.Style.textLabel
-                                    color: Cutlab.Style.textSecondary
+                                    font.pixelSize: 9.5
+                                    color: "#7c7f98"
                                     wrapMode: Text.WordWrap
                                     Layout.fillWidth: true
                                 }
@@ -431,9 +435,9 @@ Category {
                                     elide: Text.ElideRight
                                     anchors.centerIn: parent
                                     text: "4"
-                                    color: Cutlab.Style.white
-                                    font.weight: Cutlab.Style.weightStrong
-                                    font.pixelSize: Cutlab.Style.textLabel
+                                    color: "#f1f1f6"
+                                    font.weight: Font.DemiBold
+                                    font.pixelSize: 12
                                 }
                             }
 
@@ -451,8 +455,8 @@ Category {
                                 Text {
                                     Layout.minimumWidth: 0
                                     text: qsTr("• <b>Full DJ booth</b>: speakers to the RCA outputs of the controller and headphones to the front jack. Select the 'DJ controller' profile.<br>• <b>Hybrid mode</b>: if you have no external speakers, select 'Tablet + controller headphones' so the music plays through the tablet and the pre-listening through your headphones.")
-                                    font.pixelSize: Cutlab.Style.textLabel
-                                    color: Cutlab.Style.textSecondary
+                                    font.pixelSize: 9.5
+                                    color: "#7c7f98"
                                     wrapMode: Text.WordWrap
                                     Layout.fillWidth: true
                                 }
@@ -466,9 +470,9 @@ Category {
                                         elide: Text.ElideRight
                                         anchors.centerIn: parent
                                         text: qsTr("Go to audio outputs and profiles")
-                                        font.weight: Cutlab.Style.weightStrong
-                                        font.pixelSize: Cutlab.Style.textLabel
-                                        color: Cutlab.Style.white
+                                        font.weight: Font.DemiBold
+                                        font.pixelSize: 12
+                                        color: "#f1f1f6"
                                     }
                                     MouseArea {
                                         id: audioBtnMouse
@@ -495,9 +499,9 @@ Category {
                                     elide: Text.ElideRight
                                     anchors.centerIn: parent
                                     text: "5"
-                                    color: Cutlab.Style.white
-                                    font.weight: Cutlab.Style.weightStrong
-                                    font.pixelSize: Cutlab.Style.textLabel
+                                    color: "#f1f1f6"
+                                    font.weight: Font.DemiBold
+                                    font.pixelSize: 12
                                 }
                             }
 
@@ -515,8 +519,8 @@ Category {
                                 Text {
                                     Layout.minimumWidth: 0
                                     text: qsTr("✓ <b>Pioneer DDJ-400</b>, FLX4, Inpulse and 100+ controllers come with an official mapping: it is assigned and enabled automatically the first time they are connected.<br>To add a new or modified mapping, copy it to the public Mixxx folder and press 'Scan for USB devices':")
-                                    font.pixelSize: Cutlab.Style.textLabel
-                                    color: Cutlab.Style.textSecondary
+                                    font.pixelSize: 9.5
+                                    color: "#7c7f98"
                                     wrapMode: Text.WordWrap
                                     Layout.fillWidth: true
                                 }
@@ -557,9 +561,9 @@ Category {
                                             elide: Text.ElideRight
                                             anchors.centerIn: parent
                                             text: copyTimer.running ? qsTr("✓ Copied!") : qsTr("Copy path")
-                                            font.pixelSize: Cutlab.Style.textLabel
-                                            font.weight: Cutlab.Style.weightStrong
-                                            color: Cutlab.Style.white
+                                            font.pixelSize: 12
+                                            font.weight: Font.DemiBold
+                                            color: "#f1f1f6"
                                         }
 
                                         MouseArea {
@@ -702,9 +706,9 @@ Category {
                             elide: Text.ElideRight
                             anchors.centerIn: parent
                             text: qsTr("Audio outputs")
-                            font.pixelSize: Cutlab.Style.textLabel
-                            font.weight: Cutlab.Style.weightStrong
-                            color: Cutlab.Style.white
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                            color: "#f1f1f6"
                         }
                         MouseArea {
                             id: audioNavMouse
@@ -728,9 +732,9 @@ Category {
                             elide: Text.ElideRight
                             anchors.centerIn: parent
                             text: qsTr("Show all")
-                            font.pixelSize: Cutlab.Style.textLabel
-                            font.weight: Cutlab.Style.weightStrong
-                            color: Cutlab.Style.white
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                            color: "#f1f1f6"
                         }
                         MouseArea {
                             id: backMouse
@@ -891,14 +895,18 @@ Category {
                     visible: root.unmappedDevices.length > 0
 
                     Text {
+                        font.capitalization: Font.AllUppercase
+                        font.letterSpacing: 0.8
                         anchors.fill: parent
                         anchors.leftMargin: 20
                         anchors.margins: 10
                         anchors.rightMargin: 20
-                        color: '#ffffff'
-                        font.pixelSize: Cutlab.Style.textBody
-                        font.weight: Cutlab.Style.weightStrong
+                        color: "#7c7f98"
+                        font.pixelSize: 9
+                        font.weight: Font.ExtraBold
                         text: qsTr("Other USB devices detected without a mapping")
+                        // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                     }
                 }
             }
@@ -955,8 +963,8 @@ Category {
                                  ? qsTr("Editing controller")
                                  : (root.activeDevices.length > 0 ? qsTr("Controller ready") : qsTr("USB MIDI")))
                         font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: Cutlab.Style.textLabel
-                        color: root.dirty ? Cutlab.Style.warning : (root.activeDevices.length > 0 ? Cutlab.Style.ok : Cutlab.Style.textSecondary)
+                        font.pixelSize: 9.5
+                        color: "#7c7f98"
                     }
                 }
             }
@@ -995,9 +1003,9 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         text: qsTr("Reset")
-                        font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: Cutlab.Style.textLabel
-                        color: Cutlab.Style.danger
+                        font.weight: Font.DemiBold
+                        font.pixelSize: 12
+                        color: "#f1f1f6"
                     }
                 }
 

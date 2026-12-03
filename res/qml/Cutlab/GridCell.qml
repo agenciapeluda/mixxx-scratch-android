@@ -17,6 +17,14 @@ Rectangle {
     property string text: ""
     property string sub: ""
     property real fontSize: 12
+    // 1.33.12: the .btn of the prototype is weight 500, #e8e9f2; "on" white
+    property int fontWeight: Font.Medium
+    property real subSize: 8
+    // The sub line under the main text (samples) instead of over it
+    property bool subBelow: false
+    // "inset": the loaded mark is a 3 px line on the foot (samples)
+    property bool readyInset: false
+    property color textColor: root.look === "on" ? "#ffffff" : Style.text
     property string look: ""
     property color accent: root.panel.deckColor
     property bool clickable: true
@@ -47,13 +55,13 @@ Rectangle {
 
         Text {
             width: parent.width
-            visible: root.sub !== "" && root.text !== ""
+            visible: root.sub !== "" && root.text !== "" && !root.subBelow
             horizontalAlignment: Text.AlignHCenter
             color: "#8b8fa8"
             font.family: Style.font
-            font.pixelSize: 8
+            font.pixelSize: root.subSize
             font.weight: Font.Bold
-            font.letterSpacing: 0.4
+            font.letterSpacing: root.subSize * 0.06
             text: root.sub
         }
         Text {
@@ -61,11 +69,24 @@ Rectangle {
             horizontalAlignment: Text.AlignHCenter
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: 7
-            color: "#ffffff"
+            color: root.textColor
             font.family: Style.font
             font.pixelSize: root.fontSize
-            font.weight: Font.Bold
+            font.weight: root.fontWeight
+            font.letterSpacing: root.fontSize * 0.02
+            font.capitalization: Font.AllUppercase
             text: root.text
+        }
+        Text {
+            width: parent.width
+            visible: root.sub !== "" && root.text !== "" && root.subBelow
+            horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight
+            color: "#8b8fa8"
+            font.family: Style.font
+            font.pixelSize: root.subSize
+            font.letterSpacing: root.subSize * 0.05
+            text: root.sub
         }
     }
     // Loaded: a bar at the foot
@@ -73,10 +94,10 @@ Rectangle {
         visible: root.look === "ready"
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 5
-        width: parent.width - 16
-        height: 4
-        radius: 2
+        anchors.bottomMargin: root.readyInset ? 1 : 5
+        width: parent.width - (root.readyInset ? 2 * root.radius : 16)
+        height: root.readyInset ? 3 : 5
+        radius: 0
         color: root.accent
     }
     MouseArea {

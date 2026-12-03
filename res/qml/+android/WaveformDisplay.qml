@@ -301,7 +301,8 @@ Item {
                 align: 'top|right'
                 color: root.cueColor
                 control: "cue_point"
-                text: 'CUE'
+                // 1.33.13: no flag, the line only (prototype; AI-generated, Claude)
+                text: ''
                 textColor: '#1a1a1a'
             }
             Mixxx.WaveformMark {

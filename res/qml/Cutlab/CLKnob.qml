@@ -13,7 +13,14 @@ Item {
     property bool bipolar: true
     property color arcColor: Style.groupColor(root.group)
     readonly property real parameter: control.parameter
-    readonly property real knobSize: Math.min(width, height - (label !== "" ? labelText.height + 2 : 0))
+    // [AI-generated text, Claude (Anthropic) — start]
+    // 1.33.12: the knob of the prototype panels: 54 dp, a 4 px arc on a
+    // #2a2c44 track (r 22), a #22243a center (r 15) with a white 2.4 px line,
+    // the label 9 px bold under it, 4 apart; the whole thing centered
+    property bool proto: false
+    readonly property real knobSize: root.proto ? Math.min(54, width, height - labelText.height - 4) : Math.min(width, height - (label !== "" ? labelText.height + 2 : 0))
+    readonly property real protoScale: root.knobSize / 54
+    // [AI-generated text, Claude (Anthropic) — end]
 
     implicitWidth: 48
     implicitHeight: 48 + (label !== "" ? 16 : 0)
@@ -29,7 +36,7 @@ Item {
         id: dial
 
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: parent.top
+        y: root.proto ? (root.height - root.knobSize - 4 - labelText.height) / 2 : 0
         width: root.knobSize
         height: root.knobSize
 
@@ -44,14 +51,14 @@ Item {
             ShapePath {
                 capStyle: ShapePath.RoundCap
                 fillColor: "transparent"
-                strokeColor: Style.track
-                strokeWidth: 3
+                strokeColor: root.proto ? "#2a2c44" : Style.track
+                strokeWidth: root.proto ? 4 : 3
 
                 PathAngleArc {
                     centerX: dial.width / 2
                     centerY: dial.height / 2
-                    radiusX: dial.width / 2 - 2
-                    radiusY: dial.height / 2 - 2
+                    radiusX: root.proto ? 22 * root.protoScale : dial.width / 2 - 2
+                    radiusY: root.proto ? 22 * root.protoScale : dial.height / 2 - 2
                     startAngle: dial.startAngle
                     sweepAngle: dial.sweep
                 }
@@ -60,13 +67,13 @@ Item {
                 capStyle: ShapePath.RoundCap
                 fillColor: "transparent"
                 strokeColor: root.arcColor
-                strokeWidth: 3
+                strokeWidth: root.proto ? 4 : 3
 
                 PathAngleArc {
                     centerX: dial.width / 2
                     centerY: dial.height / 2
-                    radiusX: dial.width / 2 - 2
-                    radiusY: dial.height / 2 - 2
+                    radiusX: root.proto ? 22 * root.protoScale : dial.width / 2 - 2
+                    radiusY: root.proto ? 22 * root.protoScale : dial.height / 2 - 2
                     startAngle: root.bipolar ? 270 : dial.startAngle
                     sweepAngle: root.bipolar ? dial.valueAngle - 270 :dial.sweep * control.parameter
                 }
@@ -75,21 +82,22 @@ Item {
 
         Rectangle {
             anchors.centerIn: parent
-            width: parent.width * 0.7
+            width: root.proto ? 30 * root.protoScale : parent.width * 0.7
             height: width
             radius: width / 2
-            color: "#1f1f21"
+            color: root.proto ? "#22243a" : "#1f1f21"
             border.color: "#4c4c50"
-            border.width: 1
+            border.width: root.proto ? 0 : 1
             rotation: dial.valueAngle + 90
 
             Rectangle {
                 anchors.horizontalCenter: parent.horizontalCenter
-                y: 3
-                width: 3
-                height: parent.height * 0.32
-                radius: 1.5
-                color: Style.text
+                // proto: from the center out to 13 (past the 15 face edge: 2 short)
+                y: root.proto ? parent.height / 2 - 13 * root.protoScale : 3
+                width: root.proto ? 2.4 : 3
+                height: root.proto ? 13 * root.protoScale : parent.height * 0.32
+                radius: width / 2
+                color: root.proto ? "#ffffff" : Style.text
             }
         }
     }
@@ -99,11 +107,12 @@ Item {
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.top: dial.bottom
-        anchors.topMargin: 2
-        color: Style.textSecondary
+        anchors.topMargin: root.proto ? 4 : 2
+        color: root.proto ? Style.text : Style.textSecondary
         font.family: Style.font
-        font.pixelSize: Style.textLabel
-        font.weight: Style.weightMedium
+        font.pixelSize: root.proto ? 9 : Style.textLabel
+        font.weight: root.proto ? Font.Bold : Style.weightMedium
+        font.letterSpacing: root.proto ? 0.36 : 0
         width: Math.min(implicitWidth, root.width)
         elide: Text.ElideRight
         text: root.label

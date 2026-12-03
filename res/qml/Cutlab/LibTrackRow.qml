@@ -12,8 +12,32 @@ Rectangle {
     property bool selected: false
     property bool compact: false
     property real u: 1
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.12: the rows of the prototype (grid): 40 high, a 1 px
+    // #161828 line under each, cover 30, title 12.5 bold, artist 10, BPM 44,
+    // TON. 40 (chip 10 heavy), DUR. 38, CON 104; picked: the deck tint and a
+    // 3 px bar on the left
+    property bool grid: false
+    property color pickColor: Style.deckColor("[Channel1]")
+    // [AI-generated text, Claude (Anthropic) — end]
     // The deck it is compared with
     property string versusGroup: "[Channel1]"
+    // 1.33.13 (grid): queue and history rows carry their number (prototype)
+    property bool numbered: false
+
+    // [AI-generated text, Claude (Anthropic) — start]
+    Text {
+        visible: root.grid && root.numbered
+        x: 10
+        width: 22
+        y: (root.baseHeight - height) / 2
+        z: 2
+        color: "#55586e"
+        font.family: Style.font
+        font.pixelSize: 10
+        text: root.row + 1
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
     property real versusBpm: 0
     property string versusKey: ""
     property string loadedUrlA: ""
@@ -68,8 +92,8 @@ Rectangle {
     signal folderRequested
     // Sideways the picked row opens that bar under it
     readonly property bool showActions: selected && !compact
-    readonly property real baseHeight: Math.round(56 * u)
-    readonly property real actionsHeight: Math.round(64 * u)
+    readonly property real baseHeight: grid ? 40 : Math.round(56 * u)
+    readonly property real actionsHeight: grid ? 44 : Math.round(64 * u)
     // How far the tempo is from the other deck (half and double time count
     // as the same tempo) and how the keys go, each with its own color: the
     // tempo green, amber or red by distance; the key green when it mixes,
@@ -95,14 +119,37 @@ Rectangle {
 
     height: compact ? Math.round((selected ? 68 : 56) * u) : baseHeight + (showActions ? actionsHeight : 0)
     clip: true
-    radius: Math.round(10 * u)
+    radius: grid ? 0 : Math.round(10 * u)
     // The deck this track is loaded on ("" if none): the row takes its color
     readonly property string onDeck: url === "" ? "" : (url === loadedUrlA ? "[Channel1]" : (url === loadedUrlB ? "[Channel2]" : ""))
 
-    color: selected ? Style.track : (mouse.pressed ? Style.raised
+    color: grid ? (selected ? Qt.rgba(pickColor.r, pickColor.g, pickColor.b, 0.15) : (mouse.pressed ? Style.raised : "transparent"))
+        : selected ? Style.track : (mouse.pressed ? Style.raised
         : (onDeck !== "" ? Qt.rgba(Style.deckColor(onDeck).r, Style.deckColor(onDeck).g, Style.deckColor(onDeck).b, 0.16) : "transparent"))
-    border.width: 2
+    border.width: grid ? 0 : 2
     border.color: selected ? Style.neutral : (onDeck !== "" ? Style.deckColor(onDeck) : "transparent")
+
+    // Grid: the line under the row and the bar of the picked one
+    Rectangle {
+        visible: root.grid
+        y: root.baseHeight - 1
+        width: parent.width
+        height: 1
+        color: "#161828"
+    }
+    Rectangle {
+        visible: root.grid && root.selected
+        width: 3
+        height: root.baseHeight
+        color: root.pickColor
+    }
+    Rectangle {
+        visible: root.grid && root.showActions
+        y: root.baseHeight
+        width: parent.width
+        height: root.actionsHeight
+        color: Qt.rgba(root.pickColor.r, root.pickColor.g, root.pickColor.b, 0.08)
+    }
 
     // The letter of the deck over the cover, big, while it is loaded
     Rectangle {
@@ -144,11 +191,11 @@ Rectangle {
     Rectangle {
         id: cover
 
-        x: Math.round(8 * root.u)
+        x: root.grid ? (root.numbered ? 32 : 10) : Math.round(8 * root.u)
         anchors.verticalCenter: rowTop.verticalCenter
-        width: Math.round(44 * root.u)
+        width: root.grid ? 30 : Math.round(44 * root.u)
         height: width
-        radius: Math.round(8 * root.u)
+        radius: root.grid ? 4 : Math.round(8 * root.u)
         color: Style.buttonPressed
         clip: true
         z: 2
@@ -217,24 +264,24 @@ Rectangle {
         id: columns
 
         anchors.right: parent.right
-        anchors.rightMargin: Math.round(8 * root.u)
+        anchors.rightMargin: root.grid ? 10 : Math.round(8 * root.u)
         anchors.verticalCenter: rowTop.verticalCenter
-        spacing: Math.round(12 * root.u)
+        spacing: root.grid ? 0 : Math.round(12 * root.u)
         visible: !root.compact
 
         Text {
-            width: Math.round(64 * root.u)
+            width: root.grid ? 44 : Math.round(64 * root.u)
             anchors.verticalCenter: parent.verticalCenter
             horizontalAlignment: Text.AlignRight
             color: Style.text
-            font.family: Style.mono
+            font.family: root.grid ? Style.font : Style.mono
             font.weight: Style.weightBold
-            font.pixelSize: root.fs(15)
+            font.pixelSize: root.grid ? 12.5 : root.fs(15)
             text: root.bpm > 0 ? root.bpm.toFixed(1) : "…"
             opacity: root.bpm > 0 ? 1 : 0.4
         }
         Item {
-            width: Math.round(46 * root.u)
+            width: root.grid ? 40 : Math.round(46 * root.u)
             height: keyChip.height
             anchors.verticalCenter: parent.verticalCenter
 
@@ -242,37 +289,39 @@ Rectangle {
                 id: keyChip
 
                 visible: root.camelot !== ""
-                width: keyText.implicitWidth + Math.round(10 * root.u)
+                anchors.horizontalCenter: root.grid ? parent.horizontalCenter : undefined
+                width: keyText.implicitWidth + (root.grid ? 10 : Math.round(10 * root.u))
                 height: keyText.implicitHeight + 4
-                radius: 4
-                color: root.match.clash ? Style.textSecondary : Style.keyChip
+                radius: root.grid ? 5 : 4
+                color: root.grid ? (root.keyRelation === "" || root.keyRelation === "clash" ? "#3a3c52" : "#f0b040") : (root.match.clash ? Style.textSecondary : Style.keyChip)
 
                 Text {
                     id: keyText
 
                     anchors.centerIn: parent
-                    color: Style.background
-                    font.family: Style.mono
-                    font.weight: Style.weightBold
-                    font.pixelSize: root.fs(12)
+                    color: root.grid ? (root.keyRelation === "" || root.keyRelation === "clash" ? "#c9cbe0" : "#2a1a05") : Style.background
+                    font.family: root.grid ? Style.font : Style.mono
+                    font.weight: root.grid ? Font.ExtraBold : Style.weightBold
+                    font.pixelSize: root.grid ? 10 : root.fs(12)
                     text: root.camelot
                 }
             }
         }
         Text {
-            width: Math.round(56 * root.u)
+            width: root.grid ? 38 : Math.round(56 * root.u)
             anchors.verticalCenter: parent.verticalCenter
             horizontalAlignment: Text.AlignRight
-            color: Style.textSecondary
-            font.family: Style.mono
+            color: root.grid ? "#c9cbe0" : Style.textSecondary
+            font.family: root.grid ? Style.font : Style.mono
             font.weight: Style.weightMedium
-            font.pixelSize: root.fs(13)
+            font.pixelSize: root.grid ? 11 : root.fs(13)
             text: root.duration > 0 ? Style.formatTime(root.duration) : ""
         }
         Row {
-            width: Math.round(150 * root.u)
+            width: root.grid ? 104 : Math.round(150 * root.u)
+            leftPadding: root.grid ? 12 : 0
             anchors.verticalCenter: parent.verticalCenter
-            spacing: Math.round(5 * root.u)
+            spacing: root.grid ? 4 : Math.round(5 * root.u)
             clip: true
 
             readonly property string onDeckText: root.url !== "" && root.url === root.loadedUrlA ? qsTr("en deck A")
@@ -282,16 +331,16 @@ Rectangle {
                 visible: parent.onDeckText !== ""
                 color: Style.textSecondary
                 font.family: Style.font
-                font.weight: Style.weightStrong
-                font.pixelSize: root.fs(12)
+                font.weight: root.grid ? Font.Bold : Style.weightStrong
+                font.pixelSize: root.grid ? 10 : root.fs(12)
                 text: parent.onDeckText
             }
             Text {
                 visible: parent.onDeckText === "" && root.tempoPercent !== 999
-                color: Math.abs(root.tempoPercent) <= 3 ? Style.ok : (Math.abs(root.tempoPercent) <= 6 ? Style.warning : Style.danger)
+                color: Math.abs(root.tempoPercent) <= 3 ? (root.grid ? "#5fd38a" : Style.ok) : (Math.abs(root.tempoPercent) <= 6 ? (root.grid ? "#f0a030" : Style.warning) : Style.danger)
                 font.family: Style.font
-                font.weight: Style.weightStrong
-                font.pixelSize: root.fs(12)
+                font.weight: root.grid ? Font.Bold : Style.weightStrong
+                font.pixelSize: root.grid ? 10 : root.fs(12)
                 text: root.tempoPercent === 0 ? "0%" : (root.tempoPercent > 0 ? "+" : "−") + Math.abs(root.tempoPercent) + "%"
             }
             Text {
@@ -300,10 +349,10 @@ Rectangle {
                     : root.keyRelation === "relative" ? qsTr("relativa")
                     : root.keyRelation === "clash" ? qsTr("choca") : ""
                 visible: parent.onDeckText === "" && label !== ""
-                color: root.keyRelation === "clash" ? Style.danger : Style.ok
+                color: root.keyRelation === "clash" ? Style.danger : (root.grid ? "#5fd38a" : Style.ok)
                 font.family: Style.font
-                font.weight: Style.weightStrong
-                font.pixelSize: root.fs(12)
+                font.weight: root.grid ? Font.Bold : Style.weightStrong
+                font.pixelSize: root.grid ? 10 : root.fs(12)
                 text: (root.tempoPercent !== 999 ? "· " : "") + label
             }
         }
@@ -349,7 +398,7 @@ Rectangle {
 
     Column {
         anchors.left: cover.right
-        anchors.leftMargin: Math.round(12 * root.u)
+        anchors.leftMargin: root.grid ? 10 : Math.round(12 * root.u)
         anchors.right: root.compact ? stacked.left : columns.left
         anchors.rightMargin: Math.round(12 * root.u)
         anchors.verticalCenter: rowTop.verticalCenter
@@ -358,10 +407,10 @@ Rectangle {
         Text {
             width: parent.width
             elide: Text.ElideRight
-            color: Style.text
+            color: root.grid ? "#f1f1f6" : Style.text
             font.family: Style.font
-            font.weight: Style.weightStrong
-            font.pixelSize: root.fs(root.selected && root.compact ? 18 : 15)
+            font.weight: root.grid ? Font.Bold : Style.weightStrong
+            font.pixelSize: root.grid ? 12.5 : root.fs(root.selected && root.compact ? 18 : 15)
             text: root.title
         }
         Row {
@@ -418,9 +467,9 @@ Rectangle {
             Text {
                 width: parent.width - (stemsTag.visible ? stemsTag.width + parent.spacing : 0)
                 elide: Text.ElideRight
-                color: Style.textSecondary
+                color: root.grid ? "#8b8da6" : Style.textSecondary
                 font.family: Style.font
-                font.pixelSize: root.fs(root.compact ? 12 : 13)
+                font.pixelSize: root.grid ? 10 : root.fs(root.compact ? 12 : 13)
                 text: root.artist
             }
         }
@@ -442,11 +491,11 @@ Rectangle {
         id: actions
 
         visible: root.showActions
-        x: Math.round(8 * root.u)
-        y: root.baseHeight + Math.round(4 * root.u)
+        x: root.grid ? 10 : Math.round(8 * root.u)
+        y: root.baseHeight + (root.grid ? 5 : Math.round(4 * root.u))
         width: parent.width - 2 * x
-        height: root.actionsHeight - Math.round(12 * root.u)
-        spacing: Math.round(8 * root.u)
+        height: root.grid ? 34 : root.actionsHeight - Math.round(12 * root.u)
+        spacing: root.grid ? 6 : Math.round(8 * root.u)
 
         Repeater {
             model: [
@@ -463,12 +512,15 @@ Rectangle {
 
                 width: (actions.width - 5 * actions.spacing) / 6
                 height: actions.height
-                radius: Math.round(10 * root.u)
+                radius: root.grid ? 9 : Math.round(10 * root.u)
                 text: modelData.text
-                fontSize: root.fs(13)
+                fontSize: root.grid ? 10 : root.fs(13)
                 fontWeight: Style.weightBold
                 fillColor: modelData.group ? Qt.rgba(Style.deckColor(modelData.group).r, Style.deckColor(modelData.group).g, Style.deckColor(modelData.group).b, 0.67) : Style.button
-                textColor: Style.white
+                // 1.33.12 (grid): A / B with the 2 px border of their deck
+                lit: root.grid && !!modelData.group
+                litColor: modelData.group ? Style.deckColor(modelData.group) : Style.neutral
+                textColor: modelData.group || !root.grid ? Style.white : Style.text
                 onClicked: {
                     switch (modelData.key) {
                     case "a":
