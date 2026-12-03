@@ -111,8 +111,11 @@ Rectangle {
             anchors.left: root.mirrored ? parent.left : closeButton.right
             anchors.leftMargin: root.mirrored ? 12 : 12
             // The tabs spread over what the close button leaves
-            spacing: Math.max(4, (toolbar.width - toolbar.height - 40 - root.tools.length * tabWidth) / Math.max(1, root.tools.length - 1))
-            readonly property real tabWidth: Math.min(64, (toolbar.width - toolbar.height - 40) / root.tools.length - 4)
+            // 1.33.6: what is left after the close button and its margins;
+            // the tabs shrink to fit, so none is cut at the edge
+            readonly property real room: toolbar.width - (toolbar.height - 10) - Style.spaceMd * 2 - 24
+            readonly property real tabWidth: Math.max(28, Math.min(64, (room - 4 * (root.tools.length - 1)) / root.tools.length))
+            spacing: Math.max(4, (room - root.tools.length * tabWidth) / Math.max(1, root.tools.length - 1))
 
             Repeater {
                 model: root.tools

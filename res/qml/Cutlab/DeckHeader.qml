@@ -125,8 +125,10 @@ Item {
             id: title
 
             anchors.left: parent.left
-            anchors.right: timeText.left
-            anchors.rightMargin: 90
+            // 1.33.6: the title stops where the DROP badge starts (or the
+            // time), so the badge never covers it
+            anchors.right: dropBadge.visible ? dropBadge.left : timeText.left
+            anchors.rightMargin: Style.spaceSm
             anchors.top: artist.bottom
             color: Style.text
             elide: Text.ElideRight
@@ -203,6 +205,8 @@ Item {
             onLoaded: item.open()
         }
         DropCountdown {
+            id: dropBadge
+
             anchors.right: timeText.left
             anchors.rightMargin: Style.spaceSm
             anchors.verticalCenter: timeText.verticalCenter
