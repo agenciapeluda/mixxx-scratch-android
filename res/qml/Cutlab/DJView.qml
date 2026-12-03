@@ -824,9 +824,12 @@ Rectangle {
     Loader {
         id: mainLandscape
 
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.top: parent.top
+        // The phone keeps exactly what it had (anchors.fill); only the tablet
+        // leaves room under the decks for the docked library
+        anchors.fill: root.tablet ? undefined : parent
+        anchors.left: root.tablet ? parent.left : undefined
+        anchors.right: root.tablet ? parent.right : undefined
+        anchors.top: root.tablet ? parent.top : undefined
         height: root.tablet ? parent.height - root.tabletLibraryHeight : parent.height
         sourceComponent: root.portrait ? portraitScreen : landscapeScreen
     }
@@ -1181,9 +1184,10 @@ Rectangle {
     LibraryBrowser {
         id: library
 
-        x: 0
-        y: root.tablet ? parent.height - root.tabletLibraryHeight : 0
-        width: parent.width
+        anchors.fill: root.tablet ? undefined : parent
+        anchors.left: root.tablet ? parent.left : undefined
+        anchors.right: root.tablet ? parent.right : undefined
+        anchors.bottom: root.tablet ? parent.bottom : undefined
         height: root.tablet ? root.tabletLibraryHeight : parent.height
         visible: false
         z: root.tablet ? 1 : 10

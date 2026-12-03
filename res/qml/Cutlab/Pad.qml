@@ -63,7 +63,8 @@ Rectangle {
         elide: Text.ElideRight
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        wrapMode: Text.Wrap
+        // One word (VOICE, OUTRO) never breaks in the middle: it shrinks
+        wrapMode: root.text.trim().indexOf(" ") >= 0 ? Text.Wrap : Text.NoWrap
         maximumLineCount: 2
         fontSizeMode: Text.HorizontalFit
         minimumPixelSize: 10

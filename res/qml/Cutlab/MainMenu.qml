@@ -121,9 +121,15 @@ Popup {
             }
             Column {
                 anchors.verticalCenter: parent.verticalCenter
+                width: button.textRoom - spacingFix
+
+                readonly property real spacingFix: button.icon !== "" ? Style.spaceXs : 0
 
                 Text {
-                    width: Math.min(implicitWidth, button.textRoom)
+                    // A fixed room: with the natural width the text never
+                    // shrank (Grabar, Auto DJ ran over the next button)
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
                     // Shrinks to fit instead of cutting the word ("Quan...")
                     fontSizeMode: Text.HorizontalFit
                     minimumPixelSize: 9
@@ -134,7 +140,8 @@ Popup {
                     text: button.title
                 }
                 Text {
-                    width: Math.min(implicitWidth, button.textRoom)
+                    width: parent.width
+                    horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideRight
                     visible: button.detail !== ""
                     color: Style.textSecondary
