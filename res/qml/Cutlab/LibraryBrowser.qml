@@ -2022,7 +2022,7 @@ Rectangle {
                     width: root.g(76)
                     height: parent.height
                     radius: root.g(9)
-                    fontSize: 10.5
+                    fontSize: 11
                     fontWeight: Font.Bold
                     text: qsTr("COMPAT.")
                     highlighted: root.compatible
