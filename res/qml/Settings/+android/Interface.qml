@@ -150,7 +150,8 @@ Category {
 
     label: qsTr("Interface")
     selectedIndex: 0
-    tabs: [qsTr("Appearance & Colors"), qsTr("Decks & Playback")]
+    // 1.33.14: one page, as in the prototype (the decks rows moved up)
+    tabs: []
 
     Component.onCompleted: {
         root.load();
@@ -214,6 +215,407 @@ Category {
                     width: themeScrollView.availableWidth
                     spacing: 12
 
+                    // [AI-generated text, Claude (Anthropic) — start]
+                    // Cutlab 1.33.14: the groups and rows of the prototype ("Interfaz y decks"), in its order and words; the rest stays below
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 12
+                        Layout.rightMargin: 12
+                        spacing: 10
+
+                        Text {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 8
+                            elide: Text.ElideRight
+                            text: qsTr("PANTALLA")
+                            color: "#7c7f98"
+                            font.pixelSize: 9
+                            font.weight: Font.ExtraBold
+                            font.letterSpacing: 0.8
+                            Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Idioma"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            Skin.ComboBox {
+                                id: languageInput
+
+                                function syncCurrentIndex() {
+                                    currentIndex = Math.max(0, indexOfValue(Mixxx.Language.locale));
+                                }
+
+                                Layout.preferredWidth: 220
+                                popupMaxItem: 10
+                                textRole: "label"
+                                valueRole: "locale"
+                                model: [{
+                                        "locale": "",
+                                        "label": qsTr("System default")
+                                    }].concat(Mixxx.Language.availableLocales.map(entry => ({
+                                            "locale": entry.locale,
+                                            "label": entry.nativeName === entry.name ? entry.name : `${entry.nativeName} – ${entry.name}`
+                                        })))
+
+                                Component.onCompleted: syncCurrentIndex()
+                                onModelChanged: Qt.callLater(syncCurrentIndex)
+                                // Wait for the popup to close: the texts of its items are
+                                // rebuilt by the change.
+                                onActivated: {
+                                    const locale = currentValue;
+                                    Qt.callLater(() => {
+                                        if (locale !== Mixxx.Language.locale) {
+                                            languageRestartHint.visible = true;
+                                            Mixxx.Language.locale = locale;
+                                        }
+                                    });
+                                }
+
+                                Connections {
+                                    function onLocaleChanged() {
+                                        languageInput.syncCurrentIndex();
+                                    }
+
+                                    target: Mixxx.Language
+                                }
+                            }
+                        }
+                        Text {
+                            Layout.minimumWidth: 0
+                            id: languageRestartHint
+
+                            Layout.fillWidth: true
+                            visible: false
+                            text: qsTr("Library and effect names change after restarting Mixxx.")
+                            color: Cutlab.Style.warning
+                            font.pixelSize: Cutlab.Style.textLabel
+                            wrapMode: Text.WordWrap
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Pantalla encendida"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            RatioChoice {
+                                id: disableScreensaverInput
+                                options: ["no", "while running", "while playing"]
+                                onSelectedChanged: themeColorTab.dirty = true
+                            }
+                        }
+                    }
+                    // [AI-generated text, Claude (Anthropic) — end]
+
+                    // [AI-generated text, Claude (Anthropic) — start]
+                    // Cutlab 1.33.14: the groups and rows of the prototype ("Interfaz y decks"), in its order and words; the rest stays below
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 12
+                        Layout.rightMargin: 12
+                        spacing: 10
+
+                        Text {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 8
+                            elide: Text.ElideRight
+                            text: qsTr("TIEMPO")
+                            color: "#7c7f98"
+                            font.pixelSize: 9
+                            font.weight: Font.ExtraBold
+                            font.letterSpacing: 0.8
+                            Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Formato"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            Skin.ComboBox {
+                                id: timeMode
+                                Layout.preferredWidth: 200
+                                model: [
+                                    DeckComponents.TrackTime.Mode.Traditional,
+                                    DeckComponents.TrackTime.Mode.TraditionalCoarse,
+                                    DeckComponents.TrackTime.Mode.Seconds,
+                                    DeckComponents.TrackTime.Mode.SecondsLong,
+                                    DeckComponents.TrackTime.Mode.KiloSeconds,
+                                    DeckComponents.TrackTime.Mode.HectoSeconds
+                                ]
+                                contentItem: Content {
+                                    anchors.fill: parent
+                                    anchors.leftMargin: 10
+                                    anchors.rightMargin: 20
+                                    mode: timeMode.model[timeMode.currentIndex]
+                                }
+                                onCurrentIndexChanged: decksTab.dirty = true
+                            }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Mostrar"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            RatioChoice {
+                                id: trackTimeDisplayInput
+                                options: ["elapsed", "remaining", "both"]
+                                onSelectedChanged: decksTab.dirty = true
+                            }
+                        }
+                    }
+                    // [AI-generated text, Claude (Anthropic) — end]
+
+                    // [AI-generated text, Claude (Anthropic) — start]
+                    // Cutlab 1.33.14: the groups and rows of the prototype ("Interfaz y decks"), in its order and words; the rest stays below
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 12
+                        Layout.rightMargin: 12
+                        spacing: 10
+
+                        Text {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 8
+                            elide: Text.ElideRight
+                            text: qsTr("PITCH Y SYNC")
+                            color: "#7c7f98"
+                            font.pixelSize: 9
+                            font.weight: Font.ExtraBold
+                            font.letterSpacing: 0.8
+                            Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Rango del pitch"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            Skin.ComboBox {
+                                id: sliderRangeInput
+                                readonly property list<int> values: [4, 6, 8, 10, 16, 24, 50, 90]
+                                Layout.preferredWidth: 200
+                                model: ["4%", qsTr("6% (semitone)"), "8% (Technics)", "10%", "16%", "24%", "50%", "90%"]
+                                onCurrentIndexChanged: decksTab.dirty = true
+                            }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Fader de pitch"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            RatioChoice {
+                                id: sliderOrientationInput
+                                options: ["down", "up"]
+                                onSelectedChanged: decksTab.dirty = true
+                            }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
+                                spacing: 1
+                                Text { Layout.fillWidth: true; text: qsTr("Sync"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Seguir al líder: si cambiás el BPM del que manda, el otro lo sigue"); color: "#7c7f98"; font.pixelSize: 10; wrapMode: Text.WordWrap; Layout.minimumWidth: 0 }
+                            }
+                            RatioChoice {
+                                id: syncModeInput
+                                options: ["follow soft leader", "use steady"]
+                                onSelectedChanged: decksTab.dirty = true
+                            }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            ColumnLayout {
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
+                                spacing: 1
+                                Text { Layout.fillWidth: true; text: qsTr("Al cargar un tema"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                                Text { Layout.fillWidth: true; text: qsTr("Qué vuelve a cero"); color: "#7c7f98"; font.pixelSize: 10; wrapMode: Text.WordWrap; Layout.minimumWidth: 0 }
+                            }
+                            RatioChoice {
+                                id: resetOnTrackLoadInput
+                                options: ["none", "key", "both", "tempo"]
+                                onSelectedChanged: decksTab.dirty = true
+                            }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Keylock"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            RatioChoice {
+                                id: keylockModeInput
+                                options: ["original key", "current key"]
+                                onSelectedChanged: decksTab.dirty = true
+                            }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Al apagar keylock"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            RatioChoice {
+                                id: keyunlockModeInput
+                                options: ["reset key", "keep key"]
+                                onSelectedChanged: decksTab.dirty = true
+                            }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Pitch bend"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            RatioChoice {
+                                id: pitchBendBehaviourInput
+                                options: ["abrupt jump", "smooth ramping"]
+                                onSelectedChanged: decksTab.dirty = true
+                            }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Rampa del pitch bend"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            SettingComponents.Slider {
+                                id: rampingSensitivityInput
+                                Layout.preferredWidth: 200
+                                max: 2500
+                                min: 100
+                                value: 250
+                                wheelStep: 50
+                                onValueChanged: decksTab.dirty = true
+                            }
+                        }
+                    }
+                    // [AI-generated text, Claude (Anthropic) — end]
+
+                    // [AI-generated text, Claude (Anthropic) — start]
+                    // Cutlab 1.33.14: the groups and rows of the prototype ("Interfaz y decks"), in its order and words; the rest stays below
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 12
+                        Layout.rightMargin: 12
+                        spacing: 10
+
+                        Text {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 8
+                            elide: Text.ElideRight
+                            text: qsTr("PASOS DE PITCH")
+                            color: "#7c7f98"
+                            font.pixelSize: 9
+                            font.weight: Font.ExtraBold
+                            font.letterSpacing: 0.8
+                            Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Temporal fino"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            SettingComponents.SpinBox {
+                                id: adjustmentButtonsTemporaryFineInput
+                                Layout.preferredWidth: 140
+                                max: 10
+                                min: 0.01
+                                precision: 2
+                                realValue: 2
+                                suffix: "%"
+                                onValueChanged: decksTab.dirty = true
+                            }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Temporal grueso"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            SettingComponents.SpinBox {
+                                id: adjustmentButtonsTemporaryCoarseInput
+                                Layout.preferredWidth: 140
+                                max: 10
+                                min: 0.01
+                                precision: 2
+                                realValue: 4
+                                suffix: "%"
+                                onValueChanged: decksTab.dirty = true
+                            }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Fijo fino"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            SettingComponents.SpinBox {
+                                id: adjustmentButtonsPermanentFineInput
+                                Layout.preferredWidth: 140
+                                max: 10
+                                min: 0.01
+                                precision: 2
+                                realValue: 0.05
+                                suffix: "%"
+                                onValueChanged: decksTab.dirty = true
+                            }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Fijo grueso"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            SettingComponents.SpinBox {
+                                id: adjustmentButtonsPermanentCoarseInput
+                                Layout.preferredWidth: 140
+                                max: 10
+                                min: 0.01
+                                precision: 2
+                                realValue: 0.5
+                                suffix: "%"
+                                onValueChanged: decksTab.dirty = true
+                            }
+                        }
+                    }
+                    // [AI-generated text, Claude (Anthropic) — end]
+
+                    // [AI-generated text, Claude (Anthropic) — start]
+                    // Cutlab 1.33.14: the groups and rows of the prototype ("Interfaz y decks"), in its order and words; the rest stays below
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 12
+                        Layout.rightMargin: 12
+                        spacing: 10
+
+                        Text {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 8
+                            elide: Text.ElideRight
+                            text: qsTr("CUE Y CARGA")
+                            color: "#7c7f98"
+                            font.pixelSize: 9
+                            font.weight: Font.ExtraBold
+                            font.letterSpacing: 0.8
+                            Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Modo CUE"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            Skin.ComboBox {
+                                id: cueModeInput
+                                Layout.preferredWidth: 190
+                                model: ["Mixxx", qsTr("Mixxx (no blinking)"), "Pioneer", "Denon", "Numark", "CUP"]
+                                onCurrentIndexChanged: decksTab.dirty = true
+                            }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Empieza en"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            Skin.ComboBox {
+                                id: trackLoadPointInput
+                                Layout.preferredWidth: 190
+                                model: [qsTr("Main cue"), qsTr("Beginning of track"), qsTr("First sound"), qsTr("Intro start"), qsTr("First hotcue")]
+                                onCurrentIndexChanged: decksTab.dirty = true
+                            }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Intro = CUE principal"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            RatioChoice {
+                                id: setIntroStartToMainCueInput
+                                options: ["on", "off"]
+                                onSelectedChanged: decksTab.dirty = true
+                            }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Cargar en un deck que suena"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            RatioChoice {
+                                id: loadingTrackWhenPlayingInput
+                                options: ["reject", "allow", "when stopped"]
+                                onSelectedChanged: decksTab.dirty = true
+                            }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Doble toque en CARGAR copia el otro deck"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            RatioChoice {
+                                id: doublePressLoadToCloneInput
+                                options: ["on", "off"]
+                                onSelectedChanged: decksTab.dirty = true
+                            }
+                        }
+                    }
+                    // [AI-generated text, Claude (Anthropic) — end]
+
+
                     // CARD 1: APARIENCIA GENERAL
                     Rectangle {
                         Layout.fillWidth: true
@@ -243,63 +645,7 @@ Category {
                             }
 
                             // Applied immediately, independently of the Save button
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Language"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                Skin.ComboBox {
-                                    id: languageInput
 
-                                    function syncCurrentIndex() {
-                                        currentIndex = Math.max(0, indexOfValue(Mixxx.Language.locale));
-                                    }
-
-                                    Layout.preferredWidth: 220
-                                    popupMaxItem: 10
-                                    textRole: "label"
-                                    valueRole: "locale"
-                                    model: [{
-                                            "locale": "",
-                                            "label": qsTr("System default")
-                                        }].concat(Mixxx.Language.availableLocales.map(entry => ({
-                                                "locale": entry.locale,
-                                                "label": entry.nativeName === entry.name ? entry.name : `${entry.nativeName} – ${entry.name}`
-                                            })))
-
-                                    Component.onCompleted: syncCurrentIndex()
-                                    onModelChanged: Qt.callLater(syncCurrentIndex)
-                                    // Wait for the popup to close: the texts of its items are
-                                    // rebuilt by the change.
-                                    onActivated: {
-                                        const locale = currentValue;
-                                        Qt.callLater(() => {
-                                            if (locale !== Mixxx.Language.locale) {
-                                                languageRestartHint.visible = true;
-                                                Mixxx.Language.locale = locale;
-                                            }
-                                        });
-                                    }
-
-                                    Connections {
-                                        function onLocaleChanged() {
-                                            languageInput.syncCurrentIndex();
-                                        }
-
-                                        target: Mixxx.Language
-                                    }
-                                }
-                            }
-
-                            Text {
-                                Layout.minimumWidth: 0
-                                id: languageRestartHint
-
-                                Layout.fillWidth: true
-                                visible: false
-                                text: qsTr("Library and effect names change after restarting Mixxx.")
-                                color: Cutlab.Style.warning
-                                font.pixelSize: Cutlab.Style.textLabel
-                                wrapMode: Text.WordWrap
-                            }
 
                             FormRow {
                                 // Cutlab: one interface only
@@ -360,15 +706,6 @@ Category {
                                 }
                             }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Keep screen on (screensaver)"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                RatioChoice {
-                                    id: disableScreensaverInput
-                                    options: ["no", "while running", "while playing"]
-                                    onSelectedChanged: themeColorTab.dirty = true
-                                }
-                            }
 
                             FormRow {
                                 // Not used on Android (always fullscreen)
@@ -744,57 +1081,10 @@ Category {
                                 Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                             }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Cue mode"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                Skin.ComboBox {
-                                    id: cueModeInput
-                                    Layout.preferredWidth: 190
-                                    model: ["Mixxx", qsTr("Mixxx (no blinking)"), "Pioneer", "Denon", "Numark", "CUP"]
-                                    onCurrentIndexChanged: decksTab.dirty = true
-                                }
-                            }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Track load point"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                Skin.ComboBox {
-                                    id: trackLoadPointInput
-                                    Layout.preferredWidth: 190
-                                    model: [qsTr("Main cue"), qsTr("Beginning of track"), qsTr("First sound"), qsTr("Intro start"), qsTr("First hotcue")]
-                                    onCurrentIndexChanged: decksTab.dirty = true
-                                }
-                            }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Set intro start to main cue"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                RatioChoice {
-                                    id: setIntroStartToMainCueInput
-                                    options: ["on", "off"]
-                                    onSelectedChanged: decksTab.dirty = true
-                                }
-                            }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Loading a track when deck is playing"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                RatioChoice {
-                                    id: loadingTrackWhenPlayingInput
-                                    options: ["reject", "allow", "when stopped"]
-                                    onSelectedChanged: decksTab.dirty = true
-                                }
-                            }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Double-tap LOAD to clone deck"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                RatioChoice {
-                                    id: doublePressLoadToCloneInput
-                                    options: ["on", "off"]
-                                    onSelectedChanged: decksTab.dirty = true
-                                }
-                            }
                         }
                     }
 
@@ -826,39 +1116,7 @@ Category {
                                 Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                             }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Time format"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                Skin.ComboBox {
-                                    id: timeMode
-                                    Layout.preferredWidth: 200
-                                    model: [
-                                        DeckComponents.TrackTime.Mode.Traditional,
-                                        DeckComponents.TrackTime.Mode.TraditionalCoarse,
-                                        DeckComponents.TrackTime.Mode.Seconds,
-                                        DeckComponents.TrackTime.Mode.SecondsLong,
-                                        DeckComponents.TrackTime.Mode.KiloSeconds,
-                                        DeckComponents.TrackTime.Mode.HectoSeconds
-                                    ]
-                                    contentItem: Content {
-                                        anchors.fill: parent
-                                        anchors.leftMargin: 10
-                                        anchors.rightMargin: 20
-                                        mode: timeMode.model[timeMode.currentIndex]
-                                    }
-                                    onCurrentIndexChanged: decksTab.dirty = true
-                                }
-                            }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Track time display"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                RatioChoice {
-                                    id: trackTimeDisplayInput
-                                    options: ["elapsed", "remaining", "both"]
-                                    onSelectedChanged: decksTab.dirty = true
-                                }
-                            }
                         }
                     }
 
@@ -890,91 +1148,13 @@ Category {
                                 Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                             }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Pitch slider range"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                Skin.ComboBox {
-                                    id: sliderRangeInput
-                                    readonly property list<int> values: [4, 6, 8, 10, 16, 24, 50, 90]
-                                    Layout.preferredWidth: 200
-                                    model: ["4%", qsTr("6% (semitone)"), "8% (Technics)", "10%", "16%", "24%", "50%", "90%"]
-                                    onCurrentIndexChanged: decksTab.dirty = true
-                                }
-                            }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Pitch fader orientation"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                RatioChoice {
-                                    id: sliderOrientationInput
-                                    options: ["down", "up"]
-                                    onSelectedChanged: decksTab.dirty = true
-                                }
-                            }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("BPM sync algorithm"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                RatioChoice {
-                                    id: syncModeInput
-                                    options: ["follow soft leader", "use steady"]
-                                    onSelectedChanged: decksTab.dirty = true
-                                }
-                            }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Reset speed on track load"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                RatioChoice {
-                                    id: resetOnTrackLoadInput
-                                    options: ["none", "key", "both", "tempo"]
-                                    onSelectedChanged: decksTab.dirty = true
-                                }
-                            }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Keylock mode"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                RatioChoice {
-                                    id: keylockModeInput
-                                    options: ["original key", "current key"]
-                                    onSelectedChanged: decksTab.dirty = true
-                                }
-                            }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Keyunlock mode"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                RatioChoice {
-                                    id: keyunlockModeInput
-                                    options: ["reset key", "keep key"]
-                                    onSelectedChanged: decksTab.dirty = true
-                                }
-                            }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Pitch bend behavior"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                RatioChoice {
-                                    id: pitchBendBehaviourInput
-                                    options: ["abrupt jump", "smooth ramping"]
-                                    onSelectedChanged: decksTab.dirty = true
-                                }
-                            }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Ramping sensitivity"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                SettingComponents.Slider {
-                                    id: rampingSensitivityInput
-                                    Layout.preferredWidth: 200
-                                    max: 2500
-                                    min: 100
-                                    value: 250
-                                    wheelStep: 50
-                                    onValueChanged: decksTab.dirty = true
-                                }
-                            }
                         }
                     }
 
@@ -1006,65 +1186,9 @@ Category {
                                 Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                             }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Temporary fine (%)"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                SettingComponents.SpinBox {
-                                    id: adjustmentButtonsTemporaryFineInput
-                                    Layout.preferredWidth: 140
-                                    max: 10
-                                    min: 0.01
-                                    precision: 2
-                                    realValue: 2
-                                    suffix: "%"
-                                    onValueChanged: decksTab.dirty = true
-                                }
-                            }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Temporary coarse (%)"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                SettingComponents.SpinBox {
-                                    id: adjustmentButtonsTemporaryCoarseInput
-                                    Layout.preferredWidth: 140
-                                    max: 10
-                                    min: 0.01
-                                    precision: 2
-                                    realValue: 4
-                                    suffix: "%"
-                                    onValueChanged: decksTab.dirty = true
-                                }
-                            }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Permanent fine (%)"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                SettingComponents.SpinBox {
-                                    id: adjustmentButtonsPermanentFineInput
-                                    Layout.preferredWidth: 140
-                                    max: 10
-                                    min: 0.01
-                                    precision: 2
-                                    realValue: 0.05
-                                    suffix: "%"
-                                    onValueChanged: decksTab.dirty = true
-                                }
-                            }
 
-                            FormRow {
-                                Layout.fillWidth: true
-                                Text { Layout.fillWidth: true; text: qsTr("Permanent coarse (%)"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
-                                SettingComponents.SpinBox {
-                                    id: adjustmentButtonsPermanentCoarseInput
-                                    Layout.preferredWidth: 140
-                                    max: 10
-                                    min: 0.01
-                                    precision: 2
-                                    realValue: 0.5
-                                    suffix: "%"
-                                    onValueChanged: decksTab.dirty = true
-                                }
-                            }
                         }
                     }
                 }

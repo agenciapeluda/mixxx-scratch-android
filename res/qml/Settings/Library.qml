@@ -242,7 +242,7 @@ Category {
                                     }
                                 }
                                 SettingComponents.FormButton {
-                                    activeColor: "#9ca1b8"
+                                    activeColor: "#7c7f98"
                                     backgroundColor: "#2a2940"
                                     opacity: enabled ? 1.0 : 0.5
                                     text: qsTr("Add")
@@ -332,7 +332,7 @@ Category {
                                             SettingComponents.FormButton {
                                                 id: relinkButton
 
-                                                activeColor: "#9ca1b8"
+                                                activeColor: "#7c7f98"
                                                 backgroundColor: "#2a2940"
                                                 opacity: enabled ? 1.0 : 0.5
                                                 text: modelData.relink ? qsTr("Save to proceed") : qsTr("Relink")
@@ -360,7 +360,7 @@ Category {
                                                 SettingComponents.FormButton {
                                                     id: actionButton
 
-                                                    activeColor: "#9ca1b8"
+                                                    activeColor: "#7c7f98"
                                                     anchors.centerIn: parent
                                                     backgroundColor: "#5a2a30"
                                                     opacity: enabled ? 1.0 : 0.5
@@ -466,8 +466,8 @@ Category {
                                 }
                             }
                             SettingComponents.FormButton {
-                                activeColor: "#9ca1b8"
-                                backgroundColor: Mixxx.Library.scanner.cancelling ? "#9ca1b8" : "#635bff"
+                                activeColor: "#7c7f98"
+                                backgroundColor: Mixxx.Library.scanner.cancelling ? "#7c7f98" : "#635bff"
                                 enabled: !Mixxx.Library.scanner.cancelling
                                 text: qsTr("Cancel")
 
@@ -965,7 +965,7 @@ Category {
         height: 20
 
         SettingComponents.FormButton {
-            activeColor: "#9ca1b8"
+            activeColor: "#7c7f98"
             anchors.left: parent.left
             backgroundColor: "#5a2a30"
             opacity: enabled ? 1.0 : 0.5
@@ -988,7 +988,7 @@ Category {
                 text: ""
             }
             SettingComponents.FormButton {
-                activeColor: "#9ca1b8"
+                activeColor: "#7c7f98"
                 backgroundColor: "#2a2940"
                 opacity: enabled ? 1.0 : 0.5
                 text: qsTr("Cancel")
@@ -999,7 +999,7 @@ Category {
                 }
             }
             SettingComponents.FormButton {
-                activeColor: "#9ca1b8"
+                activeColor: "#7c7f98"
                 backgroundColor: root.dirty ? "#635bff" : "#2a2940"
                 enabled: root.dirty
                 opacity: enabled ? 1.0 : 0.5

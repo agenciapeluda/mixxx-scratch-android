@@ -168,6 +168,7 @@ Category {
             width: scrollView.availableWidth
             spacing: 10
 
+            // [AI-generated text, Claude (Anthropic)] 1.33.19: groups, order and texts of the prototype on top; the rest of the app below
             Text {
                 font.capitalization: Font.AllUppercase
                 font.letterSpacing: 0.8
@@ -177,7 +178,7 @@ Category {
                 color: "#7c7f98"
                 font.pixelSize: 9
                 font.weight: Font.ExtraBold
-                text: qsTr("Scrolling Waveforms")
+                text: qsTr("Onda en movimiento")
                 // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
                 Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
             }
@@ -185,7 +186,7 @@ Category {
                 Layout.fillWidth: true
 
                 WaveformSettingParameter {
-                    label: qsTr("Type")
+                    label: qsTr("Tipo")
                 }
                 Skin.ComboBox {
                     id: waveformTypeInput
@@ -195,13 +196,6 @@ Category {
 
                     onCurrentIndexChanged: root.markDirty()
                 }
-            }
-            Text {
-                Layout.minimumWidth: 0
-                Layout.fillWidth: true
-                color: Theme.midGray
-                text: qsTr("Simple, Filtered, HSV, RGB and Stacked are supported by the QML renderer.")
-                wrapMode: Text.WordWrap
             }
             FormRow {
                 Layout.fillWidth: true
@@ -217,7 +211,6 @@ Category {
                     onSelectedChanged: root.applyWaveColors()
                 }
             }
-            // Live: the colors picked on the type picked, for both decks
             Cutlab.WavePreview {
                 Layout.fillWidth: true
                 Layout.topMargin: 6
@@ -227,33 +220,10 @@ Category {
                 colors: root.waveColorKeys[Math.max(0, root.waveColorNames.indexOf(waveColorsInput.selected))]
                 waveformType: root.waveformTypes[Math.max(0, waveformTypeInput.currentIndex)]
             }
-            Text {
-                Layout.minimumWidth: 0
-                Layout.fillWidth: true
-                // 1.33.13: not in the prototype (the preview says it)
-                visible: false
-                color: Theme.midGray
-                text: qsTr("RGB Cutlab: graves en coral, medios en verde y agudos en amarillo, suaves, para ver bombos, voces y platillos. Cutlab Diablo: rojo, naranja y blanco, más intensos. Cutlab Violeta: como RGB pero con los agudos en violeta. Color del deck: tonos del color de A y de B. Clásico: los colores propios del tipo elegido. Se aplican al tocar, en las ondas y en la barra del tema de arriba.")
-                wrapMode: Text.WordWrap
-            }
-            FormRow {
-                Layout.fillWidth: true
-
-                WaveformSettingParameter {
-                    label: qsTr("Enabled")
-                }
-                RatioChoice {
-                    id: waveformEnabledInput
-
-                    options: ["on", "off"]
-
-                    onSelectedChanged: root.markDirty()
-                }
-            }
             FormRow {
                 Layout.fillWidth: true
                 WaveformSettingParameter {
-                    label: qsTr("Waveform smoothness (FPS)")
+                    label: qsTr("Fluidez")
                 }
                 RatioChoice {
                     id: frameRateRatio
@@ -266,23 +236,19 @@ Category {
                     }
                 }
             }
-            WaveformSliderRow {
-                id: frameRateInput
-
-                decimals: 0
-                label: qsTr("Frame rate")
-                max: 240
-                min: 10
-                suffix: " fps"
-                visible: false
-
-                onValueChanged: root.markDirty()
+            Text {
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                wrapMode: Text.WordWrap
+                color: "#7c7f98"
+                font.pixelSize: 10
+                text: qsTr("60 alcanza en la mayoría de los celus")
             }
             FormRow {
                 Layout.fillWidth: true
 
                 WaveformSettingParameter {
-                    label: qsTr("Sync deck zoom")
+                    label: qsTr("Mismo zoom en A y B")
                 }
                 RatioChoice {
                     id: zoomSynchronizationInput
@@ -296,7 +262,7 @@ Category {
                 id: defaultZoomInput
 
                 decimals: 0
-                label: qsTr("Default zoom")
+                label: qsTr("Zoom al cargar")
                 max: 10
                 min: 1
                 suffix: "x"
@@ -307,18 +273,31 @@ Category {
                 id: endOfTrackWarningInput
 
                 decimals: 0
-                label: qsTr("End-of-track warning")
+                label: qsTr("Aviso de fin de tema")
                 max: 120
                 min: 0
                 suffix: "s"
 
                 onValueChanged: root.markDirty()
             }
+            Text {
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: 0.8
+                elide: Text.ElideRight
+                Layout.minimumWidth: 0
+                Layout.fillWidth: true
+                color: "#7c7f98"
+                font.pixelSize: 9
+                font.weight: Font.ExtraBold
+                text: qsTr("Detalle")
+                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+            }
             WaveformSliderRow {
                 id: beatGridAlphaInput
 
                 decimals: 0
-                label: qsTr("Beat-grid opacity")
+                label: qsTr("Opacidad de la grilla de beats")
                 max: 100
                 min: 0
                 suffix: "%"
@@ -329,7 +308,7 @@ Category {
                 id: playMarkerPositionInput
 
                 decimals: 0
-                label: qsTr("Play-marker position")
+                label: qsTr("Posición del cabezal")
                 max: 100
                 min: 0
                 suffix: "%"
@@ -340,7 +319,7 @@ Category {
                 id: visualGainAllInput
 
                 decimals: 2
-                label: qsTr("Visual gain (all)")
+                label: qsTr("Ganancia (todo)")
                 max: 3
                 min: 0
                 suffix: "x"
@@ -351,7 +330,7 @@ Category {
                 id: visualGainLowInput
 
                 decimals: 2
-                label: qsTr("Visual gain (low)")
+                label: qsTr("Graves")
                 max: 3
                 min: 0
                 suffix: "x"
@@ -362,7 +341,7 @@ Category {
                 id: visualGainMidInput
 
                 decimals: 2
-                label: qsTr("Visual gain (mid)")
+                label: qsTr("Medios")
                 max: 3
                 min: 0
                 suffix: "x"
@@ -373,18 +352,168 @@ Category {
                 id: visualGainHighInput
 
                 decimals: 2
-                label: qsTr("Visual gain (high)")
+                label: qsTr("Agudos")
                 max: 3
                 min: 0
                 suffix: "x"
 
                 onValueChanged: root.markDirty()
             }
+            Text {
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: 0.8
+                elide: Text.ElideRight
+                Layout.minimumWidth: 0
+                Layout.fillWidth: true
+                color: "#7c7f98"
+                font.pixelSize: 9
+                font.weight: Font.ExtraBold
+                text: qsTr("Stems en la onda")
+                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+            }
             FormRow {
                 Layout.fillWidth: true
 
                 WaveformSettingParameter {
-                    label: qsTr("Split stereo signal")
+                    label: qsTr("Cómo se ven")
+                }
+                RatioChoice {
+                    id: stemDisplayModeInput
+
+                    options: ["overlap", "stacked"]
+
+                    onSelectedChanged: root.markDirty()
+                }
+            }
+            WaveformSliderRow {
+                id: stemOpacityInput
+
+                decimals: 2
+                label: qsTr("Opacidad del canal")
+                max: 1
+                min: 0
+
+                onValueChanged: root.markDirty()
+            }
+            WaveformSliderRow {
+                id: stemOutlineOpacityInput
+
+                decimals: 2
+                label: qsTr("Opacidad del contorno")
+                max: 1
+                min: 0
+
+                onValueChanged: root.markDirty()
+            }
+            Text {
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: 0.8
+                elide: Text.ElideRight
+                Layout.minimumWidth: 0
+                Layout.fillWidth: true
+                color: "#7c7f98"
+                font.pixelSize: 9
+                font.weight: Font.ExtraBold
+                text: qsTr("Caché")
+                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+            }
+            FormRow {
+                Layout.fillWidth: true
+
+                WaveformSettingParameter {
+                    label: qsTr("Guardar las ondas")
+                }
+                RatioChoice {
+                    id: cachingInput
+
+                    options: ["on", "off"]
+
+                    onSelectedChanged: root.markDirty()
+                }
+            }
+            Text {
+                Layout.fillWidth: true
+                Layout.minimumWidth: 0
+                wrapMode: Text.WordWrap
+                color: "#7c7f98"
+                font.pixelSize: 10
+                text: qsTr("Abren más rápido")
+            }
+            FormRow {
+                Layout.fillWidth: true
+
+                Text {
+                    elide: Text.ElideRight
+                    Layout.minimumWidth: 0
+                    Layout.fillWidth: true
+                    color: Theme.white
+                    text: qsTr("Cached waveforms occupy %1 on disk.").arg(Mixxx.Library.waveformCacheDiskUsage || qsTr("unknown"))
+                }
+                Skin.Button {
+                    text: qsTr("Clear cached waveforms")
+
+                    onPressed: Mixxx.Library.clearCachedWaveforms()
+                }
+            }
+            Text {
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: 0.8
+                elide: Text.ElideRight
+                Layout.minimumWidth: 0
+                Layout.fillWidth: true
+                color: "#7c7f98"
+                font.pixelSize: 9
+                font.weight: Font.ExtraBold
+                text: qsTr("Formas de onda en movimiento")
+                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+            }
+            FormRow {
+                Layout.fillWidth: true
+
+                WaveformSettingParameter {
+                    label: qsTr("Activada")
+                }
+                RatioChoice {
+                    id: waveformEnabledInput
+
+                    options: ["on", "off"]
+
+                    onSelectedChanged: root.markDirty()
+                }
+            }
+            WaveformSliderRow {
+                id: frameRateInput
+
+                decimals: 0
+                label: qsTr("Tasa de fotogramas")
+                max: 240
+                min: 10
+                suffix: " fps"
+                visible: false
+
+                onValueChanged: root.markDirty()
+            }
+            Text {
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: 0.8
+                elide: Text.ElideRight
+                Layout.minimumWidth: 0
+                Layout.fillWidth: true
+                color: "#7c7f98"
+                font.pixelSize: 9
+                font.weight: Font.ExtraBold
+                text: qsTr("Marcadores")
+                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+            }
+            FormRow {
+                Layout.fillWidth: true
+
+                WaveformSettingParameter {
+                    label: qsTr("Dividir señal estéreo")
                 }
                 RatioChoice {
                     id: splitStereoSignalInput
@@ -406,7 +535,7 @@ Category {
                 Layout.fillWidth: true
 
                 WaveformSettingParameter {
-                    label: qsTr("Show beats until marker")
+                    label: qsTr("Mostrar beats hasta el marcador")
                 }
                 RatioChoice {
                     id: untilMarkShowBeatsInput
@@ -420,7 +549,7 @@ Category {
                 Layout.fillWidth: true
 
                 WaveformSettingParameter {
-                    label: qsTr("Show time until marker")
+                    label: qsTr("Mostrar tiempo hasta el marcador")
                 }
                 RatioChoice {
                     id: untilMarkShowTimeInput
@@ -434,7 +563,7 @@ Category {
                 Layout.fillWidth: true
 
                 WaveformSettingParameter {
-                    label: qsTr("Marker alignment")
+                    label: qsTr("Alineación del marcador")
                 }
                 Skin.ComboBox {
                     id: untilMarkAlignInput
@@ -449,65 +578,12 @@ Category {
                 id: untilMarkTextSizeInput
 
                 decimals: 0
-                label: qsTr("Marker text size")
+                label: qsTr("Tamaño del texto del marcador")
                 max: 48
                 min: 6
                 suffix: "px"
 
                 onValueChanged: root.markDirty()
-            }
-            WaveformSliderRow {
-                id: stemOpacityInput
-
-                decimals: 2
-                label: qsTr("Stem channel opacity")
-                max: 1
-                min: 0
-
-                onValueChanged: root.markDirty()
-            }
-            WaveformSliderRow {
-                id: stemOutlineOpacityInput
-
-                decimals: 2
-                label: qsTr("Stem outline opacity")
-                max: 1
-                min: 0
-
-                onValueChanged: root.markDirty()
-            }
-            FormRow {
-                Layout.fillWidth: true
-
-                WaveformSettingParameter {
-                    label: qsTr("Reorder stems when volume changes")
-                }
-                RatioChoice {
-                    id: stemReorderInput
-
-                    options: ["on", "off"]
-
-                    onSelectedChanged: root.markDirty()
-                }
-            }
-            FormRow {
-                Layout.fillWidth: true
-
-                WaveformSettingParameter {
-                    label: qsTr("Stem display mode")
-                }
-                RatioChoice {
-                    id: stemDisplayModeInput
-
-                    options: ["overlap", "stacked"]
-
-                    onSelectedChanged: root.markDirty()
-                }
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 1
-                color: Theme.darkGray3
             }
             Text {
                 font.capitalization: Font.AllUppercase
@@ -518,7 +594,7 @@ Category {
                 color: "#7c7f98"
                 font.pixelSize: 9
                 font.weight: Font.ExtraBold
-                text: qsTr("Caching")
+                text: qsTr("Stems")
                 // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
                 Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
             }
@@ -526,21 +602,34 @@ Category {
                 Layout.fillWidth: true
 
                 WaveformSettingParameter {
-                    label: qsTr("Enable waveform caching")
+                    label: qsTr("Reordenar stems al cambiar el volumen")
                 }
                 RatioChoice {
-                    id: cachingInput
+                    id: stemReorderInput
 
                     options: ["on", "off"]
 
                     onSelectedChanged: root.markDirty()
                 }
             }
+            Text {
+                font.capitalization: Font.AllUppercase
+                font.letterSpacing: 0.8
+                elide: Text.ElideRight
+                Layout.minimumWidth: 0
+                Layout.fillWidth: true
+                color: "#7c7f98"
+                font.pixelSize: 9
+                font.weight: Font.ExtraBold
+                text: qsTr("Caché")
+                // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+            }
             FormRow {
                 Layout.fillWidth: true
 
                 WaveformSettingParameter {
-                    label: qsTr("Generate while analyzing")
+                    label: qsTr("Generar durante el análisis")
                 }
                 RatioChoice {
                     id: generateWithAnalysisInput
@@ -549,27 +638,6 @@ Category {
 
                     onSelectedChanged: root.markDirty()
                 }
-            }
-            FormRow {
-                Layout.fillWidth: true
-
-                Text {
-                    elide: Text.ElideRight
-                    Layout.minimumWidth: 0
-                    Layout.fillWidth: true
-                    color: Theme.white
-                    text: qsTr("Cached waveforms occupy %1 on disk.").arg(Mixxx.Library.waveformCacheDiskUsage || qsTr("unknown"))
-                }
-                Skin.Button {
-                    text: qsTr("Clear cached waveforms")
-
-                    onPressed: Mixxx.Library.clearCachedWaveforms()
-                }
-            }
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 1
-                color: Theme.darkGray3
             }
             Text {
                 font.capitalization: Font.AllUppercase

@@ -230,9 +230,10 @@ Row {
         width: root.firstWidth
         height: root.height
         radius: root.buttonRadius
-        icon: root.toolsOpen && root.sideWidth > 0 ? "close" : "mixer"
+        // 1.33.20: DVS open is not "tools open" for this button (prototype) (AI-generated, Claude)
+        icon: root.toolsOpen && root.tool !== 6 && root.sideWidth > 0 ? "close" : "mixer"
         iconSize: Math.min(22, height * 0.46)
-        lit: root.toolsOpen
+        lit: root.toolsOpen && root.tool !== 6
         onClicked: root.toolsRequested()
     }
     // PLAY / PAUSE

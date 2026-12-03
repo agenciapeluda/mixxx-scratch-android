@@ -16,35 +16,36 @@ QtObject {
     readonly property string mono: font
 
     readonly property color black: "#000000"
-    readonly property color topBar: "#0e0d1a"
+    // 1.33.19: tokens aligned with the prototype (AI-generated, Claude)
+    readonly property color topBar: "#0e0f1a"
     readonly property color background: "#06060a"
     readonly property color panel: "#0e0f1a"
     readonly property color panelDark: "#0a0b13"
     readonly property color raised: "#171828"
-    readonly property color divider: "#1d1b33"
+    readonly property color divider: "#1d1f30"
     readonly property color button: "#171828"
-    readonly property color buttonPressed: "#2a2650"
+    readonly property color buttonPressed: "#1f2036"  // 1.33.20: the prototype press, brightness(1.35) of the button (AI-generated, Claude)
     readonly property color buttonBorder: "#262842"
-    readonly property color track: "#1d1b33"
-    readonly property color tick: "#3a3858"
+    readonly property color track: "#1d1f33"
+    readonly property color tick: "#3b3e5a"
 
     readonly property color text: "#e8e9f2"
     readonly property color textSecondary: "#8b8fa8"
     readonly property color textDim: "#6e7088"
 
     // The Cutlab indigo marks the brand and everything that is on
-    readonly property color accent: "#635bff"
+    readonly property color accent: "#8f84f5"
     // The accent for text and icons on dark grounds, easier to read
-    readonly property color accentText: "#8b85ff"
-    readonly property color accentDark: "#2b2766"
+    readonly property color accentText: "#8f84f5"
+    readonly property color accentDark: "#338f84f5"
     // [AI-generated text, Claude (Anthropic) — start]
     // Cutlab 1.31: what belongs to no deck (menus, settings, the pick of
     // the library, buttons that are on) is a neutral white / light grey,
     // like Serato and djay. The indigo stays for the logo and the main
     // buttons of the app; what belongs to a deck uses deckColor(group).
     // Cutlab 1.33.1: what is on in the menus (as in the Figma designs)
-    readonly property color activeFill: "#2b2766"
-    readonly property color activeBorder: "#635bff"
+    readonly property color activeFill: "#338f84f5"
+    readonly property color activeBorder: "#8f84f5"
     readonly property color neutral: "#e8e9f2"
     // Text on a neutral ground
     readonly property color textOnNeutral: "#14152a"
@@ -141,7 +142,7 @@ QtObject {
         return group === "[Channel2]" || group === "[Channel4]" ? "#0b3640" : "#2a2650";
     }
     // Keys are amber chips; a key that clashes with the other deck goes gray
-    readonly property color keyChip: "#ffb547"
+    readonly property color keyChip: "#e7a23c"
     function deckLetter(group) {
         return group === "[Channel2]" ? "B" : group === "[Channel3]" ? "C" : group === "[Channel4]" ? "D" : "A";
     }

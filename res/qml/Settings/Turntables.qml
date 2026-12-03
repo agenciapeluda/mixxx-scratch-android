@@ -68,6 +68,8 @@ Category {
     }
 
     signal devicesChanged
+    // 1.33.20: the curve shown in the prototype rows (AI-generated, Claude)
+    property int curveNow: curveIndex()
 
     label: qsTr("Turntables & Crossfader")
 
@@ -139,6 +141,139 @@ Category {
             anchors.top: parent.top
             spacing: 14
 
+            // [AI-generated text, Claude (Anthropic) — start]
+            // Cutlab 1.33.20: the rows of the prototype on top. Here they set
+            // BOTH turntables; the DVS panel of each deck is the shortcut for
+            // one (THRU on one deck only). The full settings per deck below.
+            // (Decision of Lui, 3/12.)
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 12
+
+                Mixxx.ControlProxy { id: globalMode1; group: "[Channel1]"; key: "vinylcontrol_mode" }
+                Mixxx.ControlProxy { id: globalMode2; group: "[Channel2]"; key: "vinylcontrol_mode" }
+                Mixxx.ControlProxy { id: globalInvert1; group: "[Channel1]"; key: "vinylcontrol_invert" }
+                Mixxx.ControlProxy { id: globalInvert2; group: "[Channel2]"; key: "vinylcontrol_invert" }
+
+                Text {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 8
+                    text: qsTr("TIMECODE")
+                    color: "#7c7f98"
+                    font.pixelSize: 9
+                    font.weight: Font.ExtraBold
+                    font.letterSpacing: 0.8
+                    Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 10
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        spacing: 2
+                        Text { Layout.fillWidth: true; text: qsTr("Vinilo"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                    }
+                    Skin.ComboBox {
+                        Layout.preferredWidth: 240
+                        model: root.timecodes
+                        currentIndex: Math.max(0, root.timecodes.indexOf(root.cfg("[Channel1]", "vinylcontrol_vinyl_type", root.timecodes[0])))
+                        onActivated: {
+                            // Both turntables (the DVS panel of each deck is the shortcut for one)
+                            Mixxx.Application.setConfigValue("[Channel1]", "vinylcontrol_vinyl_type", root.timecodes[currentIndex]);
+                            Mixxx.Application.setConfigValue("[Channel2]", "vinylcontrol_vinyl_type", root.timecodes[currentIndex]);
+                            Mixxx.Application.reloadVinylControlConfig();
+                        }
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 10
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        spacing: 2
+                        Text { Layout.fillWidth: true; text: qsTr("Modo"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                        Text { Layout.fillWidth: true; text: qsTr("Absoluto sigue la púa; relativo deja saltar"); color: "#7c7f98"; font.pixelSize: 10; elide: Text.ElideRight }
+                    }
+                    Cutlab.ProtoSeg {
+                        labels: [qsTr("Absoluto"), qsTr("Relativo"), qsTr("Interno")]
+                        current: globalMode1.value === globalMode2.value ? globalMode1.value : -1
+                        onPicked: index => {
+                            globalMode1.value = index;
+                            globalMode2.value = index;
+                        }
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 10
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        spacing: 2
+                        Text { Layout.fillWidth: true; text: qsTr("Señal"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                    }
+                    Cutlab.ProtoSeg {
+                        labels: [qsTr("Normal"), qsTr("Invertida")]
+                        current: (globalInvert1.value > 0) === (globalInvert2.value > 0) ? (globalInvert1.value > 0 ? 1 : 0) : -1
+                        onPicked: index => {
+                            globalInvert1.value = index;
+                            globalInvert2.value = index;
+                        }
+                    }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 8
+                    text: qsTr("CROSSFADER")
+                    color: "#7c7f98"
+                    font.pixelSize: 9
+                    font.weight: Font.ExtraBold
+                    font.letterSpacing: 0.8
+                    Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 10
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        spacing: 2
+                        Text { Layout.fillWidth: true; text: qsTr("Curva"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                    }
+                    Cutlab.ProtoSeg {
+                        // Suave, Mezcla and Corte; Scratch stays in the Crossfader card below
+                        readonly property var picks: [0, 1, 3]
+                        labels: [qsTr("Suave"), qsTr("Mezcla"), qsTr("Corte")]
+                        current: picks.indexOf(root.curveNow)
+                        onPicked: index => {
+                            root.applyCurve(picks[index]);
+                            root.curveNow = picks[index];
+                        }
+                    }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 10
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        spacing: 2
+                        Text { Layout.fillWidth: true; text: qsTr("Hamster (invertido)"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                    }
+                    Cutlab.ProtoSeg {
+                        labels: [qsTr("No"), qsTr("Sí")]
+                        current: xfaderReverse.value > 0 ? 1 : 0
+                        onPicked: index => {
+                            xfaderReverse.value = index;
+                            Mixxx.Application.setConfigValue("[Mixer Profile]", "xFaderReverse", index ? "1" : "0");
+                        }
+                    }
+                }
+            }
+            // [AI-generated text, Claude (Anthropic) — end]
+
             // ---------------- Vinyl control ----------------
             Card {
                 title: qsTr("Vinyl control (DVS)")
@@ -163,7 +298,7 @@ Category {
                         id: usbStatus
 
                         Layout.fillWidth: true
-                        color: "#9ca1b8"
+                        color: "#7c7f98"
                         font.pixelSize: 11
                         text: qsTr("If your sound card (EP-136, mixer…) is not in the list, tap here. If it still is missing, close and open the app.")
                         wrapMode: Text.WordWrap
@@ -171,7 +306,7 @@ Category {
                     Connections {
                         function onCommitted(error) {
                             usbStatus.text = error ? error : qsTr("Done: choose the input of each deck below.");
-                            usbStatus.color = error ? "#ff4d5e" : "#9ca1b8";
+                            usbStatus.color = error ? "#ff4d5e" : "#7c7f98";
                             root.devicesChanged();
                         }
 
@@ -253,7 +388,7 @@ Category {
                     Text {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
-                        color: "#9ca1b8"
+                        color: "#7c7f98"
                         font.pixelSize: 11
                         text: qsTr("Inputs of the USB sound card")
                     }
@@ -350,7 +485,7 @@ Category {
                         Text {
                             elide: Text.ElideRight
                             Layout.minimumWidth: 0
-                            color: "#9ca1b8"
+                            color: "#7c7f98"
                             font.pixelSize: 11
                             text: qsTr("Audio input")
                         }
@@ -478,7 +613,7 @@ Category {
                         Text {
                             elide: Text.ElideRight
                             Layout.minimumWidth: 0
-                            color: "#9ca1b8"
+                            color: "#7c7f98"
                             font.pixelSize: 11
                             text: qsTr("DVS")
                         }
@@ -497,7 +632,7 @@ Category {
                             Text {
                                 Layout.minimumWidth: 0
                                 Layout.fillWidth: true
-                                color: "#9ca1b8"
+                                color: "#7c7f98"
                                 font.pixelSize: 11
                                 text: qsTr("With DVS on, the turntable moves this deck. It is the same as the DVS button next to the deck.")
                                 wrapMode: Text.WordWrap
@@ -513,7 +648,7 @@ Category {
                         Text {
                             elide: Text.ElideRight
                             Layout.minimumWidth: 0
-                            color: "#9ca1b8"
+                            color: "#7c7f98"
                             font.pixelSize: 11
                             text: qsTr("Speed")
                         }
@@ -543,7 +678,7 @@ Category {
                             }
                             Text {
                                 Layout.minimumWidth: 110
-                                color: speedRow.raw > 0 ? "#ffffff" : "#9ca1b8"
+                                color: speedRow.raw > 0 ? "#ffffff" : "#7c7f98"
                                 font.pixelSize: 16
                                 font.weight: Font.DemiBold
                                 text: speedRow.raw > 0 ? (speedRow.raw).toFixed(2) + " RPM" : qsTr("no signal")
@@ -565,7 +700,7 @@ Category {
                             Text {
                                 Layout.minimumWidth: 0
                                 Layout.fillWidth: true
-                                color: "#9ca1b8"
+                                color: "#7c7f98"
                                 font.pixelSize: 11
                                 text: Math.abs(speedRow.cal - 1.0) > 0.0005
                                     ? qsTr("Calibrated: x%1 (the deck reads %2 RPM as %3).").arg(speedRow.cal.toFixed(4)).arg(speedRow.raw.toFixed(2)).arg(speedRow.nominal.toFixed(2))
@@ -576,7 +711,7 @@ Category {
                         Text {
                             elide: Text.ElideRight
                             Layout.minimumWidth: 0
-                            color: "#9ca1b8"
+                            color: "#7c7f98"
                             font.pixelSize: 11
                             text: qsTr("Signal")
                         }
@@ -587,7 +722,7 @@ Category {
                             Rectangle {
                                 Layout.preferredHeight: 120
                                 Layout.preferredWidth: 120
-                                border.color: "#1d1b33"
+                                border.color: "#1d1f30"
                                 color: "#0b0a16"
                                 radius: 0
 
@@ -601,7 +736,7 @@ Category {
                             Text {
                                 Layout.minimumWidth: 0
                                 Layout.fillWidth: true
-                                color: ["#9ca1b8", "#2bd67b", "#ffb547", "#ff4d5e"][Math.max(0, Math.min(3, Math.round(vinylStatus.value)))]
+                                color: ["#7c7f98", "#2bd67b", "#ffb547", "#ff4d5e"][Math.max(0, Math.min(3, Math.round(vinylStatus.value)))]
                                 font.pixelSize: 11
                                 text: [qsTr("DVS is off on this deck: turn it on with the DVS button of the deck."),
                                     qsTr("DVS on and the timecode is read well."),
@@ -620,7 +755,7 @@ Category {
                         Text {
                             elide: Text.ElideRight
                             Layout.minimumWidth: 0
-                            color: "#9ca1b8"
+                            color: "#7c7f98"
                             font.pixelSize: 11
                             text: qsTr("Input gain")
                         }
@@ -708,7 +843,7 @@ Category {
                         Text {
                             elide: Text.ElideRight
                             Layout.minimumWidth: 0
-                            color: "#9ca1b8"
+                            color: "#7c7f98"
                             font.pixelSize: 11
                             text: qsTr("Level")
                         }
@@ -720,7 +855,7 @@ Category {
                             readonly property real db: inputLevel.value
                             readonly property int verdict: dvsEnabled.value <= 0 || db < -50 ? 0
                                 : db >= -1 ? 3 : db < -18 ? 1 : 2
-                            readonly property var colors: ["#9ca1b8", "#ffb547", "#2bd67b", "#ff4d5e"]
+                            readonly property var colors: ["#7c7f98", "#ffb547", "#2bd67b", "#ff4d5e"]
 
                             Layout.columnSpan: 3
                             spacing: 12
@@ -772,7 +907,7 @@ Category {
                         Text {
                             elide: Text.ElideRight
                             Layout.minimumWidth: 0
-                            color: "#9ca1b8"
+                            color: "#7c7f98"
                             font.pixelSize: 11
                             text: qsTr("Timecode")
                         }
@@ -792,7 +927,7 @@ Category {
                         Text {
                             elide: Text.ElideRight
                             Layout.minimumWidth: 0
-                            color: "#9ca1b8"
+                            color: "#7c7f98"
                             font.pixelSize: 11
                             text: qsTr("Speed")
                         }
@@ -810,7 +945,7 @@ Category {
                         Text {
                             elide: Text.ElideRight
                             Layout.minimumWidth: 0
-                            color: "#9ca1b8"
+                            color: "#7c7f98"
                             font.pixelSize: 11
                             text: qsTr("Lead-in (s)")
                         }
@@ -841,7 +976,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         Layout.preferredWidth: 90
-                        color: "#9ca1b8"
+                        color: "#7c7f98"
                         font.pixelSize: 11
                         text: qsTr("Curve")
                     }
@@ -849,13 +984,14 @@ Category {
                         id: curveChoice
 
                         options: root.curves.map(c => c[0])
-                        selected: root.curves[root.curveIndex()][0]
+                        selected: root.curves[root.curveNow][0]
 
                         onSelectedChanged: {
                             const i = options.indexOf(selected);
                             if (i >= 0 && i !== root.curveIndex()) {
                                 root.applyCurve(i);
                             }
+                            root.curveNow = Math.max(0, i);
                         }
                     }
                 }
@@ -869,7 +1005,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         Layout.preferredWidth: 90
-                        color: "#9ca1b8"
+                        color: "#7c7f98"
                         font.pixelSize: 11
                         text: qsTr("Cut edge")
                     }
@@ -935,7 +1071,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         Layout.preferredWidth: 90
-                        color: "#9ca1b8"
+                        color: "#7c7f98"
                         font.pixelSize: 11
                         text: qsTr("Hamster")
                     }
@@ -967,7 +1103,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         Layout.preferredWidth: 90
-                        color: "#9ca1b8"
+                        color: "#7c7f98"
                         font.pixelSize: 11
                         text: qsTr("Smart Fader")
                     }
@@ -1002,7 +1138,7 @@ Category {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
                         Layout.preferredWidth: 90
-                        color: "#9ca1b8"
+                        color: "#7c7f98"
                         font.pixelSize: 11
                         text: qsTr("Smart CFX")
                     }
@@ -1039,32 +1175,36 @@ Category {
         property string title
 
         Layout.fillWidth: true
-        border.color: "#1d1b33"
-        border.width: 1
-        color: "#0e0d1a"
-        implicitHeight: cardColumn.implicitHeight + 32
+        // 1.33.20: no card, as the groups of the prototype (AI-generated, Claude)
+        border.width: 0
+        color: "transparent"
+        implicitHeight: cardColumn.implicitHeight + 16
         radius: 0
 
         ColumnLayout {
             id: cardColumn
 
             anchors.fill: parent
-            anchors.margins: 16
+            anchors.margins: 2
             spacing: 10
 
             Text {
                 elide: Text.ElideRight
                 Layout.minimumWidth: 0
-                color: "#f4f5fb"
-                font.pixelSize: 14
-                font.weight: Font.DemiBold
+                Layout.fillWidth: true
+                color: "#7c7f98"
+                font.pixelSize: 9
+                font.weight: Font.ExtraBold
+                font.letterSpacing: 0.8
+                font.capitalization: Font.AllUppercase
                 text: card.title
+                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
             }
             Text {
                 Layout.minimumWidth: 0
                 Layout.fillWidth: true
-                color: "#9ca1b8"
-                font.pixelSize: 11
+                color: "#7c7f98"
+                font.pixelSize: 10
                 text: card.subtitle
                 visible: text !== ""
                 wrapMode: Text.WordWrap

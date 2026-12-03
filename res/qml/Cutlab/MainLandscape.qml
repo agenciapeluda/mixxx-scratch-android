@@ -406,8 +406,8 @@ Rectangle {
                     height: root.gu(20)
                     radius: root.gu(6)
                     text: "Q"
-                    fontSize: 11
-                    fontWeight: Font.Bold
+                    fontSize: 10
+                    fontWeight: Font.ExtraBold
                     lit: quant1.value > 0 && quant2.value > 0
                     // lit = white chip: the label (litColor) goes dark
             litColor: "#14152a"
@@ -427,8 +427,8 @@ Rectangle {
                     height: root.gu(20)
                     radius: root.gu(6)
                     text: root.waveMode === "vertical" ? "VERT" : (root.extended ? "EXT" : "HOR")
-                    fontSize: 10
-                    fontWeight: Font.Bold
+                    fontSize: 9
+                    fontWeight: Font.ExtraBold
                     fillColor: Style.raised
                     textColor: Style.text
                     onClicked: {

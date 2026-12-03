@@ -54,6 +54,39 @@ Category {
         return kinds;
     }
 
+    // [AI-generated text, Claude (Anthropic) — start]
+    // 1.33.20: every stereo pair of every output, for the two dropdowns of the
+    // prototype ("USB · DDJ-REV1 (canales 1–2)")
+    property var customMain: null
+    property var customHead: null
+    property var outputChoices: []
+    function updateOutputChoices() {
+        let list = [];
+        let devices = Mixxx.SoundManager.availableOutputDevices(soundApi.selected) || [];
+        for (let d of devices) {
+            const n = d.displayName || "";
+            const count = Math.max(2, d.channelCount);
+            for (let ch = 0; ch + 2 <= count; ch += 2) {
+                list.push({ device: d, channel: ch, label: count > 2 ? qsTr("%1 (canales %2–%3)").arg(n).arg(ch + 1).arg(ch + 2) : n });
+            }
+        }
+        root.outputChoices = list;
+        // What is configured now
+        root.customMain = null;
+        root.customHead = null;
+        for (let c of list) {
+            const conns = c.device.connections(Mixxx.SoundManager) || [];
+            for (let i = 0; i < conns.length; i++) {
+                const k = conns[i];
+                if (k.channelGroup === c.channel || k.channelGroup === c.channel / 2) {
+                    if (k.type === 0 && !root.customMain) root.customMain = c;
+                    if (k.type === 1 && !root.customHead) root.customHead = c;
+                }
+            }
+        }
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
+
     function isUsbDevice(device) {
         return !!device && ((device.displayName || "").endsWith(": USB") || device.channelCount >= 4);
     }
@@ -71,6 +104,25 @@ Category {
             message: "",
             error: false
         };
+        // [AI-generated text, Claude (Anthropic) — start]
+        // 1.33.20: the two outputs of the prototype, chosen by hand
+        if (presetType === "custom") {
+            const m = root.customMain, h = root.customHead;
+            if (!m) {
+                plan.error = true;
+                plan.message = qsTr("No audio output was found.");
+                return plan;
+            }
+            plan.outputs.push({ device: m.device, type: 0, channel: m.channel });
+            if (h) {
+                plan.outputs.push({ device: h.device, type: 1, channel: h.channel });
+                if (h.device.displayName !== m.device.displayName) {
+                    plan.syncBuffers = 2;
+                }
+            }
+            return plan;
+        }
+        // [AI-generated text, Claude (Anthropic) — end]
         if (presetType === "single") {
             let dev = k.bluetooth || k.wired || k.speaker || k.other;
             if (!dev) {
@@ -174,6 +226,7 @@ Category {
         soundApi.selected = curApi;
         keylock.update();
         keylock.selected = keylock.options[manager.getKeylockEngine()];
+        root.updateOutputChoices();
         usbDirectMode.selected = usbDirectMode.options[Math.max(0, Math.min(2, Mixxx.MobileAudio.getAndroidUsbDirectMode()))];
 
         // Detect current preset by analyzing real SoundManager output connections
@@ -447,6 +500,113 @@ Category {
                 Layout.fillWidth: true
                 spacing: 16
                 visible: root.selectedIndex === 0
+
+                // [AI-generated text, Claude (Anthropic) — start]
+                // Cutlab 1.33.20: SALIDAS of the prototype on top; the profiles
+                // and the rest of the app below (decision of Lui, 3/12)
+                ColumnLayout {
+                    Layout.fillWidth: true
+                    Layout.leftMargin: 14
+                    Layout.rightMargin: 14
+                    spacing: 12
+                    Text {
+                        Layout.fillWidth: true
+                        Layout.topMargin: 8
+                        text: qsTr("SALIDAS")
+                        color: "#7c7f98"
+                        font.pixelSize: 9
+                        font.weight: Font.ExtraBold
+                        font.letterSpacing: 0.8
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+                    }
+                    FormRow {
+                        Layout.fillWidth: true
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            spacing: 2
+                            Text { Layout.fillWidth: true; text: qsTr("Salida principal"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                            Text { visible: text.length > 0; Layout.fillWidth: true; text: qsTr("Lo que va a los parlantes"); color: "#7c7f98"; font.pixelSize: 10; elide: Text.ElideRight }
+                        }
+                        Skin.ComboBox {
+                            Layout.preferredWidth: 260
+                            textRole: "label"
+                            model: (root.outputChoices)
+                            currentIndex: {
+                                const c = root.customMain;
+                                const i = c ? root.outputChoices.indexOf(c) : -1;
+                                return Math.max(0, i);
+                            }
+                            onActivated: index => {
+                                root.customMain = root.outputChoices[index];
+                                root.activePreset = "custom";
+                                root.presetChosen = true;
+                                root.presetMessage = "";
+                                root.presetError = false;
+                                root.hasChanges = true;
+                            }
+                        }
+                    }
+                    FormRow {
+                        Layout.fillWidth: true
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            spacing: 2
+                            Text { Layout.fillWidth: true; text: qsTr("Auriculares"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                            Text { visible: text.length > 0; Layout.fillWidth: true; text: qsTr("Para preescuchar"); color: "#7c7f98"; font.pixelSize: 10; elide: Text.ElideRight }
+                        }
+                        Skin.ComboBox {
+                            Layout.preferredWidth: 260
+                            textRole: "label"
+                            model: [{"label": qsTr("Ninguna")}].concat(root.outputChoices)
+                            currentIndex: {
+                                const c = root.customHead;
+                                const i = c ? root.outputChoices.indexOf(c) : -1;
+                                return i + 1;
+                            }
+                            onActivated: index => {
+                                root.customHead = index > 0 ? root.outputChoices[index - 1] : null;
+                                root.activePreset = "custom";
+                                root.presetChosen = true;
+                                root.presetMessage = "";
+                                root.presetError = false;
+                                root.hasChanges = true;
+                            }
+                        }
+                    }
+                    FormRow {
+                        Layout.fillWidth: true
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            spacing: 2
+                            Text { Layout.fillWidth: true; text: qsTr("Latencia"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                            Text { visible: text.length > 0; Layout.fillWidth: true; text: qsTr("Más baja responde antes; si se corta, subila"); color: "#7c7f98"; font.pixelSize: 10; elide: Text.ElideRight }
+                        }
+                        Cutlab.ProtoSeg {
+                            readonly property var picks: [2, 3, 4, 5]
+                            labels: picks.map(i => (audioBuffer.model && audioBuffer.model[i]) ? Math.round(parseFloat(audioBuffer.model[i])) + " ms" : "")
+                            current: picks.indexOf(audioBuffer.currentIndex)
+                            onPicked: index => audioBuffer.currentIndex = picks[index]
+                        }
+                    }
+                    FormRow {
+                        Layout.fillWidth: true
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            spacing: 2
+                            Text { Layout.fillWidth: true; text: qsTr("Frecuencia"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                        }
+                        Cutlab.ProtoSeg {
+                            labels: sampleRate.options.map(o => String(parseInt(o) / 1000).replace(".", ",") + " kHz")
+                            current: sampleRate.options.indexOf(sampleRate.selected)
+                            onPicked: index => sampleRate.selected = sampleRate.options[index]
+                        }
+                    }
+                }
+                // [AI-generated text, Claude (Anthropic) — end]
 
                 // CARD 1: PERFILES DE SALIDA RÁPIDOS (1-TOUCH PRESETS)
                 Rectangle {
@@ -933,8 +1093,9 @@ Category {
                                 }
                             }
 
-                            // Sample Rate
+                            // Sample Rate (1.33.20: shown on top as in the prototype) (AI-generated, Claude)
                             FormRow {
+                                visible: false
                                 Layout.fillWidth: true
                                 Text {
                                     elide: Text.ElideRight
@@ -968,8 +1129,9 @@ Category {
                                 }
                             }
 
-                            // Audio Buffer (Latency)
+                            // Audio Buffer (Latency) (1.33.20: shown on top as in the prototype) (AI-generated, Claude)
                             ColumnLayout {
+                                visible: false
                                 Layout.fillWidth: true
                                 spacing: 4
 

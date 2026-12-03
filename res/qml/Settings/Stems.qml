@@ -48,36 +48,69 @@ Category {
             anchors.margins: 12
             spacing: 12
 
-            // ================= WHAT IT IS =================
+            // [AI-generated text, Claude (Anthropic)] 1.33.20: groups of the prototype first (SEPARAR, MODELOS, ESPACIO), the rest below
+            // ================= OPTIONS =================
             Card {
                 ColumnLayout {
                     anchors.fill: parent
                     anchors.margins: 12
-                    spacing: 6
+                    spacing: 10
 
                     Text {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
-                        text: qsTr("STEMS")
-                        font.weight: Font.DemiBold
-                        font.pixelSize: 12
-                        color: "#8b85ff"
-                    }
-                    Text {
-                        Layout.minimumWidth: 0
+                        text: qsTr("Separar")
+                        font.weight: Font.ExtraBold
+                        font.pixelSize: 9
+                        font.letterSpacing: 0.8
+                        font.capitalization: Font.AllUppercase
+                        color: "#7c7f98"
                         Layout.fillWidth: true
-                        wrapMode: Text.WordWrap
-                        color: "#f4f5fb"
-                        font.pixelSize: 11
-                        text: qsTr("Splits the tracks you choose into drums, bass, vocals and the rest, so that you can mute or mix each part on the deck. In the library, select a track or open a list and tap STEMS. The stems are saved next to each track, in a hidden .stems folder, and they are used whenever you load the track. If its folder can't be written, they stay in the app.")
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                     }
-                    Text {
-                        Layout.minimumWidth: 0
-                        Layout.fillWidth: true
-                        wrapMode: Text.WordWrap
-                        color: "#ffb547"
-                        font.pixelSize: 11
-                        text: qsTr("Separating uses a lot of CPU. While you play it may cause audio dropouts: better prepare your tracks before the session.")
+
+                    ChoiceRow {
+                        label: qsTr("Modelo")
+                        value: Mixxx.Stems.defaultModel
+                        choices: [
+                            {value: "ask", text: qsTr("Preguntar")},
+                            {value: "spleeter", text: "Spleeter"},
+                            {value: "htdemucs", text: "HTDemucs"}
+                        ]
+                        onChosen: value => Mixxx.Stems.defaultModel = value
+                    }
+
+                    ChoiceRow {
+                        label: qsTr("Tamaño de los archivos")
+                        hint: qsTr("Por tema de 5 min")
+                        value: Mixxx.Stems.fileSize
+                        choices: [
+                            {value: "light", text: "~18 MB"},
+                            {value: "normal", text: "~24 MB"},
+                            {value: "high", text: "~36 MB"}
+                        ]
+                        onChosen: value => Mixxx.Stems.fileSize = value
+                    }
+
+                    ChoiceRow {
+                        label: qsTr("Mientras suena un deck")
+                        hint: qsTr("Seguir usa la mitad del procesador")
+                        value: Mixxx.Stems.whilePlaying
+                        choices: [
+                            {value: "slow", text: qsTr("Seguir más lento")},
+                            {value: "pause", text: qsTr("Pausar")}
+                        ]
+                        onChosen: value => Mixxx.Stems.whilePlaying = value
+                    }
+
+                    ChoiceRow {
+                        label: qsTr("Solo con el cargador")
+                        value: Mixxx.Stems.chargingOnly ? "on" : "off"
+                        choices: [
+                            {value: "off", text: qsTr("No")},
+                            {value: "on", text: qsTr("Sí")}
+                        ]
+                        onChosen: value => Mixxx.Stems.chargingOnly = value === "on"
                     }
                 }
             }
@@ -92,16 +125,20 @@ Category {
                     Text {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
-                        text: qsTr("MODELS")
-                        font.weight: Font.DemiBold
-                        font.pixelSize: 12
-                        color: "#8b85ff"
+                        text: qsTr("Modelos")
+                        font.weight: Font.ExtraBold
+                        font.pixelSize: 9
+                        font.letterSpacing: 0.8
+                        font.capitalization: Font.AllUppercase
+                        color: "#7c7f98"
+                        Layout.fillWidth: true
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                     }
                     Text {
                         Layout.minimumWidth: 0
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
-                        color: "#9ca1b8"
+                        color: "#7c7f98"
                         font.pixelSize: 11
                         text: qsTr("Download the models you want to use. The times are for a 5 minute track and depend a lot on the device: tap MEASURE to know yours.")
                     }
@@ -135,92 +172,6 @@ Category {
                 }
             }
 
-            // ================= OPTIONS =================
-            Card {
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: 12
-                    spacing: 10
-
-                    Text {
-                        elide: Text.ElideRight
-                        Layout.minimumWidth: 0
-                        text: qsTr("OPTIONS")
-                        font.weight: Font.DemiBold
-                        font.pixelSize: 12
-                        color: "#8b85ff"
-                    }
-
-                    ChoiceRow {
-                        label: qsTr("Model")
-                        value: Mixxx.Stems.defaultModel
-                        choices: [
-                            {value: "ask", text: qsTr("ASK")},
-                            {value: "spleeter", text: "SPLEETER"},
-                            {value: "htdemucs", text: "HTDEMUCS"}
-                        ]
-                        onChosen: value => Mixxx.Stems.defaultModel = value
-                    }
-
-                    ChoiceRow {
-                        label: qsTr("Size of the stem files")
-                        hint: qsTr("Per 5 minute track")
-                        value: Mixxx.Stems.fileSize
-                        choices: [
-                            {value: "light", text: qsTr("LIGHT ~18 MB")},
-                            {value: "normal", text: qsTr("NORMAL ~24 MB")},
-                            {value: "high", text: qsTr("HIGH ~36 MB")}
-                        ]
-                        onChosen: value => Mixxx.Stems.fileSize = value
-                    }
-
-                    ChoiceRow {
-                        label: qsTr("While a deck plays")
-                        hint: Mixxx.Stems.whilePlaying === "pause"
-                                ? qsTr("The queue waits until the decks stop")
-                                : qsTr("Separates with half the CPU, more slowly")
-                        value: Mixxx.Stems.whilePlaying
-                        choices: [
-                            {value: "slow", text: qsTr("GO ON SLOWER")},
-                            {value: "pause", text: qsTr("PAUSE")}
-                        ]
-                        onChosen: value => Mixxx.Stems.whilePlaying = value
-                    }
-
-                    ChoiceRow {
-                        label: qsTr("Only while charging")
-                        value: Mixxx.Stems.chargingOnly ? "on" : "off"
-                        choices: [
-                            {value: "on", text: qsTr("YES")},
-                            {value: "off", text: qsTr("NO")}
-                        ]
-                        onChosen: value => Mixxx.Stems.chargingOnly = value === "on"
-                    }
-                }
-            }
-
-            // ================= QUEUE =================
-            Card {
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: 12
-                    spacing: 10
-
-                    Text {
-                        elide: Text.ElideRight
-                        Layout.minimumWidth: 0
-                        text: qsTr("QUEUE")
-                        font.weight: Font.DemiBold
-                        font.pixelSize: 12
-                        color: "#8b85ff"
-                    }
-
-                    Skin.StemsQueue {
-                        Layout.fillWidth: true
-                    }
-                }
-            }
-
             // ================= STORAGE =================
             Card {
                 ColumnLayout {
@@ -231,10 +182,14 @@ Category {
                     Text {
                         elide: Text.ElideRight
                         Layout.minimumWidth: 0
-                        text: qsTr("STORAGE")
-                        font.weight: Font.DemiBold
-                        font.pixelSize: 12
-                        color: "#8b85ff"
+                        text: qsTr("Espacio")
+                        font.weight: Font.ExtraBold
+                        font.pixelSize: 9
+                        font.letterSpacing: 0.8
+                        font.capitalization: Font.AllUppercase
+                        color: "#7c7f98"
+                        Layout.fillWidth: true
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                     }
 
                     FormRow {
@@ -249,7 +204,7 @@ Category {
 
                             Layout.fillWidth: true
                             wrapMode: Text.WordWrap
-                            color: "#f4f5fb"
+                            color: "#f1f1f6"
                             font.pixelSize: 11
                             text: qsTr("Stems kept in the app (tracks of folders that can't be written): %1 MB. The stems next to your tracks are deleted from the library, with STEMS.").arg(storedMb)
 
@@ -278,6 +233,70 @@ Category {
                     }
                 }
             }
+
+            // ================= WHAT IT IS =================
+            Card {
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 12
+                    spacing: 6
+
+                    Text {
+                        elide: Text.ElideRight
+                        Layout.minimumWidth: 0
+                        text: qsTr("Stems")
+                        font.weight: Font.ExtraBold
+                        font.pixelSize: 9
+                        font.letterSpacing: 0.8
+                        font.capitalization: Font.AllUppercase
+                        color: "#7c7f98"
+                        Layout.fillWidth: true
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+                    }
+                    Text {
+                        Layout.minimumWidth: 0
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        color: "#f1f1f6"
+                        font.pixelSize: 11
+                        text: qsTr("Splits the tracks you choose into drums, bass, vocals and the rest, so that you can mute or mix each part on the deck. In the library, select a track or open a list and tap STEMS. The stems are saved next to each track, in a hidden .stems folder, and they are used whenever you load the track. If its folder can't be written, they stay in the app.")
+                    }
+                    Text {
+                        Layout.minimumWidth: 0
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        color: "#ffb547"
+                        font.pixelSize: 11
+                        text: qsTr("Separating uses a lot of CPU. While you play it may cause audio dropouts: better prepare your tracks before the session.")
+                    }
+                }
+            }
+
+            // ================= QUEUE =================
+            Card {
+                ColumnLayout {
+                    anchors.fill: parent
+                    anchors.margins: 12
+                    spacing: 10
+
+                    Text {
+                        elide: Text.ElideRight
+                        Layout.minimumWidth: 0
+                        text: qsTr("Cola")
+                        font.weight: Font.ExtraBold
+                        font.pixelSize: 9
+                        font.letterSpacing: 0.8
+                        font.capitalization: Font.AllUppercase
+                        color: "#7c7f98"
+                        Layout.fillWidth: true
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+                    }
+
+                    Skin.StemsQueue {
+                        Layout.fillWidth: true
+                    }
+                }
+            }
         }
     }
 
@@ -287,10 +306,9 @@ Category {
 
         Layout.fillWidth: true
         implicitHeight: (holder.children.length > 0 ? holder.children[0].implicitHeight : 0) + 24
-        color: "#0e0d1a"
+        color: "transparent"
         radius: 0
-        border.color: "#1d1b33"
-        border.width: 1
+        border.width: 0
 
         Item {
             id: holder
@@ -322,43 +340,68 @@ Category {
                 Layout.minimumWidth: 0
                 Layout.fillWidth: true
                 text: choiceRow.label
-                color: "#ffffff"
-                font.pixelSize: 11
+                color: "#f1f1f6"
+                font.pixelSize: 12
+                font.weight: Font.DemiBold
             }
             Text {
                 Layout.minimumWidth: 0
                 Layout.fillWidth: true
                 visible: choiceRow.hint !== ""
                 text: choiceRow.hint
-                color: "#7d8199"
+                color: "#7c7f98"
                 font.pixelSize: 10
                 wrapMode: Text.WordWrap
             }
         }
 
-        Repeater {
-            model: choiceRow.choices
+        // 1.33.20: the "seg" control of the prototype (AI-generated, Claude)
+        Rectangle {
+            implicitWidth: segRow.implicitWidth + 8
+            implicitHeight: 34
+            radius: 8
+            color: "#0b0c16"
+            border.width: 1
+            border.color: "#262842"
 
-            Skin.Button {
-                required property var modelData
+            Row {
+                id: segRow
 
-                implicitWidth: Math.max(80, choiceMetrics.width + 24)
-                implicitHeight: 32
-                activeColor: "#ffffff"
-                backgroundColor: choiceRow.value === modelData.value ? "#25225b" : "#17162a"
-                normalColor: choiceRow.value === modelData.value ? "#ffffff" : "#9ca1b8"
-                highlight: choiceRow.value === modelData.value
-                font.weight: Font.DemiBold
-                font.pixelSize: 11
-                text: modelData.text
-                onClicked: choiceRow.chosen(modelData.value)
+                anchors.centerIn: parent
+                spacing: 3
 
-                TextMetrics {
-                    id: choiceMetrics
+                Repeater {
+                    model: choiceRow.choices
 
-                    font.weight: Font.DemiBold
-                    font.pixelSize: 11
-                    text: modelData.text
+                    Rectangle {
+                        id: segItem
+
+                        required property var modelData
+                        readonly property bool on: choiceRow.value === modelData.value
+
+                        width: segText.implicitWidth + (choiceRow.choices.length > 3 ? 16 : 24)
+                        height: 26
+                        radius: 6
+                        color: on ? "#8f84f5" : "transparent"
+                        scale: segTouch.pressed ? 0.96 : 1
+
+                        Text {
+                            id: segText
+
+                            anchors.centerIn: parent
+                            text: segItem.modelData.text
+                            color: segItem.on ? "#ffffff" : "#8b8da6"
+                            font.family: Cutlab.Style.font
+                            font.pixelSize: 11
+                            font.weight: Font.Bold
+                        }
+                        MouseArea {
+                            id: segTouch
+
+                            anchors.fill: parent
+                            onClicked: choiceRow.chosen(segItem.modelData.value)
+                        }
+                    }
                 }
             }
         }
@@ -415,7 +458,7 @@ Category {
                     Layout.minimumWidth: 0
                     Layout.fillWidth: true
                     text: modelRow.description
-                    color: "#f4f5fb"
+                    color: "#f1f1f6"
                     font.pixelSize: 10
                     wrapMode: Text.WordWrap
                 }
@@ -423,7 +466,7 @@ Category {
                     Layout.minimumWidth: 0
                     Layout.fillWidth: true
                     text: modelRow.ranges
-                    color: "#9ca1b8"
+                    color: "#7c7f98"
                     font.pixelSize: 10
                     wrapMode: Text.WordWrap
                 }

@@ -83,6 +83,63 @@ Category {
             spacing: 16
             width: scrollView.availableWidth
 
+            // [AI-generated text, Claude (Anthropic) — start]
+            // Cutlab 1.33.20: CONECTADAS of the prototype on top, with the
+            // controllers the app sees; the rest of the screen below
+            // (decision of Lui, 3/12)
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 12
+                Layout.rightMargin: 12
+                spacing: 12
+                visible: root.selectedController == null
+
+                Text {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 8
+                    text: qsTr("CONECTADAS")
+                    color: "#7c7f98"
+                    font.pixelSize: 9
+                    font.weight: Font.ExtraBold
+                    font.letterSpacing: 0.8
+                    Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+                }
+                Text {
+                    visible: root.activeDevices.length === 0 && root.unmappedDevices.length === 0
+                    Layout.fillWidth: true
+                    text: qsTr("No hay controladoras conectadas")
+                    color: "#7c7f98"
+                    font.pixelSize: 10
+                }
+                Repeater {
+                    model: root.activeDevices.concat(root.unmappedDevices)
+
+                    RowLayout {
+                        id: connRow
+
+                        required property var modelData
+                        readonly property bool mapped: !!modelData.mapping
+
+                        Layout.fillWidth: true
+                        spacing: 10
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            spacing: 2
+                            Text { Layout.fillWidth: true; text: connRow.modelData.name || ""; color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                            Text { Layout.fillWidth: true; text: connRow.mapped ? qsTr("USB · mapeo %1").arg(connRow.modelData.mapping.name) : qsTr("USB · sin mapeo"); color: "#7c7f98"; font.pixelSize: 10; elide: Text.ElideRight }
+                        }
+                        Text {
+                            text: connRow.mapped && connRow.modelData.enabled ? qsTr("● CONECTADA") : "—"
+                            color: connRow.mapped && connRow.modelData.enabled ? "#5fd38a" : "#8b8da6"
+                            font.pixelSize: 11
+                            font.weight: Font.Bold
+                        }
+                    }
+                }
+            }
+            // [AI-generated text, Claude (Anthropic) — end]
+
             // ================= TOP ACTION & STATUS BAR =================
             Rectangle {
                 Layout.fillWidth: true

@@ -168,7 +168,7 @@ Category {
                             font.letterSpacing: 0.8
                             elide: Text.ElideRight
                             Layout.minimumWidth: 0
-                            text: qsTr("Local music folders")
+                            text: qsTr("CARPETAS")
                             font.weight: Font.ExtraBold
                             font.pixelSize: 9
                             color: "#7c7f98"
@@ -394,7 +394,7 @@ Category {
                             normalColor: Cutlab.Style.white
                             font.weight: Cutlab.Style.weightStrong
                             font.pixelSize: Cutlab.Style.textLabel
-                            text: qsTr("Rescan music")
+                            text: qsTr("Volver a escanear")
                             enabled: !root.isScanning
                             onClicked: {
                                 if (Mixxx.Library && Mixxx.Library.rescanLibrary) {
@@ -558,6 +558,163 @@ Category {
                                     }
                                 }
                             }
+                        }
+                    }
+                }
+            }
+
+            // ================= 3. OPCIONES DE BÚSQUEDA Y METADATOS =================
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: searchCol.implicitHeight + 24
+                color: "transparent" // 1.33.13: one panel, no cards (prototype)
+                radius: Cutlab.Style.radiusPanel
+                border.color: Cutlab.Style.divider
+                border.width: 0
+
+                ColumnLayout {
+                    id: searchCol
+                    anchors.fill: parent
+                    anchors.margins: 12
+                    spacing: 10
+
+                    Text {
+                        font.capitalization: Font.AllUppercase
+                        font.letterSpacing: 0.8
+                        elide: Text.ElideRight
+                        Layout.minimumWidth: 0
+                        text: qsTr("LISTA")
+                        font.weight: Font.ExtraBold
+                        font.pixelSize: 9
+                        color: "#7c7f98"
+                        Layout.fillWidth: true
+                        // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+                    }
+
+                    FormRow {
+                        Layout.fillWidth: true
+                        spacing: 12
+
+                        Text {
+                            elide: Text.ElideRight
+                            Layout.minimumWidth: 0
+                            text: qsTr("Autocompletar al buscar")
+                            font.pixelSize: Cutlab.Style.textLabel
+                            color: Theme.white
+                            Layout.fillWidth: true
+                        }
+
+                        Cutlab.CLSwitch {
+                            checked: Mixxx.Config.librarySearchCompletionsEnable
+                            onToggled: {
+                                Mixxx.Config.librarySearchCompletionsEnable = checked;
+                                root.dirty = true;
+                            }
+                        }
+                    }
+
+                    Rectangle {
+                        Layout.fillWidth: true
+                        height: 1
+                        color: Cutlab.Style.divider
+                    }
+
+                    FormRow {
+                        Layout.fillWidth: true
+                        spacing: 12
+
+                        Text {
+                            elide: Text.ElideRight
+                            Layout.minimumWidth: 0
+                            text: qsTr("Sync metadata and ID3 tags when editing")
+                            font.pixelSize: Cutlab.Style.textLabel
+                            color: Theme.white
+                            Layout.fillWidth: true
+                        }
+
+                        Cutlab.CLSwitch {
+                            checked: Mixxx.Config.librarySyncTrackMetadataExport
+                            onToggled: {
+                                Mixxx.Config.librarySyncTrackMetadataExport = checked;
+                                root.dirty = true;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ================= 4. PRE-ANÁLISIS DE TONALIDAD & BPM =================
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: analysisCol.implicitHeight + 24
+                color: "transparent" // 1.33.13: one panel, no cards (prototype)
+                radius: Cutlab.Style.radiusPanel
+                border.color: Cutlab.Style.divider
+                border.width: 0
+
+                ColumnLayout {
+                    id: analysisCol
+                    anchors.fill: parent
+                    anchors.margins: 12
+                    spacing: 10
+
+                    Text {
+                        font.capitalization: Font.AllUppercase
+                        font.letterSpacing: 0.8
+                        elide: Text.ElideRight
+                        Layout.minimumWidth: 0
+                        text: qsTr("ANÁLISIS")
+                        font.weight: Font.ExtraBold
+                        font.pixelSize: 9
+                        color: "#7c7f98"
+                        Layout.fillWidth: true
+                        // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+                    }
+
+                    Text {
+                        Layout.minimumWidth: 0
+                        text: qsTr("Calculates the BPM, beatgrid and musical key of your tracks in the background. Pre-analyzed tracks load instantly and the harmonic assistant can highlight compatible tracks.")
+                        font.pixelSize: 10
+                        color: "#7c7f98"
+                        wrapMode: Text.WordWrap
+                        Layout.fillWidth: true
+                    }
+
+                    FormRow {
+                        Layout.fillWidth: true
+                        spacing: 12
+
+                        // Both halves of the row
+                        Skin.Button {
+                            Layout.preferredHeight: 38
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            activeColor: Cutlab.Style.activeBorder
+                            backgroundColor: Cutlab.Style.activeFill
+                            normalColor: Cutlab.Style.white
+                            font.weight: Cutlab.Style.weightStrong
+                            font.pixelSize: Cutlab.Style.textLabel
+                            text: qsTr("Analizar lo que falta")
+                            onClicked: {
+                                if (Mixxx.MobileLibrary && Mixxx.MobileLibrary.analyzeUnanalyzedTracks) {
+                                    Mixxx.MobileLibrary.analyzeUnanalyzedTracks();
+                                }
+                            }
+                        }
+
+                        Skin.Button {
+                            Layout.preferredHeight: 38
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            activeColor: Cutlab.Style.warning
+                            backgroundColor: Cutlab.Style.raised
+                            normalColor: Cutlab.Style.warning
+                            font.weight: Cutlab.Style.weightStrong
+                            font.pixelSize: Cutlab.Style.textLabel
+                            text: qsTr("Re-analyze the whole collection")
+                            onClicked: reanalyzePopup.open()
                         }
                     }
                 }
@@ -1112,163 +1269,6 @@ Category {
                         font.pixelSize: Cutlab.Style.textLabel
                         color: driveBackupCard.messageIsError ? Cutlab.Style.danger : Cutlab.Style.ok
                         wrapMode: Text.WordWrap
-                    }
-                }
-            }
-
-            // ================= 3. OPCIONES DE BÚSQUEDA Y METADATOS =================
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: searchCol.implicitHeight + 24
-                color: "transparent" // 1.33.13: one panel, no cards (prototype)
-                radius: Cutlab.Style.radiusPanel
-                border.color: Cutlab.Style.divider
-                border.width: 0
-
-                ColumnLayout {
-                    id: searchCol
-                    anchors.fill: parent
-                    anchors.margins: 12
-                    spacing: 10
-
-                    Text {
-                        font.capitalization: Font.AllUppercase
-                        font.letterSpacing: 0.8
-                        elide: Text.ElideRight
-                        Layout.minimumWidth: 0
-                        text: qsTr("Search & organization")
-                        font.weight: Font.ExtraBold
-                        font.pixelSize: 9
-                        color: "#7c7f98"
-                        Layout.fillWidth: true
-                        // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
-                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
-                    }
-
-                    FormRow {
-                        Layout.fillWidth: true
-                        spacing: 12
-
-                        Text {
-                            elide: Text.ElideRight
-                            Layout.minimumWidth: 0
-                            text: qsTr("Autocomplete searches while typing")
-                            font.pixelSize: Cutlab.Style.textLabel
-                            color: Theme.white
-                            Layout.fillWidth: true
-                        }
-
-                        Cutlab.CLSwitch {
-                            checked: Mixxx.Config.librarySearchCompletionsEnable
-                            onToggled: {
-                                Mixxx.Config.librarySearchCompletionsEnable = checked;
-                                root.dirty = true;
-                            }
-                        }
-                    }
-
-                    Rectangle {
-                        Layout.fillWidth: true
-                        height: 1
-                        color: Cutlab.Style.divider
-                    }
-
-                    FormRow {
-                        Layout.fillWidth: true
-                        spacing: 12
-
-                        Text {
-                            elide: Text.ElideRight
-                            Layout.minimumWidth: 0
-                            text: qsTr("Sync metadata and ID3 tags when editing")
-                            font.pixelSize: Cutlab.Style.textLabel
-                            color: Theme.white
-                            Layout.fillWidth: true
-                        }
-
-                        Cutlab.CLSwitch {
-                            checked: Mixxx.Config.librarySyncTrackMetadataExport
-                            onToggled: {
-                                Mixxx.Config.librarySyncTrackMetadataExport = checked;
-                                root.dirty = true;
-                            }
-                        }
-                    }
-                }
-            }
-
-            // ================= 4. PRE-ANÁLISIS DE TONALIDAD & BPM =================
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: analysisCol.implicitHeight + 24
-                color: "transparent" // 1.33.13: one panel, no cards (prototype)
-                radius: Cutlab.Style.radiusPanel
-                border.color: Cutlab.Style.divider
-                border.width: 0
-
-                ColumnLayout {
-                    id: analysisCol
-                    anchors.fill: parent
-                    anchors.margins: 12
-                    spacing: 10
-
-                    Text {
-                        font.capitalization: Font.AllUppercase
-                        font.letterSpacing: 0.8
-                        elide: Text.ElideRight
-                        Layout.minimumWidth: 0
-                        text: qsTr("Collection pre-analysis (BPM & Camelot key)")
-                        font.weight: Font.ExtraBold
-                        font.pixelSize: 9
-                        color: "#7c7f98"
-                        Layout.fillWidth: true
-                        // [AI-generated text, Claude (Anthropic)] 1.33.13: the line under the group head (prototype)
-                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
-                    }
-
-                    Text {
-                        Layout.minimumWidth: 0
-                        text: qsTr("Calculates the BPM, beatgrid and musical key of your tracks in the background. Pre-analyzed tracks load instantly and the harmonic assistant can highlight compatible tracks.")
-                        font.pixelSize: 10
-                        color: "#7c7f98"
-                        wrapMode: Text.WordWrap
-                        Layout.fillWidth: true
-                    }
-
-                    FormRow {
-                        Layout.fillWidth: true
-                        spacing: 12
-
-                        // Both halves of the row
-                        Skin.Button {
-                            Layout.preferredHeight: 38
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            activeColor: Cutlab.Style.activeBorder
-                            backgroundColor: Cutlab.Style.activeFill
-                            normalColor: Cutlab.Style.white
-                            font.weight: Cutlab.Style.weightStrong
-                            font.pixelSize: Cutlab.Style.textLabel
-                            text: qsTr("Analyze tracks without BPM/key")
-                            onClicked: {
-                                if (Mixxx.MobileLibrary && Mixxx.MobileLibrary.analyzeUnanalyzedTracks) {
-                                    Mixxx.MobileLibrary.analyzeUnanalyzedTracks();
-                                }
-                            }
-                        }
-
-                        Skin.Button {
-                            Layout.preferredHeight: 38
-                            Layout.fillWidth: true
-                            Layout.preferredWidth: 1
-                            activeColor: Cutlab.Style.warning
-                            backgroundColor: Cutlab.Style.raised
-                            normalColor: Cutlab.Style.warning
-                            font.weight: Cutlab.Style.weightStrong
-                            font.pixelSize: Cutlab.Style.textLabel
-                            text: qsTr("Re-analyze the whole collection")
-                            onClicked: reanalyzePopup.open()
-                        }
                     }
                 }
             }

@@ -33,6 +33,120 @@ Category {
             anchors.margins: 12
             spacing: 12
 
+            // [AI-generated text, Claude (Anthropic)] 1.33.20: order of the prototype (Cutlab, Créditos), Soporte below
+            // App identity
+            Rectangle {
+                Layout.fillWidth: true
+                radius: 0
+                color: "transparent"
+                border.color: "transparent"
+                border.width: 1
+                implicitHeight: identityCol.implicitHeight + 32
+
+                ColumnLayout {
+                    id: identityCol
+                    anchors.fill: parent
+                    anchors.margins: 16
+                    spacing: 6
+
+                    FormRow {
+                        Layout.fillWidth: true
+                        spacing: 12
+
+                        Image {
+                            source: Qt.resolvedUrl("../images/cutlab_logo.svg")
+                            sourceSize.width: 40
+                            sourceSize.height: 40
+                            Layout.preferredWidth: 40
+                            Layout.preferredHeight: 40
+                        }
+                        ColumnLayout {
+                            spacing: 2
+                            Text {
+                                elide: Text.ElideRight
+                                Layout.minimumWidth: 0
+                                text: "Cutlab"
+                                font.pixelSize: 18
+                                font.weight: Font.DemiBold
+                                color: "#f1f1f6"
+                            }
+                            Text {
+                                elide: Text.ElideRight
+                                Layout.minimumWidth: 0
+                                text: qsTr("made by xhellvirax")
+                                font.pixelSize: 11
+                                color: "#c9cce0"
+                            }
+                            Text {
+                                elide: Text.ElideRight
+                                Layout.minimumWidth: 0
+                                text: `v${Mixxx.MobileApp.packageVersion} · Mixxx ${Mixxx.Application.version}`
+                                font.pixelSize: 11
+                                color: "#7c7f98"
+                            }
+                        }
+                    }
+                    Text {
+                        Layout.minimumWidth: 0
+                        Layout.fillWidth: true
+                        Layout.topMargin: 6
+                        text: qsTr("Open source DJ software for Android: DVS, DJ controllers and a touch interface.")
+                        font.pixelSize: 11
+                        color: "#c9cce0"
+                        wrapMode: Text.WordWrap
+                    }
+                }
+            }
+
+            // Credits and license
+            Rectangle {
+                Layout.fillWidth: true
+                radius: 0
+                color: "transparent"
+                border.color: "transparent"
+                border.width: 1
+                implicitHeight: creditsCol.implicitHeight + 32
+
+                ColumnLayout {
+                    id: creditsCol
+                    anchors.fill: parent
+                    anchors.margins: 16
+                    spacing: 6
+
+                    Text {
+                        elide: Text.ElideRight
+                        Layout.minimumWidth: 0
+                        text: qsTr("Créditos")
+                        font.pixelSize: 9
+                        font.weight: Font.ExtraBold
+                        font.letterSpacing: 0.8
+                        font.capitalization: Font.AllUppercase
+                        color: "#7c7f98"
+                        Layout.fillWidth: true
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+                    }
+                    Text {
+                        Layout.minimumWidth: 0
+                        Layout.fillWidth: true
+                        text: qsTr("Cutlab is made by xhellvirax. It is a project based on Mixxx (mixxx.org) and its community. Free software under the GNU GPL v2 or later. Stem separation: Spleeter (Deezer) and HTDemucs (Meta), MIT license. Fonts: Inter Tight and JetBrains Mono, SIL Open Font License 1.1.")
+                        font.pixelSize: 11
+                        color: "#7c7f98"
+                        wrapMode: Text.WordWrap
+                    }
+                    Text {
+                        elide: Text.ElideRight
+                        Layout.minimumWidth: 0
+                        Layout.fillWidth: true
+                        text: "<a href=\"https://github.com/agenciapeluda/mixxx-scratch-android\">github.com/agenciapeluda/mixxx-scratch-android</a>"
+                        textFormat: Text.RichText
+                        font.pixelSize: 11
+                        color: "#7c7f98"
+                        linkColor: "#8f84f5"
+                        onLinkActivated: link => Qt.openUrlExternally(link)
+                    }
+                }
+            }
+
             // [AI-generated text, Claude (Anthropic) — start]
             // Cutlab 1.33.11: Soporte. Diagnóstico and Compartir log left the
             // logo menu of the grid, so they live here
@@ -43,8 +157,8 @@ Category {
                 property bool shareFailed: false
 
                 Layout.fillWidth: true
-                color: "#0e0d1a"
-                border.color: "#1d1b33"
+                color: "transparent"
+                border.color: "transparent"
                 border.width: 1
                 implicitHeight: supportCol.implicitHeight + 28
 
@@ -56,11 +170,14 @@ Category {
                     spacing: 8
 
                     Text {
-                        text: qsTr("SOPORTE")
-                        color: "#8b85ff"
-                        font.pixelSize: 10
-                        font.weight: Font.Bold
-                        font.letterSpacing: 0.5
+                        text: qsTr("Soporte")
+                        font.pixelSize: 9
+                        font.weight: Font.ExtraBold
+                        font.letterSpacing: 0.8
+                        font.capitalization: Font.AllUppercase
+                        color: "#7c7f98"
+                        Layout.fillWidth: true
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                     }
                     FormRow {
                         Layout.fillWidth: true
@@ -77,7 +194,7 @@ Category {
                         Skin.Button {
                             Layout.preferredHeight: 40
                             Layout.preferredWidth: 150
-                            activeColor: "#8b85ff"
+                            activeColor: "#8f84f5"
                             backgroundColor: support.diagnosticsOn ? "#2a2650" : "#17162a"
                             normalColor: support.diagnosticsOn ? "#ffffff" : "#ada9ff"
                             font.weight: Font.DemiBold
@@ -112,78 +229,14 @@ Category {
             }
             // [AI-generated text, Claude (Anthropic) — end]
 
-            // App identity
-            Rectangle {
-                Layout.fillWidth: true
-                radius: 0
-                color: "#0e0d1a"
-                border.color: "#1d1b33"
-                border.width: 1
-                implicitHeight: identityCol.implicitHeight + 32
-
-                ColumnLayout {
-                    id: identityCol
-                    anchors.fill: parent
-                    anchors.margins: 16
-                    spacing: 6
-
-                    FormRow {
-                        Layout.fillWidth: true
-                        spacing: 12
-
-                        Image {
-                            source: Qt.resolvedUrl("../images/cutlab_logo.svg")
-                            sourceSize.width: 40
-                            sourceSize.height: 40
-                            Layout.preferredWidth: 40
-                            Layout.preferredHeight: 40
-                        }
-                        ColumnLayout {
-                            spacing: 2
-                            Text {
-                                elide: Text.ElideRight
-                                Layout.minimumWidth: 0
-                                text: "Cutlab"
-                                font.pixelSize: 18
-                                font.weight: Font.DemiBold
-                                color: "#f4f5fb"
-                            }
-                            Text {
-                                elide: Text.ElideRight
-                                Layout.minimumWidth: 0
-                                text: qsTr("made by xhellvirax")
-                                font.pixelSize: 11
-                                color: "#c9cce0"
-                            }
-                            Text {
-                                elide: Text.ElideRight
-                                Layout.minimumWidth: 0
-                                text: `v${Mixxx.MobileApp.packageVersion} · Mixxx ${Mixxx.Application.version}`
-                                font.pixelSize: 11
-                                color: "#9ca1b8"
-                            }
-                        }
-                    }
-                    Text {
-                        Layout.minimumWidth: 0
-                        Layout.fillWidth: true
-                        Layout.topMargin: 6
-                        text: qsTr("Open source DJ software for Android: DVS, DJ controllers and a touch interface.")
-                        font.pixelSize: 11
-                        color: "#c9cce0"
-                        wrapMode: Text.WordWrap
-                    }
-                }
-            }
-
             // ================= UPDATES =================
             // Hidden while the app is tested: no update checks yet
             Rectangle {
                 visible: false
                 Layout.fillWidth: true
                 radius: 0
-                color: "#0e0d1a"
-                border.color: "#1d1b33"
+                color: "transparent"
+                border.color: "transparent"
                 border.width: 1
                 implicitHeight: updatesCol.implicitHeight + 24
 
@@ -201,7 +254,7 @@ Category {
                             text: qsTr("UPDATES")
                             font.weight: Font.DemiBold
                             font.pixelSize: 11
-                            color: "#8b85ff"
+                            color: "#8f84f5"
                             font.letterSpacing: 0.5
                         }
                     }
@@ -226,7 +279,7 @@ Category {
                             Layout.preferredHeight: 40
                             Layout.preferredWidth: 150
                             visible: Mixxx.AppUpdate.state === Mixxx.AppUpdate.Available || (Mixxx.AppUpdate.state === Mixxx.AppUpdate.Failed && Mixxx.AppUpdate.latestVersion !== "")
-                            activeColor: "#8b85ff"
+                            activeColor: "#8f84f5"
                             backgroundColor: "#17162a"
                             normalColor: "#ada9ff"
                             font.weight: Font.DemiBold
@@ -244,7 +297,7 @@ Category {
                             Layout.preferredHeight: 40
                             Layout.preferredWidth: 150
                             visible: Mixxx.AppUpdate.state === Mixxx.AppUpdate.Downloaded
-                            activeColor: "#8b85ff"
+                            activeColor: "#8f84f5"
                             backgroundColor: "#17162a"
                             normalColor: "#ada9ff"
                             font.weight: Font.DemiBold
@@ -260,7 +313,7 @@ Category {
                         visible: Mixxx.AppUpdate.state === Mixxx.AppUpdate.Downloading
                         radius: 3
                         color: "#0b0a16"
-                        border.color: "#1d1b33"
+                        border.color: "#1d1f30"
                         border.width: 1
 
                         Rectangle {
@@ -269,7 +322,7 @@ Category {
                             anchors.bottom: parent.bottom
                             width: parent.width * Mixxx.AppUpdate.progress
                             radius: 3
-                            color: "#8b85ff"
+                            color: "#8f84f5"
                         }
                     }
 
@@ -305,7 +358,7 @@ Category {
                                 implicitHeight: 26
                                 radius: 0
                                 color: autoCheckSwitch.checked ? "#17162a" : "#0e0d1a"
-                                border.color: autoCheckSwitch.checked ? "#8b85ff" : "#5a5f75"
+                                border.color: autoCheckSwitch.checked ? "#8f84f5" : "#5a5f75"
                                 border.width: 1
 
                                 Rectangle {
@@ -314,7 +367,7 @@ Category {
                                     width: 20
                                     height: 20
                                     radius: 0
-                                    color: autoCheckSwitch.checked ? "#8b85ff" : "#7d8199"
+                                    color: autoCheckSwitch.checked ? "#8f84f5" : "#7d8199"
                                 }
                             }
                         }
@@ -323,7 +376,7 @@ Category {
                             Layout.fillWidth: true
                             text: qsTr("Look for updates when the app starts (once a day at most). Nothing is downloaded without asking.")
                             font.pixelSize: 10
-                            color: "#9ca1b8"
+                            color: "#7c7f98"
                             wrapMode: Text.WordWrap
                         }
                     }
@@ -331,51 +384,6 @@ Category {
 
                 Skin.AppUpdateInstallPopup {
                     id: updateInstallPopup
-                }
-            }
-
-            // Credits and license
-            Rectangle {
-                Layout.fillWidth: true
-                radius: 0
-                color: "#0e0d1a"
-                border.color: "#1d1b33"
-                border.width: 1
-                implicitHeight: creditsCol.implicitHeight + 32
-
-                ColumnLayout {
-                    id: creditsCol
-                    anchors.fill: parent
-                    anchors.margins: 16
-                    spacing: 6
-
-                    Text {
-                        elide: Text.ElideRight
-                        Layout.minimumWidth: 0
-                        text: qsTr("Credits")
-                        font.pixelSize: 11
-                        font.weight: Font.DemiBold
-                        color: "#f4f5fb"
-                    }
-                    Text {
-                        Layout.minimumWidth: 0
-                        Layout.fillWidth: true
-                        text: qsTr("Cutlab is made by xhellvirax. It is a project based on Mixxx (mixxx.org) and its community. Free software under the GNU GPL v2 or later. Stem separation: Spleeter (Deezer) and HTDemucs (Meta), MIT license. Fonts: Inter Tight and JetBrains Mono, SIL Open Font License 1.1.")
-                        font.pixelSize: 11
-                        color: "#9ca1b8"
-                        wrapMode: Text.WordWrap
-                    }
-                    Text {
-                        elide: Text.ElideRight
-                        Layout.minimumWidth: 0
-                        Layout.fillWidth: true
-                        text: "<a href=\"https://github.com/agenciapeluda/mixxx-scratch-android\">github.com/agenciapeluda/mixxx-scratch-android</a>"
-                        textFormat: Text.RichText
-                        font.pixelSize: 11
-                        color: "#9ca1b8"
-                        linkColor: "#8b85ff"
-                        onLinkActivated: link => Qt.openUrlExternally(link)
-                    }
                 }
             }
         }

@@ -322,12 +322,19 @@ Rectangle {
 
     // The tools of a deck open in its half (FX too): the waveforms stay
     function toggleTools(group) {
+        // [AI-generated text, Claude (Anthropic) — start]
+        // Cutlab 1.33.20: as in the prototype, the side button is its own
+        // thing and DVS is another: with DVS open the button opens FADER over
+        // it (it used to reopen the last tool, DVS, so both buttons did the
+        // same); with FADER, FX or samples open it closes them.
         const open = group === "[Channel2]" ? root.tools2 : root.tools1;
-        if (open) {
+        const tool = group === "[Channel2]" ? root.tool2 : root.tool1;
+        if (open && tool !== 6) {
             root.closeTools(group);
         } else {
-            root.openTool(group, group === "[Channel2]" ? root.tool2 : root.tool1);
+            root.openTool(group, 4);
         }
+        // [AI-generated text, Claude (Anthropic) — end]
     }
     function setTool(group, tool) {
         if (group === "[Channel2]") {

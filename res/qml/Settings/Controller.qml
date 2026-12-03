@@ -171,7 +171,7 @@ Category {
                             text: modelData.name
                         }
                         Skin.FormButton {
-                            activeColor: "#9ca1b8"
+                            activeColor: "#7c7f98"
                             text: "Create device"
                             visible: unknownDeviceRow.containsMouse || hovered || unknownDevicesList.currentIndex == index
 
@@ -217,7 +217,7 @@ Category {
         visible: root.dirty || root.selectedController
 
         Skin.FormButton {
-            activeColor: "#9ca1b8"
+            activeColor: "#7c7f98"
             backgroundColor: "#5a2a30"
             opacity: enabled ? 1.0 : 0.5
             text: "Reset"
@@ -240,7 +240,7 @@ Category {
             text: ""
         }
         Skin.FormButton {
-            activeColor: "#9ca1b8"
+            activeColor: "#7c7f98"
             backgroundColor: "#2a2940"
             opacity: enabled ? 1.0 : 0.5
             text: "Cancel"
@@ -251,7 +251,7 @@ Category {
             }
         }
         Skin.FormButton {
-            activeColor: "#9ca1b8"
+            activeColor: "#7c7f98"
             backgroundColor: root.dirty ? "#635bff" : "#2a2940"
             opacity: enabled ? 1.0 : 0.5
             text: "Save"

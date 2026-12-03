@@ -632,7 +632,7 @@ Category {
         height: 20
 
         Setting.FormButton {
-            activeColor: "#9ca1b8"
+            activeColor: "#7c7f98"
             anchors.left: parent.left
             backgroundColor: "#5a2a30"
             opacity: enabled ? 1.0 : 0.5
@@ -655,7 +655,7 @@ Category {
                 text: ""
             }
             Setting.FormButton {
-                activeColor: "#9ca1b8"
+                activeColor: "#7c7f98"
                 backgroundColor: "#2a2940"
                 opacity: enabled ? 1.0 : 0.5
                 text: "Cancel"
@@ -666,7 +666,7 @@ Category {
                 }
             }
             Setting.FormButton {
-                activeColor: "#9ca1b8"
+                activeColor: "#7c7f98"
                 backgroundColor: root.dirty ? "#635bff" : "#2a2940"
                 enabled: root.dirty
                 opacity: enabled ? 1.0 : 0.5
