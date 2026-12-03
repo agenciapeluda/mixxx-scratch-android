@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.ActivityInfo;
 import android.hardware.usb.UsbManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -81,6 +82,14 @@ public class MainActivity extends QtActivityBase {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        // Cutlab 1.33.8: a phone stays sideways (it turns 180° but never
+        // upright: with the cables of the controller and the turntables
+        // plugged in, upright is not practical). A tablet (smallest width
+        // 600 dp or more) keeps turning freely, as the manifest says
+        // (fullUser), and has its upright screen.
+        if (getResources().getConfiguration().smallestScreenWidthDp < 600) {
+            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
+        }
         super.onCreate(savedInstanceState);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
