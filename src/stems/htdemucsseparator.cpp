@@ -2,6 +2,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QElapsedTimer>
 #include <QFileInfo>
 #include <algorithm>
 #include <cmath>
@@ -113,6 +114,12 @@ bool HTDemucsSeparator::separate(const float* pStereo,
     std::vector<float> weightSums;
     std::array<std::vector<float>, kStemCount> emitBuffers;
 
+    // Cutlab 1.33.7: measure the speed on the device (ms per segment and
+    // how many times faster than the track itself), to decide the next
+    // optimization from numbers
+    QElapsedTimer total;
+    total.start();
+    qint64 runMs = 0;
     for (SINT segment = 0; segment < segments; ++segment) {
         if (availableMemoryMb() >= 0 && availableMemoryMb() < kMinAvailableMemoryMb) {
             m_error = QStringLiteral("Low memory");
@@ -129,6 +136,8 @@ bool HTDemucsSeparator::separate(const float* pStereo,
             input[i] = inside ? static_cast<float>((pStereo[2 * at] - mean) / deviation) : 0.0f;
             input[kSegment + i] = inside ? static_cast<float>((pStereo[2 * at + 1] - mean) / deviation) : 0.0f;
         }
+        QElapsedTimer run;
+        run.start();
         try {
             Ort::Value inputTensor = Ort::Value::CreateTensor<float>(memoryInfo,
                     input.data(),
@@ -152,6 +161,7 @@ bool HTDemucsSeparator::separate(const float* pStereo,
             return false;
         }
 
+        runMs += run.elapsed();
         const SINT end = offset + length - origin;
         if (static_cast<SINT>(weightSums.size()) < end) {
             weightSums.resize(end, 0.0f);
@@ -201,6 +211,13 @@ bool HTDemucsSeparator::separate(const float* pStereo,
             return false;
         }
     }
+    const qint64 totalMs = std::max<qint64>(1, total.elapsed());
+    // 44100 frames per second of audio
+    const double audioSeconds = static_cast<double>(frameCount) / 44100.0;
+    kLogger.info() << "Separated" << audioSeconds << "s of audio in" << totalMs
+                   << "ms (model" << runMs << "ms over" << segments << "segments,"
+                   << (segments > 0 ? runMs / segments : 0) << "ms each):"
+                   << audioSeconds * 1000.0 / totalMs << "x real time";
     return true;
 }
 
