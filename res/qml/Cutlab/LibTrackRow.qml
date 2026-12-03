@@ -59,12 +59,42 @@ Rectangle {
     signal coverTapped
     signal coverDropped(string group)
     signal menuRequested
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.8: the bar under the picked row (sideways): load on A or
+    // B, to the queue, to a list, stems, its folder
+    signal queueRequested
+    signal listRequested
+    signal stemsRequested
+    signal folderRequested
+    // Sideways the picked row opens that bar under it
+    readonly property bool showActions: selected && !compact
+    readonly property real baseHeight: Math.round(56 * u)
+    readonly property real actionsHeight: Math.round(64 * u)
+    // How far the tempo is from the other deck (half and double time count
+    // as the same tempo) and how the keys go, each with its own color: the
+    // tempo green, amber or red by distance; the key green when it mixes,
+    // red when it clashes
+    readonly property int tempoPercent: {
+        if (root.bpm <= 0 || root.versusBpm <= 0) {
+            return 999;
+        }
+        let ratio = root.bpm / root.versusBpm;
+        if (ratio > 1.6) {
+            ratio /= 2;
+        } else if (ratio < 0.625) {
+            ratio *= 2;
+        }
+        return Math.round((ratio - 1) * 100);
+    }
+    readonly property string keyRelation: Style.keyRelation(root.camelot, root.versusKey)
+    // [AI-generated text, Claude (Anthropic) — end]
 
     function fs(px) {
         return Math.max(9, Math.round(px * root.u));
     }
 
-    height: Math.round((selected ? 68 : 56) * u)
+    height: compact ? Math.round((selected ? 68 : 56) * u) : baseHeight + (showActions ? actionsHeight : 0)
+    clip: true
     radius: Math.round(10 * u)
     // The deck this track is loaded on ("" if none): the row takes its color
     readonly property string onDeck: url === "" ? "" : (url === loadedUrlA ? "[Channel1]" : (url === loadedUrlB ? "[Channel2]" : ""))
@@ -103,11 +133,19 @@ Rectangle {
         }
     }
 
+    // The row itself (the actions bar goes under it)
+    Item {
+        id: rowTop
+
+        width: parent.width
+        height: root.compact ? parent.height : root.baseHeight
+    }
+
     Rectangle {
         id: cover
 
         x: Math.round(8 * root.u)
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenter: rowTop.verticalCenter
         width: Math.round(44 * root.u)
         height: width
         radius: Math.round(8 * root.u)
@@ -180,7 +218,7 @@ Rectangle {
 
         anchors.right: parent.right
         anchors.rightMargin: Math.round(8 * root.u)
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenter: rowTop.verticalCenter
         spacing: Math.round(12 * root.u)
         visible: !root.compact
 
@@ -231,18 +269,43 @@ Rectangle {
             font.pixelSize: root.fs(13)
             text: root.duration > 0 ? Style.formatTime(root.duration) : ""
         }
-        Text {
+        Row {
             width: Math.round(150 * root.u)
             anchors.verticalCenter: parent.verticalCenter
-            elide: Text.ElideRight
-            color: root.url !== "" && (root.url === root.loadedUrlA || root.url === root.loadedUrlB) ? Style.textSecondary
-                : (root.match.clash ? Style.danger : (root.match.text !== "" ? Style.ok : Style.textSecondary))
-            font.family: Style.font
-            font.weight: Style.weightStrong
-            font.pixelSize: root.fs(12)
-            text: root.url !== "" && root.url === root.loadedUrlA ? qsTr("en deck A")
-                : root.url !== "" && root.url === root.loadedUrlB ? qsTr("en deck B")
-                : root.match.text
+            spacing: Math.round(5 * root.u)
+            clip: true
+
+            readonly property string onDeckText: root.url !== "" && root.url === root.loadedUrlA ? qsTr("en deck A")
+                : root.url !== "" && root.url === root.loadedUrlB ? qsTr("en deck B") : ""
+
+            Text {
+                visible: parent.onDeckText !== ""
+                color: Style.textSecondary
+                font.family: Style.font
+                font.weight: Style.weightStrong
+                font.pixelSize: root.fs(12)
+                text: parent.onDeckText
+            }
+            Text {
+                visible: parent.onDeckText === "" && root.tempoPercent !== 999
+                color: Math.abs(root.tempoPercent) <= 3 ? Style.ok : (Math.abs(root.tempoPercent) <= 6 ? Style.warning : Style.danger)
+                font.family: Style.font
+                font.weight: Style.weightStrong
+                font.pixelSize: root.fs(12)
+                text: root.tempoPercent === 0 ? "0%" : (root.tempoPercent > 0 ? "+" : "−") + Math.abs(root.tempoPercent) + "%"
+            }
+            Text {
+                readonly property string label: root.keyRelation === "same" ? qsTr("misma ton.")
+                    : root.keyRelation === "near" ? qsTr("ton. vecina")
+                    : root.keyRelation === "relative" ? qsTr("relativa")
+                    : root.keyRelation === "clash" ? qsTr("choca") : ""
+                visible: parent.onDeckText === "" && label !== ""
+                color: root.keyRelation === "clash" ? Style.danger : Style.ok
+                font.family: Style.font
+                font.weight: Style.weightStrong
+                font.pixelSize: root.fs(12)
+                text: (root.tempoPercent !== 999 ? "· " : "") + label
+            }
         }
     }
     // Upright: BPM over the key
@@ -251,7 +314,7 @@ Rectangle {
 
         anchors.right: parent.right
         anchors.rightMargin: Math.round(10 * root.u)
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenter: rowTop.verticalCenter
         spacing: 3
         visible: root.compact
 
@@ -289,7 +352,7 @@ Rectangle {
         anchors.leftMargin: Math.round(12 * root.u)
         anchors.right: root.compact ? stacked.left : columns.left
         anchors.rightMargin: Math.round(12 * root.u)
-        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenter: rowTop.verticalCenter
         spacing: 2
 
         Text {
@@ -298,29 +361,55 @@ Rectangle {
             color: Style.text
             font.family: Style.font
             font.weight: Style.weightStrong
-            font.pixelSize: root.fs(root.selected ? 18 : 15)
+            font.pixelSize: root.fs(root.selected && root.compact ? 18 : 15)
             text: root.title
         }
         Row {
             width: parent.width
             spacing: Math.round(6 * root.u)
 
+            // Cutlab 1.33.8: four bars in the colors of the stem pads
+            // (VOICE, DRUMS, BASS, INST) and the word, on a dark chip
             Rectangle {
                 id: stemsTag
 
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.stemmed
-                width: visible ? stemsLabel.implicitWidth + Math.round(10 * root.u) : 0
-                height: stemsLabel.implicitHeight + 2
+                width: visible ? stemsBars.width + stemsLabel.implicitWidth + Math.round(14 * root.u) : 0
+                height: stemsLabel.implicitHeight + 4
                 radius: 4
-                color: Style.stemVocals
+                color: Style.raised
+                border.width: 1
+                border.color: Style.neutralDark
 
+                Row {
+                    id: stemsBars
+
+                    x: Math.round(5 * root.u)
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 2
+
+                    Repeater {
+                        model: [Style.stemVocals, Style.stemDrums, Style.stemBassDrums, Style.stemMusic]
+
+                        Rectangle {
+                            required property color modelData
+
+                            width: 3
+                            height: Math.round(11 * root.u)
+                            radius: 1
+                            color: modelData
+                        }
+                    }
+                }
                 Text {
                     id: stemsLabel
 
-                    anchors.centerIn: parent
-                    color: Style.background
-                    font.family: Style.mono
+                    anchors.left: stemsBars.right
+                    anchors.leftMargin: Math.round(4 * root.u)
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: Style.text
+                    font.family: Style.font
                     font.weight: Style.weightBold
                     font.pixelSize: root.fs(root.compact ? 9 : 10)
                     text: qsTr("STEMS")
@@ -340,8 +429,67 @@ Rectangle {
     MouseArea {
         id: mouse
 
-        anchors.fill: parent
+        anchors.fill: rowTop
         onClicked: root.clicked()
         onPressAndHold: root.menuRequested()
+    }
+
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.8: the bar of the picked row: CARGAR EN A / B in the deck
+    // colors, then the queue, a list, stems and the folder of the file
+    // [AI-generated text, Claude (Anthropic) — end]
+    Row {
+        id: actions
+
+        visible: root.showActions
+        x: Math.round(8 * root.u)
+        y: root.baseHeight + Math.round(4 * root.u)
+        width: parent.width - 2 * x
+        height: root.actionsHeight - Math.round(12 * root.u)
+        spacing: Math.round(8 * root.u)
+
+        Repeater {
+            model: [
+                {key: "a", text: qsTr("CARGAR EN A"), group: "[Channel1]"},
+                {key: "b", text: qsTr("CARGAR EN B"), group: "[Channel2]"},
+                {key: "queue", text: qsTr("A LA COLA")},
+                {key: "list", text: qsTr("A UNA LISTA")},
+                {key: "stems", text: root.stemmed ? qsTr("STEMS ✓") : qsTr("SEPARAR STEMS")},
+                {key: "folder", text: qsTr("CARPETA")}
+            ]
+
+            CLButton {
+                required property var modelData
+
+                width: (actions.width - 5 * actions.spacing) / 6
+                height: actions.height
+                radius: Math.round(10 * root.u)
+                text: modelData.text
+                fontSize: root.fs(13)
+                fontWeight: Style.weightBold
+                fillColor: modelData.group ? Qt.rgba(Style.deckColor(modelData.group).r, Style.deckColor(modelData.group).g, Style.deckColor(modelData.group).b, 0.67) : Style.button
+                textColor: Style.white
+                onClicked: {
+                    switch (modelData.key) {
+                    case "a":
+                    case "b":
+                        root.loadRequested(modelData.group);
+                        break;
+                    case "queue":
+                        root.queueRequested();
+                        break;
+                    case "list":
+                        root.listRequested();
+                        break;
+                    case "stems":
+                        root.stemsRequested();
+                        break;
+                    case "folder":
+                        root.folderRequested();
+                        break;
+                    }
+                }
+            }
+        }
     }
 }

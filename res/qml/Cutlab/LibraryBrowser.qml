@@ -28,6 +28,29 @@ Rectangle {
     readonly property var sidebar: sourceTree.sidebar()
     readonly property var tracklist: sidebar ? sidebar.tracklist : null
     readonly property bool wide: width > height
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.8: sideways the layout follows the grid of the main
+    // screen, drawn for 891 dp wide (S23 Ultra); dp scales it to the screen
+    readonly property real dp: wide ? width / 891 : 1
+    // The tab at the bottom left: 0 folders (and genres), 1 lists, 2 queue,
+    // 3 history
+    readonly property int tab: section === 2 ? 1 : section === 3 ? 2 : section === 4 ? 3 : 0
+    // Typing a search with the keyboard up: the keyboard no longer opens
+    // full screen, it covers the bottom; the decks, the left column and the
+    // suggestions step aside so the search and its results fit above it
+    readonly property real keyboardOverlap: {
+        if (!Qt.inputMethod.visible) {
+            return 0;
+        }
+        const keyboard = Qt.inputMethod.keyboardRectangle;
+        if (keyboard.height <= 0) {
+            return 0;
+        }
+        const bottom = root.mapToItem(null, 0, root.height).y;
+        return Math.max(0, Math.min(root.height * 0.7, bottom - keyboard.y));
+    }
+    readonly property bool typing: wide && searchField.activeFocus && keyboardOverlap > 0
+    // [AI-generated text, Claude (Anthropic) — end]
     readonly property real u: wide ? Math.max(0.6, Math.min(width / 1284, height / 600)) : Math.max(0.8, Math.min(1.15, width / 390))
     // The track picked with the controller's browse knob or a tap
     property int selectedRow: -1
@@ -105,12 +128,14 @@ Rectangle {
         for (const genre of root.genreRows) {
             rows.push(root.genreSource(genre));
         }
-        rows.push({kind: "lists", key: "lists", name: qsTr("Listas y cajas")});
-        rows.push({kind: "queue", key: "queue", name: qsTr("Cola")});
-        rows.push({kind: "history", key: "history", name: qsTr("Recientes")});
+        // Cutlab 1.33.8: the drives before the lists, so the folders tab
+        // shows a run of this list from its start
         for (const volume of root.volumes) {
             rows.push({kind: "volume", key: "volume:" + volume.path, name: volume.name, path: volume.path});
         }
+        rows.push({kind: "lists", key: "lists", name: qsTr("Listas y cajas")});
+        rows.push({kind: "queue", key: "queue", name: qsTr("Cola")});
+        rows.push({kind: "history", key: "history", name: qsTr("Recientes")});
         return rows;
     }
 
@@ -367,6 +392,24 @@ Rectangle {
     // [AI-generated text, Claude (Anthropic) — end]
     function localPath(url) {
         return url === "" ? "" : decodeURIComponent(url.toString().replace(/^file:\/\//, ""));
+    }
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.8: a tab at the bottom left (sideways)
+    // 0 folders, 1 lists, 2 queue, 3 history
+    // [AI-generated text, Claude (Anthropic) — end]
+    function pickTab(tab) {
+        const kinds = ["all", "lists", "queue", "history"];
+        root.pickSource(root.sourceRows.find(row => row.kind === kinds[tab]));
+        root.focusColumn = 1;
+    }
+    // The folder of a track, opened as a page
+    function openFolderOf(url) {
+        const path = root.localPath(url.toString());
+        const folder = path.substring(0, path.lastIndexOf("/"));
+        if (folder === "") {
+            return;
+        }
+        root.pickSource({kind: "folder", key: "folder:" + folder, path: folder, name: folder.split("/").pop()});
     }
     function decksFrom(path) {
         if (!path) {
@@ -814,7 +857,9 @@ Rectangle {
         id: topBar
 
         width: parent.width
-        height: root.wide ? Math.round(40 * root.u) + 8 : Math.round(68 * root.u)
+        height: root.typing ? 0 : (root.wide ? Math.round(48 * root.dp) : Math.round(68 * root.u))
+        visible: height > 0
+        clip: true
         color: root.wide ? Style.panel : Style.background
 
         // Sideways: both decks
@@ -879,15 +924,27 @@ Rectangle {
                             font.pixelSize: root.fs(14)
                             text: (miniDeck.modelData === "[Channel1]" ? bpm1.value : bpm2.value) > 0 ? (miniDeck.modelData === "[Channel1]" ? bpm1.value : bpm2.value).toFixed(1) : ""
                         }
+                        // Cutlab 1.33.8: the state right by its deck (it sat at
+                        // the far end, next to the other deck)
+                        Text {
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: miniDeck.playing ? Style.ok : Style.textSecondary
+                            font.family: Style.font
+                            font.weight: Style.weightBold
+                            font.pixelSize: root.fs(10)
+                            text: miniDeck.playing ? qsTr("● SONANDO") : qsTr("PARADO")
+                        }
                     }
-                    Text {
-                        anchors.right: parent.right
-                        anchors.verticalCenter: parent.verticalCenter
-                        color: miniDeck.playing ? Style.ok : Style.textSecondary
-                        font.family: Style.font
-                        font.weight: Style.weightBold
-                        font.pixelSize: root.fs(10)
-                        text: miniDeck.playing ? qsTr("● SONANDO") : (root.defaultGroup() === miniDeck.modelData ? qsTr("PARADO · LISTO PARA CARGAR") : qsTr("PARADO"))
+                    // Cutlab 1.33.8: the deck the track goes to gets a frame
+                    // of its color (CARGAR EN, below)
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: -Math.round(4 * root.dp)
+                        radius: Math.round(8 * root.dp)
+                        color: "transparent"
+                        border.width: 2
+                        border.color: Style.deckColor(miniDeck.modelData)
+                        visible: root.defaultGroup() === miniDeck.modelData
                     }
                 }
             }
@@ -963,8 +1020,9 @@ Rectangle {
 
         anchors.top: topBar.bottom
         anchors.bottom: hints.top
-        width: root.wide ? Math.round(260 * root.u) : 0
-        visible: root.wide && root.source === 0
+        // Cutlab 1.33.8: the column of the grid (216 dp); gone while typing
+        width: root.wide && !root.typing ? Math.round(216 * root.dp) : 0
+        visible: root.wide && root.source === 0 && !root.typing
         color: Style.panelDark
 
         Rectangle {
@@ -977,12 +1035,18 @@ Rectangle {
         ListView {
             id: sourceList
 
-            anchors.fill: parent
-            anchors.margins: Math.round(10 * root.u)
-            anchors.rightMargin: Math.round(10 * root.u) + 1
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.bottom: tabBar.top
+            anchors.margins: Math.round(8 * root.dp)
+            anchors.rightMargin: Math.round(8 * root.dp) + 1
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            model: root.sourceRows
+            // Cutlab 1.33.8: the folders tab lists folders, genres and
+            // drives; lists, queue and history have their own tab below
+            visible: root.tab === 0
+            model: root.tab === 0 ? root.sourceRows.filter(row => row.kind !== "lists" && row.kind !== "queue" && row.kind !== "history") : []
             spacing: 2
 
             delegate: Item {
@@ -992,8 +1056,7 @@ Rectangle {
                 required property int index
                 // A title above the first folder, genre and "more" entry
                 readonly property string title: index === 0 ? qsTr("TUS CARPETAS")
-                    : modelData.kind === "genre" && root.sourceRows[index - 1].kind !== "genre" ? qsTr("POR GÉNERO")
-                    : modelData.kind === "lists" ? qsTr("MÁS") : ""
+                    : modelData.kind === "genre" && root.sourceRows[index - 1].kind !== "genre" ? qsTr("POR GÉNERO") : ""
 
                 width: sourceList.width
                 height: (title !== "" ? sourceTitle.height : 0) + sourceRow.height
@@ -1124,10 +1187,10 @@ Rectangle {
                     width: parent.width
                     height: Math.round(38 * root.u)
                     radius: Math.round(8 * root.u)
-                    icon: "folder"
+                    icon: "plus"
                     iconSize: Math.round(16 * root.u)
                     fontSize: root.fs(13)
-                    text: qsTr("Elegir mis carpetas…")
+                    text: qsTr("Agregar carpeta")
                     fillColor: "transparent"
                     onClicked: root.foldersRequested()
                 }
@@ -1142,6 +1205,93 @@ Rectangle {
                 }
             }
         }
+        // [AI-generated text, Claude (Anthropic) — start]
+        // Cutlab 1.33.8: what the other tabs keep on the left. The lists and
+        // the sessions open on the right, as before; the queue has its
+        // count and its buttons here
+        // [AI-generated text, Claude (Anthropic) — end]
+        Column {
+            anchors.top: parent.top
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.margins: Math.round(10 * root.dp)
+            spacing: Math.round(8 * root.dp)
+            visible: root.tab !== 0
+
+            Text {
+                width: parent.width
+                color: Style.textSecondary
+                font.family: Style.font
+                font.weight: Style.weightStrong
+                font.pixelSize: root.fs(11)
+                font.letterSpacing: 0.7
+                text: root.tab === 1 ? qsTr("TUS LISTAS") : root.tab === 2 ? qsTr("COLA · %1 TEMAS").arg(queueCount.count) : qsTr("HISTORIAL")
+            }
+            Text {
+                width: parent.width
+                wrapMode: Text.WordWrap
+                color: Style.text
+                font.family: Style.font
+                font.pixelSize: root.fs(13)
+                text: root.tab === 1 ? qsTr("Playlists, cajas y lo que trajiste de rekordbox o Engine. Tocá una a la derecha para ver sus temas.")
+                    : root.tab === 2 ? qsTr("Lo que sigue, en orden. Auto DJ la toca sola.")
+                    : qsTr("Tus sesiones, de la más nueva a la más vieja.")
+            }
+            CLButton {
+                visible: root.tab === 2
+                width: parent.width
+                height: Math.round(40 * root.dp)
+                radius: Math.round(8 * root.dp)
+                icon: "autodj"
+                iconSize: Math.round(16 * root.dp)
+                fontSize: root.fs(13)
+                text: qsTr("Auto DJ")
+                onClicked: root.autoDJRequested()
+            }
+            CLButton {
+                visible: root.tab === 2
+                width: parent.width
+                height: Math.round(40 * root.dp)
+                radius: Math.round(8 * root.dp)
+                icon: "queue"
+                iconSize: Math.round(16 * root.dp)
+                fontSize: root.fs(13)
+                text: qsTr("Llenar la cola")
+                onClicked: root.fillQueue()
+            }
+        }
+
+        // Cutlab 1.33.8: the four tabs, on the row of the lower pads
+        Row {
+            id: tabBar
+
+            anchors.bottom: parent.bottom
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.margins: Math.round(6 * root.dp)
+            anchors.rightMargin: Math.round(6 * root.dp) + 1
+            height: Math.round(44 * root.dp)
+            spacing: Math.round(4 * root.dp)
+
+            Repeater {
+                model: [qsTr("CARPETAS"), qsTr("LISTAS"), qsTr("COLA"), qsTr("HISTORIAL")]
+
+                CLButton {
+                    required property string modelData
+                    required property int index
+
+                    width: (tabBar.width - 3 * tabBar.spacing) / 4
+                    height: tabBar.height
+                    radius: Math.round(8 * root.dp)
+                    highlighted: root.tab === index
+                    fillColor: root.tab === index ? Style.neutralDark : Style.raised
+                    fontSize: root.fs(index === 3 ? 9 : 10)
+                    fontWeight: Style.weightBold
+                    text: index === 2 && queueCount.count > 0 ? modelData + " " + queueCount.count : modelData
+                    onClicked: root.pickTab(index)
+                }
+            }
+        }
     }
 
     // ===== Right: search, compatibles, order, suggestions, tracks =====
@@ -1150,6 +1300,8 @@ Rectangle {
 
         anchors.top: topBar.bottom
         anchors.bottom: root.wide ? hints.top : loadBar.top
+        // Cutlab 1.33.8: typing, the results stay above the keyboard
+        anchors.bottomMargin: root.typing ? root.keyboardOverlap : 0
         anchors.left: sourcesPane.right
         anchors.right: parent.right
         visible: root.source === 0
@@ -1211,7 +1363,7 @@ Rectangle {
 
             anchors.top: chipRow.bottom
             width: parent.width
-            height: root.wide ? Math.round(60 * root.u) : 44
+            height: root.wide ? Math.round(54 * root.dp) : 44
 
             Rectangle {
                 id: searchBox
@@ -1219,7 +1371,7 @@ Rectangle {
                 visible: root.wide || root.searchOpen
                 x: Math.round(14 * root.u)
                 anchors.verticalCenter: parent.verticalCenter
-                width: root.wide ? parent.width - x - compatButton.width - orderButton.width - Math.round(30 * root.u) : parent.width - 24
+                width: root.wide ? parent.width - x - targetPicker.width - compatButton.width - orderButton.width - Math.round(40 * root.u) : parent.width - 24
                 height: Math.round(40 * root.u)
                 radius: Math.round(10 * root.u)
                 color: Style.raised
@@ -1323,6 +1475,76 @@ Rectangle {
                     }
                 }
             }
+            // [AI-generated text, Claude (Anthropic) — start]
+            // Cutlab 1.33.8: CARGAR EN A | B, the deck a track goes to
+            // (the frame of that deck above, LOAD on the controller, the
+            // buttons of a picked row). The list then compares with the
+            // other deck.
+            // [AI-generated text, Claude (Anthropic) — end]
+            Item {
+                id: targetPicker
+
+                visible: root.wide
+                anchors.verticalCenter: parent.verticalCenter
+                anchors.right: compatButton.left
+                anchors.rightMargin: Math.round(8 * root.u)
+                width: visible ? Math.round(104 * root.dp) : 0
+                height: Math.round(40 * root.dp)
+
+                Text {
+                    id: targetCaption
+
+                    anchors.top: parent.top
+                    color: Style.textSecondary
+                    font.family: Style.font
+                    font.weight: Style.weightBold
+                    font.pixelSize: Math.max(8, Math.round(8 * root.dp))
+                    font.letterSpacing: 0.6
+                    text: qsTr("CARGAR EN")
+                }
+                Row {
+                    anchors.bottom: parent.bottom
+                    width: parent.width
+                    height: parent.height - targetCaption.height - 2
+                    spacing: 3
+
+                    Repeater {
+                        model: ["[Channel1]", "[Channel2]"]
+
+                        Rectangle {
+                            required property string modelData
+                            readonly property bool on: root.defaultGroup() === modelData
+
+                            width: (targetPicker.width - 3) / 2
+                            height: parent.height
+                            radius: Math.round(6 * root.dp)
+                            color: on ? Style.deckColor(modelData) : Style.raised
+                            border.width: on ? 0 : 1
+                            border.color: Qt.rgba(1, 1, 1, 0.14)
+
+                            Text {
+                                anchors.centerIn: parent
+                                color: parent.on ? Style.background : Style.text
+                                font.family: Style.font
+                                font.weight: Style.weightBold
+                                font.pixelSize: root.fs(15)
+                                text: Style.deckLetter(parent.modelData)
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    root.targetGroup = parent.modelData;
+                                    root.refreshSuggestions();
+                                    if (root.compatible) {
+                                        root.freezeCompatible();
+                                        root.applySearch();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             CLButton {
                 id: compatButton
 
@@ -1363,7 +1585,7 @@ Rectangle {
                         const group = root.compatible ? root.compatGroup : root.versusGroup;
                         const bpm = root.compatible ? root.compatBpm : (group === "[Channel2]" ? bpm2.value : bpm1.value);
                         const key = root.compatible ? root.compatKey : Mixxx.Cutlab.deckKey(group);
-                        const base = qsTr("Compatibles con %1").arg(Style.deckLetter(group));
+                        const base = root.wide ? qsTr("Compat. con %1").arg(Style.deckLetter(group)) : qsTr("Compatibles con %1").arg(Style.deckLetter(group));
                         return root.wide || bpm <= 0 ? base : base + " · " + Math.round(bpm) + " BPM" + (key !== "" ? " · " + key : "");
                     }
                 }
@@ -1437,7 +1659,7 @@ Rectangle {
 
             anchors.top: searchRow.bottom
             width: parent.width
-            height: root.suggestions.length > 0 && root.page && root.page.showTracks && (root.wide || root.focusSuggestions)
+            height: !root.typing && root.suggestions.length > 0 && root.page && root.page.showTracks && (root.wide || root.focusSuggestions)
                 ? suggestionHeader.height + Math.round(52 * root.u) + Math.round(26 * root.u) : 0
             visible: height > 0
             clip: true
@@ -1474,7 +1696,7 @@ Rectangle {
                     font.family: Style.font
                     font.weight: Style.weightBold
                     font.pixelSize: root.fs(13)
-                    text: qsTr("Sugeridos para lo que suena en %1").arg(Style.deckLetter(root.versusGroup))
+                    text: root.wide ? qsTr("SUGERIDOS PARA %1").arg(Style.deckLetter(root.defaultGroup())) : qsTr("Sugeridos para lo que suena en %1").arg(Style.deckLetter(root.versusGroup))
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
@@ -1483,14 +1705,14 @@ Rectangle {
                     font.family: Style.font
                     font.weight: Style.weightMedium
                     font.pixelSize: root.fs(12)
-                    text: qsTr("BPM ±6% · tonalidad · género · tu historial")
+                    text: qsTr("pegan con lo que suena en %1").arg(Style.deckLetter(root.versusGroup))
                 }
             }
             Text {
                 anchors.right: parent.right
                 anchors.rightMargin: Math.round(14 * root.u)
                 anchors.verticalCenter: suggestionHeader.verticalCenter
-                visible: root.wide
+                visible: false
                 color: Style.textSecondary
                 font.family: Style.font
                 font.weight: Style.weightMedium
@@ -1592,7 +1814,7 @@ Rectangle {
 
             anchors.top: suggestionStrip.bottom
             width: parent.width
-            height: root.wide && root.page && root.page.showTracks ? Math.round(28 * root.u) : 0
+            height: root.wide && !root.typing && root.page && root.page.showTracks ? Math.round(28 * root.u) : 0
             visible: height > 0
 
             Text {
@@ -1950,9 +2172,17 @@ Rectangle {
                 // fear); the cover loads it on the free deck, or dragged to
                 // the side of A or B on that deck
                 onClicked: {
-                    root.selectedRow = index;
+                    // Cutlab 1.33.8: a second tap closes its buttons
+                    root.selectedRow = root.wide && root.selectedRow === index ? -1 : index;
                     root.focusColumn = 1;
                 }
+                onQueueRequested: root.addToQueue(root.urlAt(index), false)
+                onListRequested: {
+                    trackMenu.url = root.urlAt(index);
+                    root.openAddMenu();
+                }
+                onStemsRequested: stemsPopup.openFor(root.urlAt(index))
+                onFolderRequested: root.openFolderOf(root.urlAt(index))
                 onCoverTapped: root.load(index, root.freeGroup())
                 onCoverDropped: group => root.load(index, group)
                 onLoadRequested: group => root.load(index, group !== "" ? group : root.defaultGroup())
@@ -2011,8 +2241,8 @@ Rectangle {
 
         anchors.bottom: parent.bottom
         width: parent.width
-        height: root.wide ? Math.round(34 * root.u) : 0
-        visible: root.wide
+        height: root.wide && !root.typing ? Math.round(34 * root.u) : 0
+        visible: height > 0
         u: root.u
         hints: [
             [qsTr("Girá BROWSE"), qsTr("para moverte")],
