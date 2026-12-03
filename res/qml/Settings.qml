@@ -22,8 +22,13 @@ Popup {
         root.activeCategory?.activated();
     }
 
-    horizontalPadding: 20
-    verticalPadding: 20
+    // Cutlab 1.33.6: on a phone the 280 wide list of sections left the page
+    // about 100 wide and it ran past the right edge: narrow, the list takes
+    // 124, the gear goes and the margins shrink
+    readonly property bool narrow: width < 720
+
+    horizontalPadding: narrow ? 8 : 20
+    verticalPadding: narrow ? 8 : 20
 
     background: Rectangle {
         anchors.fill: parent
@@ -33,8 +38,8 @@ Popup {
     }
     contentItem: Item {
         anchors.centerIn: parent
-        height: parent.height - 40
-        width: parent.width - 40
+        height: parent.height - 2 * root.verticalPadding
+        width: parent.width - 2 * root.horizontalPadding
 
         RowLayout {
             anchors.fill: parent
@@ -42,7 +47,7 @@ Popup {
 
             Rectangle {
                 Layout.fillHeight: true
-                Layout.preferredWidth: 280
+                Layout.preferredWidth: root.narrow ? 124 : 280
                 border.color: Theme.darkGray3
                 border.width: 6
                 color: Theme.darkGray
@@ -120,6 +125,7 @@ Popup {
                                 height: 24
                                 source: "images/gear.svg"
                                 visible: false
+                                width: root.narrow ? 0 : implicitWidth
                             }
                             ColorOverlay {
                                 anchors.fill: handleImage
@@ -130,8 +136,11 @@ Popup {
                             Text {
                                 anchors.left: handleImage.right
                                 anchors.leftMargin: 8
+                                anchors.right: parent.right
+                                anchors.rightMargin: 6
                                 anchors.verticalCenter: parent.verticalCenter
                                 color: Theme.white
+                                elide: Text.ElideRight
                                 font.bold: parent.ListView.isCurrentItem
                                 text: label
                             }
@@ -248,7 +257,7 @@ Popup {
 
                     Layout.fillHeight: true
                     Layout.fillWidth: true
-                    Layout.leftMargin: 20
+                    Layout.leftMargin: root.narrow ? 8 : 20
 
                     Component.onCompleted: {
                         let activateBuilder = index => function () {

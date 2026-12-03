@@ -78,6 +78,9 @@ Item {
                 font.pixelSize: Style.textTitle
                 font.capitalization: Font.AllUppercase
                 font.weight: Style.weightBold
+                width: Math.max(40, parent.width - 2 * Style.spaceLg - (root.dvsOn ? 60 : 0))
+                fontSizeMode: Text.HorizontalFit
+                minimumPixelSize: 9
                 text: root.dvsOn ? qsTr("DVS ACTIVADO") : qsTr("DVS APAGADO")
             }
             Row {

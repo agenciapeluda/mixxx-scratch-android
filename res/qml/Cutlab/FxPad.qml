@@ -507,6 +507,10 @@ Item {
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
+                        width: shot.width - 8
+                        horizontalAlignment: Text.AlignHCenter
+                        fontSizeMode: Text.HorizontalFit
+                        minimumPixelSize: 7
                         color: Style.text
                         font.family: Style.font
                         font.pixelSize: Math.max(10, Math.round(14 * root.u))
@@ -516,6 +520,10 @@ Item {
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
+                        width: shot.width - 8
+                        horizontalAlignment: Text.AlignHCenter
+                        fontSizeMode: Text.HorizontalFit
+                        minimumPixelSize: 6
                         visible: !root.narrow
                         color: Style.textSecondary
                         font.family: Style.mono
@@ -707,6 +715,8 @@ Item {
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.margins: Math.round(14 * root.u)
+            width: parent.width - 2 * Math.round(14 * root.u)
+            elide: Text.ElideRight
             color: Style.deckLight(root.group)
             font.family: Style.mono
             font.pixelSize: Math.max(9, Math.round(12 * root.u))

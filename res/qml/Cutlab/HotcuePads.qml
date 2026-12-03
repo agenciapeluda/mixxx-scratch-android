@@ -364,6 +364,10 @@ Item {
                     }
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
+                        width: parent.width
+                        horizontalAlignment: Text.AlignHCenter
+                        fontSizeMode: Text.HorizontalFit
+                        minimumPixelSize: 8
                         color: Style.white
                         font.family: Style.font
                         font.pixelSize: Math.max(11, root.swatch * 0.3)

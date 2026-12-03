@@ -104,6 +104,8 @@ Item {
         font.family: Style.font
         font.pixelSize: Style.textLabel
         font.weight: Style.weightMedium
+        width: Math.min(implicitWidth, root.width)
+        elide: Text.ElideRight
         text: root.label
         visible: root.label !== ""
     }
