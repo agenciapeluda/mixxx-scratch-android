@@ -90,6 +90,18 @@ public class MainActivity extends QtActivityBase {
         if (getResources().getConfiguration().smallestScreenWidthDp < 600) {
             setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE);
         }
+        // Cutlab 1.33.8: sideways, Android opened the keyboard full screen (a
+        // white box with "Listo") and it covered the whole app while typing a
+        // search. Qt asks the keyboard for no full screen when this variable
+        // is set (read by QtEditText each time a text field gets the
+        // keyboard), so the keyboard takes only its part of the screen and
+        // the app stays visible above it, like Spotify or Chrome. It is set
+        // before Qt starts, for every text field of the app.
+        try {
+            android.system.Os.setenv("QT_ANDROID_NO_FULLSCREEN_KEYBOARD", "1", true);
+        } catch (android.system.ErrnoException e) {
+            android.util.Log.w("Cutlab", "could not ask for a keyboard without full screen", e);
+        }
         super.onCreate(savedInstanceState);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
