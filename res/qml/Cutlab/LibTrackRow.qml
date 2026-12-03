@@ -520,6 +520,7 @@ Rectangle {
                 // 1.33.12 (grid): A / B with the 2 px border of their deck
                 lit: root.grid && !!modelData.group
                 litColor: modelData.group ? Style.deckColor(modelData.group) : Style.neutral
+                litTextColor: Style.white  // 1.33.21: white label, as in the prototype (AI-generated, Claude)
                 textColor: modelData.group || !root.grid ? Style.white : Style.text
                 onClicked: {
                     switch (modelData.key) {

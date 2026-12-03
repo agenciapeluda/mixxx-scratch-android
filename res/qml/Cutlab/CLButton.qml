@@ -11,6 +11,8 @@ Item {
     property bool highlighted: false
     property bool lit: false
     property color litColor: Style.neutral
+    // 1.33.21: the label when lit (the lit color unless said) (AI-generated, Claude)
+    property color litTextColor: litColor
     property color fillColor: Style.button
     // [AI-generated text, Claude (Anthropic) — start]
     // 1.33.12: the border when not lit (the prototype changes it for PLAY
@@ -66,7 +68,7 @@ Item {
             id: label
 
             anchors.verticalCenter: parent.verticalCenter
-            color: root.lit && !root.highlighted ? root.litColor : root.textColor
+            color: root.lit && !root.highlighted ? root.litTextColor : root.textColor
             font.family: Style.font
             // Never wider than the button: a long label shrinks to fit
             // instead of spilling over its neighbours

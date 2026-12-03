@@ -73,7 +73,7 @@ Category {
         stemOpacityInput.value = Mixxx.Config.waveformStemOpacity;
         stemOutlineOpacityInput.value = Mixxx.Config.waveformStemOutlineOpacity;
         stemReorderInput.selected = Mixxx.Config.waveformStemReorderOnChange ? "on" : "off";
-        stemDisplayModeInput.selected = Mixxx.Config.waveformStemSplitTracks ? "stacked" : "overlap";
+        stemDisplayModeInput.selected = Mixxx.Config.waveformStemSplitTracks ? "Apilados" : "Encimados";
         cachingInput.selected = Mixxx.Config.waveformCachingEnabled ? "on" : "off";
         generateWithAnalysisInput.selected = Mixxx.Config.waveformGenerationWithAnalysisEnabled ? "on" : "off";
         root.dirty = false;
@@ -104,7 +104,7 @@ Category {
         stemOpacityInput.value = 0.75;
         stemOutlineOpacityInput.value = 0.15;
         stemReorderInput.selected = "on";
-        stemDisplayModeInput.selected = "overlap";
+        stemDisplayModeInput.selected = "Encimados";
         cachingInput.selected = "on";
         generateWithAnalysisInput.selected = "off";
         root.dirty = true;
@@ -133,7 +133,7 @@ Category {
         Mixxx.Config.waveformStemOpacity = stemOpacityInput.value;
         Mixxx.Config.waveformStemOutlineOpacity = stemOutlineOpacityInput.value;
         Mixxx.Config.waveformStemReorderOnChange = stemReorderInput.selected === "on";
-        Mixxx.Config.waveformStemSplitTracks = stemDisplayModeInput.selected === "stacked";
+        Mixxx.Config.waveformStemSplitTracks = stemDisplayModeInput.selected === "Apilados";
         Mixxx.Config.waveformCachingEnabled = cachingInput.selected === "on";
         Mixxx.Config.waveformGenerationWithAnalysisEnabled = generateWithAnalysisInput.selected === "on";
         root.load();
@@ -381,7 +381,7 @@ Category {
                 RatioChoice {
                     id: stemDisplayModeInput
 
-                    options: ["overlap", "stacked"]
+                    options: ["Encimados", "Apilados"]  // 1.33.21: the words of the prototype (AI-generated, Claude)
 
                     onSelectedChanged: root.markDirty()
                 }
