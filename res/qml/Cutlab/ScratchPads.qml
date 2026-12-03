@@ -29,7 +29,11 @@ Item {
     }
 
     readonly property bool hasStems: !!root.engine && root.engine.hasStems
-    readonly property real cellWidth: (width - 4 * spacing) / 5
+    // Cutlab 1.33.12: the 4 columns of the prototype. Top: the beats in 4
+    // half keys over pads 1-2 and SCRATCHEAR <stem> over pads 3-4; below,
+    // the 4 slots.
+    readonly property real cellWidth: (width - 3 * spacing) / 4
+    readonly property real halfWidth: (cellWidth - spacing) / 2
     readonly property real rowHeight: (height - spacing) / 2
 
     Item {
@@ -46,9 +50,9 @@ Item {
                 required property int modelData
                 required property int index
 
-                x: index * (root.cellWidth + root.spacing)
+                x: Math.floor(index / 2) * (root.cellWidth + root.spacing) + (index % 2) * (root.halfWidth + root.spacing)
                 y: 0
-                width: root.cellWidth
+                width: root.halfWidth
                 height: root.rowHeight
                 large: true
                 text: String(modelData)
@@ -62,12 +66,14 @@ Item {
         Pad {
             id: stemKey
 
-            x: 4 * (root.cellWidth + root.spacing)
+            x: 2 * (root.cellWidth + root.spacing)
             y: 0
-            width: root.cellWidth
-            height: root.height
+            width: 2 * root.cellWidth + root.spacing
+            height: root.rowHeight
             large: true
+            tag: qsTr("Scratchear")
             text: (root.engine ? root.engine.stemName(root.engine.scratchStem || root.engine.stem) : "VOICE") + " ▾"
+            padColor: Style.deckColor(root.group)
             dimmed: !pads.enabled
             onClicked: stemMenu.popup(stemKey, 0, stemKey.height)
         }
@@ -102,7 +108,7 @@ Item {
                 height: root.rowHeight
                 tag: String(index + 1)
                 large: true
-                text: pad.slot ? (pad.slot.b === 1 ? qsTr("1 tiempo") : qsTr("%1 tiempos").arg(pad.slot.b)) : ""
+                text: pad.slot ? (pad.slot.b === 1 ? qsTr("1 tiempo") : qsTr("%1 tiempos").arg(pad.slot.b)) : "+"
                 detail: pad.slotState === 2 && root.engine.beatPending ? qsTr("cargando…") : ""
                 padColor: pad.slotState > 0 ? Style.deckColor(root.group) : "transparent"
                 active: pad.slotState === 2 && root.blink

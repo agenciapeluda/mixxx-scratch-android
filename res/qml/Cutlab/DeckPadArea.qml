@@ -50,25 +50,28 @@ Item {
         y: root.split ? root.height - height : 0
         height: root.compact ? 26 : (root.split ? (root.height - root.gap) / 2 : root.height)
         radius: Style.radiusControl
-        color: pickerMouse.pressed ? Style.buttonPressed : Style.raised
+        color: pickerMouse.pressed ? Style.buttonPressed : (root.split ? Style.button : Style.raised)
+        // Cutlab 1.33.12 (grid): a button like the others, as in the prototype
+        border.width: root.split ? 1 : 0
+        border.color: Style.buttonBorder
 
         // Sideways, like upright: a box with the current mode; a tap goes
         // to the next one
         Column {
             anchors.centerIn: parent
             width: picker.width - 8
-            spacing: root.gutter > 0 ? root.gutter : Style.padGap
+            spacing: root.split ? 5 : (root.gutter > 0 ? root.gutter : Style.padGap)
             visible: !root.compact
 
             Text {
                 width: parent.width
-                height: 18
+                height: root.split ? 11 : 18
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
                 color: Style.text
                 font.family: Style.font
-                font.pixelSize: Style.textSmall
-                font.weight: Style.weightMedium
+                font.pixelSize: root.split ? 9 : Style.textSmall
+                font.weight: root.split ? Font.Bold : Style.weightMedium
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 7
                 elide: Text.ElideNone
@@ -77,7 +80,8 @@ Item {
             // Where the mode is in the cycle
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 4
+                // 1.33.12 (grid): .modebtn of the prototype: 3 px dots, 2 apart
+                spacing: root.split ? 2 : 4
 
                 Repeater {
                     model: root.order.length
@@ -85,11 +89,12 @@ Item {
                     Rectangle {
                         required property int index
 
-                        width: 5
-                        height: 5
-                        radius: 2.5
-                        color: root.order[index] === root.mode ? Style.text : Style.textDim
-                        opacity: root.order[index] === root.mode ? 1 : 0.5
+                        width: root.split ? 3 : 5
+                        height: width
+                        radius: width / 2
+                        // Cutlab 1.33.12: the current one in the color of the deck
+                        color: root.order[index] === root.mode ? (root.split ? Style.deckColor(root.group) : Style.text) : (root.split ? "#4a4c60" : Style.textDim)
+                        opacity: root.order[index] === root.mode || root.split ? 1 : 0.5
                     }
                 }
             }

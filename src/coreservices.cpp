@@ -562,8 +562,11 @@ void CoreServices::initialize(QApplication* pApp) {
     FontUtils::initializeFonts(resourcePath); // takes a long time
 #if defined(Q_OS_ANDROID)
     {
-        // Cutlab: Inter Tight is the UI font of the touch interface
-        QFont appFont(QStringLiteral("Inter Tight"));
+        // Cutlab: the UI font of the touch interface
+        // [AI-generated text, Claude (Anthropic) — start]
+        // 1.33.12: Roboto, as in the prototype of the redesign
+        // [AI-generated text, Claude (Anthropic) — end]
+        QFont appFont(QStringLiteral("Roboto"));
         appFont.setStyleStrategy(QFont::PreferAntialias);
         QApplication::setFont(appFont);
     }

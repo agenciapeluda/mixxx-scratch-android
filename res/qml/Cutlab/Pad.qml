@@ -27,19 +27,27 @@ Rectangle {
     // blocky on the loop pads)
     radius: Style.radiusControl
     antialiasing: true
-    color: active ? Qt.darker(padColor.a > 0 ? padColor : Style.neutral, 1.6) : (touch.pressed ? Style.buttonPressed : "#1f1e36")
-    border.color: active ? (padColor.a > 0 ? padColor : Style.neutral) : "#34344e"
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.12: the .btn of the prototype: #171828, border #262842,
+    // radius 9. On = the color at 0.67 with a 2 px border and white text;
+    // pressed = brighter and a little smaller.
+    readonly property color onColor: padColor.a > 0 ? padColor : Style.neutral
+    color: active ? Qt.rgba(onColor.r, onColor.g, onColor.b, 0.67) : (touch.pressed ? Style.buttonPressed : Style.button)
+    border.color: active ? onColor : Style.buttonBorder
     border.width: active ? 2 : 1
+    scale: touch.pressed ? 0.96 : 1
+    // [AI-generated text, Claude (Anthropic) — end]
 
     Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
-        anchors.leftMargin: root.radius * 0.6
-        anchors.rightMargin: root.radius * 0.6
-        anchors.bottomMargin: Style.spaceXs
-        height: 4
-        radius: 2
+        // the ready bar of the prototype: 5 high, 8 in from each side, 5 up
+        anchors.leftMargin: 8
+        anchors.rightMargin: 8
+        anchors.bottomMargin: 5
+        height: 5
+        radius: 0
         color: root.padColor
         visible: root.padColor.a > 0 && !root.active
     }
@@ -59,7 +67,7 @@ Rectangle {
     Text {
         anchors.centerIn: parent
         width: parent.width - 12
-        color: root.dimmed ? Style.textDim : Style.text
+        color: root.active ? "#ffffff" : (root.dimmed ? Style.textDim : Style.text)
         elide: Text.ElideRight
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
@@ -69,7 +77,9 @@ Rectangle {
         fontSizeMode: Text.HorizontalFit
         minimumPixelSize: 10
         font.family: Style.font
-        font.pixelSize: root.large ? Math.max(Style.textBody, Math.min(Style.textDisplay, root.height * 0.3, root.width * 0.2)) : Math.max(11, Math.min(18, root.height * 0.18, root.width * 0.18))
+        // 1.33.12: the 13-15 px of the pads of the prototype (shrinks to fit)
+        font.pixelSize: root.large ? 15 : (root.text.length > 7 ? 11 : 14)
+        font.letterSpacing: font.pixelSize * 0.02
         font.capitalization: Font.AllUppercase
         font.weight: Style.weightMedium
         text: root.keepCase ? root.text : root.text.toUpperCase()

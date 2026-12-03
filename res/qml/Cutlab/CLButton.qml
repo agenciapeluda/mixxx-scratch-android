@@ -12,6 +12,11 @@ Item {
     property bool lit: false
     property color litColor: Style.neutral
     property color fillColor: Style.button
+    // [AI-generated text, Claude (Anthropic) — start]
+    // 1.33.12: the border when not lit (the prototype changes it for PLAY
+    // sounding and SYNC on)
+    property color borderColor: Style.buttonBorder
+    // [AI-generated text, Claude (Anthropic) — end]
     property color textColor: Style.text
     property real radius: Style.radiusControl
     property bool bordered: true
@@ -30,6 +35,8 @@ Item {
     implicitHeight: 44
     implicitWidth: Math.max(44, label.implicitWidth + 24)
     opacity: enabled ? 1 : 0.4
+    // Cutlab 1.33.12: pressed as in the prototype (a little smaller)
+    scale: touch.pressed ? 0.96 : 1
 
     Rectangle {
         id: background
@@ -38,7 +45,7 @@ Item {
         radius: root.round ? Math.min(width, height) / 2 : Math.min(root.radius, Math.min(width, height) * 0.22)
         color: root.highlighted ? (root.litColor === Style.neutral ? Style.neutralDark : root.litColor) : (touch.pressed ? Style.buttonPressed : root.fillColor)
         border.width: root.lit && root.litBorder ? 2 : (root.bordered ? 1 : 0)
-        border.color: root.lit && root.litBorder ? root.litColor : Style.buttonBorder
+        border.color: root.lit && root.litBorder ? root.litColor : root.borderColor
     }
 
     Row {
@@ -68,6 +75,8 @@ Item {
             font.pixelSize: root.fontSize
             font.weight: root.fontWeight
             font.capitalization: Font.AllUppercase
+            // .btn of the prototype: letter-spacing .02em
+            font.letterSpacing: root.fontSize * 0.02
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: 7
             text: root.text

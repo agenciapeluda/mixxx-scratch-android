@@ -11,6 +11,15 @@ Rectangle {
 
     required property string group
     property bool mirrored: false
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.12 (grid): the first row of the footer of the prototype.
+    // BPM over the side column + pad 1, key over time on pad 2, the loop on
+    // pads 3-4. The sizes come from the grid (side, pad, gutter in dp).
+    property bool grid: false
+    property real gridSide: 48
+    property real gridPad: 77
+    property real gridGap: 7
+    // [AI-generated text, Claude (Anthropic) — end]
 
     readonly property bool loaded: trackLoaded.value > 0
     // Read by the timer
@@ -23,7 +32,9 @@ Rectangle {
     readonly property real u: Math.max(0.6, Math.min(1.5, height / 70, width / 360))
 
     radius: Style.radiusControl
-    color: Style.raised
+    color: root.grid ? "#15162a" : Style.raised
+    border.width: root.grid ? 1 : 0
+    border.color: "#26284a"
 
     function read() {
         root.bpmNow = bpm.value;
@@ -143,12 +154,12 @@ Rectangle {
     // Cutlab 1.33.6: three zones that use the whole strip: BPM (big) on the
     // deck's outer side, key over time in the middle, the loop at the inner
     // side. Deck B is mirrored.
-    readonly property real pad: Math.round(12 * root.u)
+    readonly property real pad: root.grid ? 0 : Math.round(12 * root.u)
     // Upright, each deck has about half the width: the tempo takes less, the
     // key and time a little more, so the loop arrows get room
     readonly property bool narrow: root.width < 340
-    readonly property real bpmW: Math.round((root.width - 2 * pad) * (root.narrow ? 0.36 : 0.38))
-    readonly property real midW: Math.round((root.width - 2 * pad) * (root.narrow ? 0.26 : 0.22))
+    readonly property real bpmW: root.grid ? root.gridSide + root.gridGap + root.gridPad : Math.round((root.width - 2 * pad) * (root.narrow ? 0.36 : 0.38))
+    readonly property real midW: root.grid ? root.gridPad + root.gridGap : Math.round((root.width - 2 * pad) * (root.narrow ? 0.26 : 0.22))
     readonly property real loopW: root.width - 2 * pad - bpmW - midW
 
     // The tempo back to the track's own, a little at a time (tap "orig.")
@@ -168,12 +179,16 @@ Rectangle {
         easing.type: Easing.InOutQuad
     }
 
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.12 (grid): sizes of the prototype footer: BPM 22, "BPM" 9,
+    // orig. 9 in the deck color, key 11, time 16
+    // [AI-generated text, Claude (Anthropic) — end]
     // BPM now, big; below it the track's own and the pitch (tap: back to orig.)
     Column {
         id: bpmCol
 
-        x: root.mirrored ? root.width - root.pad - root.bpmW : root.pad
-        width: root.bpmW
+        x: root.mirrored ? root.width - root.pad - root.bpmW : root.pad + (root.grid ? 10 : 0)
+        width: root.bpmW - (root.grid ? 10 : 0)
         anchors.verticalCenter: parent.verticalCenter
         spacing: Math.round(2 * root.u)
 
@@ -188,7 +203,7 @@ Rectangle {
 
                 color: Style.text
                 font.family: Style.mono
-                font.pixelSize: Math.round(36 * root.u)
+                font.pixelSize: root.grid ? 22 : Math.round(36 * root.u)
                 font.weight: Style.weightBold
                 text: root.loaded && root.bpmNow > 0 ? root.bpmNow.toFixed(1) : "--"
             }
@@ -196,7 +211,7 @@ Rectangle {
                 anchors.baseline: bpmText.baseline
                 color: Style.textDim
                 font.family: Style.font
-                font.pixelSize: Math.round(12 * root.u)
+                font.pixelSize: root.grid ? 9 : Math.round(12 * root.u)
                 font.weight: Style.weightStrong
                 text: "BPM"
             }
@@ -206,9 +221,9 @@ Rectangle {
 
             anchors.left: root.mirrored ? undefined : parent.left
             anchors.right: root.mirrored ? parent.right : undefined
-            color: Math.abs(root.pitch) >= 0.05 ? Style.deckColor(root.group) : Style.textSecondary
+            color: root.grid || Math.abs(root.pitch) >= 0.05 ? Style.deckColor(root.group) : Style.textSecondary
             font.family: Style.mono
-            font.pixelSize: Math.round(13 * root.u)
+            font.pixelSize: root.grid ? 9 : Math.round(13 * root.u)
             font.weight: Style.weightStrong
             text: root.loaded && root.bpmFile > 0
                 ? qsTr("orig. %1 · %2%3%").arg(root.bpmFile.toFixed(1)).arg(root.pitch >= 0 ? "+" : "").arg(root.pitch.toFixed(1))
@@ -244,7 +259,7 @@ Rectangle {
             horizontalAlignment: Text.AlignHCenter
             color: Style.keyColor(midCol.keyText)
             font.family: Style.font
-            font.pixelSize: Math.round(26 * root.u)
+            font.pixelSize: root.grid ? 11 : Math.round(26 * root.u)
             font.weight: Style.weightBold
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: 10
@@ -262,7 +277,7 @@ Rectangle {
             horizontalAlignment: Text.AlignHCenter
             color: endOfTrack.value > 0 ? Style.danger : Style.text
             font.family: Style.mono
-            font.pixelSize: Math.round(20 * root.u)
+            font.pixelSize: root.grid ? 16 : Math.round(20 * root.u)
             font.weight: Style.weightBold
             fontSizeMode: Text.HorizontalFit
             minimumPixelSize: 10

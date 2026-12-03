@@ -116,16 +116,21 @@ Item {
         readonly property real ringWidth: Math.max(10, width * 0.11)
         readonly property real progressWidth: Math.max(2, width * 0.016)
 
-        // The ring you scratch
+        // [AI-generated text, Claude (Anthropic) — start]
+        // Cutlab 1.33.12: the dial of the prototype, to the letter: #14151f
+        // ring (a 2 px red edge when the track is ending), a 3 px progress
+        // arc in the deck color, the #f2f2f5 face; inside, one centered
+        // column (2 apart): the key chip (amber #e7a23c with dark text when
+        // shifted, grey #b9bccb with white text when not), the BPM in black
+        // 900 at 19 % of the dial with the decimal at 45 %, "orig." 7 px
+        // #6d6f7c and the time in 900 at 8 % of the dial.
         Rectangle {
             anchors.fill: parent
             radius: width / 2
-            color: "#1d1c26"
-            border.color: "#34333f"
-            border.width: 1
+            color: "#14151f"
+            border.color: Style.danger
+            border.width: root.warning ? 2 : 0
         }
-
-        // The play position: a thin line on the outer edge of the ring
         Shape {
             anchors.fill: parent
             preferredRendererType: Shape.CurveRenderer
@@ -134,21 +139,19 @@ Item {
             ShapePath {
                 capStyle: ShapePath.RoundCap
                 fillColor: "transparent"
-                strokeColor: root.warning ? Style.danger : Style.deckColor(root.group)
-                strokeWidth: dial.progressWidth
+                strokeColor: Style.deckColor(root.group)
+                strokeWidth: 3
 
                 PathAngleArc {
                     centerX: dial.width / 2
                     centerY: dial.height / 2
-                    radiusX: dial.width / 2 - dial.progressWidth
+                    radiusX: dial.width / 2 - 3.5
                     radiusY: radiusX
                     startAngle: -90
                     sweepAngle: 360 * root.ringPosition
                 }
             }
         }
-
-        // The face
         Rectangle {
             id: face
 
@@ -156,98 +159,101 @@ Item {
             width: parent.width - 2 * dial.ringWidth
             height: width
             radius: width / 2
-            color: "#f4f4f6"
+            color: "#f2f2f5"
             enabled: false
 
-            readonly property real unit: face.height / 100
+            Column {
+                anchors.centerIn: parent
+                spacing: 2
 
-            // Key, on top
-            Rectangle {
-                readonly property string keyText: root.loaded && Mixxx.KeyUtils.keyIsValid(keyControl.value) ? Mixxx.KeyUtils.keyToString(keyControl.value) + (Math.round(shiftControl.value) !== 0 ? " " + (shiftControl.value > 0 ? "+" : "−") + Math.abs(Math.round(shiftControl.value)) : "") : ""
+                Rectangle {
+                    id: keyChip
 
-                anchors.horizontalCenter: parent.horizontalCenter
-                y: Math.round(face.unit * 17)
-                visible: keyText !== ""
-                width: keyLabel.implicitWidth + face.unit * 9
-                height: Math.round(face.unit * 12)
-                radius: height / 2
-                color: Style.keyColor(keyText)
+                    readonly property int shift: Math.round(shiftControl.value)
+                    readonly property string keyText: root.loaded && Mixxx.KeyUtils.keyIsValid(keyControl.value) ? Mixxx.KeyUtils.keyToString(keyControl.value) + (shift !== 0 ? " " + (shift > 0 ? "+" : "−") + Math.abs(shift) : "") : ""
 
-                Text {
-                    id: keyLabel
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    visible: keyText !== ""
+                    width: Math.max(22, keyLabel.implicitWidth + 12)
+                    height: 15
+                    radius: 8
+                    color: shift !== 0 ? "#e7a23c" : "#b9bccb"
 
-                    anchors.centerIn: parent
-                    color: Style.white
-                    font.family: Style.font
-                    font.pixelSize: Math.max(8, Math.round(face.unit * 7.5))
-                    font.weight: Style.weightBold
-                    text: parent.keyText
+                    Text {
+                        id: keyLabel
+
+                        anchors.centerIn: parent
+                        color: keyChip.shift !== 0 ? "#2a1a05" : "#ffffff"
+                        font.family: Style.font
+                        font.pixelSize: 10
+                        font.weight: Font.Bold
+                        text: keyChip.keyText
+                    }
                 }
-            }
+                Row {
+                    id: tempo
 
-            // Tempo as it plays, big, in the middle; fixed width digits so
-            // it never jumps
-            Row {
-                id: tempo
+                    anchors.horizontalCenter: parent.horizontalCenter
 
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.verticalCenterOffset: -face.unit * 3
+                    Text {
+                        id: bpmWhole
 
-                Text {
-                    id: bpmWhole
-
-                    color: "#0c0c0d"
-                    font.family: Style.font
-                    font.features: {"tnum": 1}
-                    font.pixelSize: Math.max(18, Math.round(face.unit * 27))
-                    font.weight: Style.weightBold
-                    text: root.bpmNow > 0 ? Math.floor(root.bpmNow).toString() : "--"
+                        color: "#111111"
+                        font.family: Style.font
+                        font.pixelSize: Math.round(dial.width * 0.19)
+                        font.weight: Font.Black
+                        font.letterSpacing: -font.pixelSize * 0.02
+                        text: root.bpmNow > 0 ? Math.floor(root.bpmNow).toString() : "--"
+                    }
+                    Text {
+                        anchors.baseline: bpmWhole.baseline
+                        color: "#111111"
+                        font.family: Style.font
+                        font.pixelSize: Math.round(dial.width * 0.19 * 0.45)
+                        font.weight: Font.Black
+                        text: root.bpmNow > 0 ? "." + Math.floor((root.bpmNow * 10) % 10) : ""
+                    }
                 }
                 Text {
-                    anchors.baseline: bpmWhole.baseline
-                    color: "#0c0c0d"
+                    id: origText
+
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    color: "#6d6f7c"
                     font.family: Style.font
-                    font.features: {"tnum": 1}
-                    font.pixelSize: Math.max(11, Math.round(face.unit * 14))
-                    font.weight: Style.weightBold
-                    text: root.bpmNow > 0 ? "." + Math.floor((root.bpmNow * 10) % 10) : ""
+                    font.pixelSize: 7
+                    text: root.loaded && fileBpm.value > 0
+                        ? qsTr("orig. %1 · %2%3%").arg(fileBpm.value.toFixed(1)).arg(root.pitch >= 0 ? "+" : "").arg(root.pitch.toFixed(1))
+                        : ""
                 }
-            }
-            // The track's own tempo and the pitch
-            Text {
-                id: origText
+                Text {
+                    id: timeLeft
 
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.top: tempo.bottom
-                anchors.topMargin: face.unit * 1
-                // 1.33.3: not over the time when the dial is small
-                visible: y + height + 2 <= timeLeft.y
-                color: Math.abs(root.pitch) >= 0.05 ? "#4a43d6" : "#6a6a70"
-                font.family: Style.font
-                font.features: {"tnum": 1}
-                font.pixelSize: Math.max(8, Math.round(face.unit * 5.5))
-                font.weight: Style.weightMedium
-                text: root.loaded && fileBpm.value > 0
-                    ? qsTr("orig. %1 · %2%3%").arg(fileBpm.value.toFixed(1)).arg(root.pitch >= 0 ? "+" : "").arg(root.pitch.toFixed(1))
-                    : ""
-            }
-
-            // Time left, at the bottom
-            Text {
-                id: timeLeft
-
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.bottom: parent.bottom
-                anchors.bottomMargin: Math.round(face.unit * 11)
-                color: root.warning ? Style.danger : "#1c1c1e"
-                font.family: Style.font
-                font.features: {"tnum": 1}
-                font.pixelSize: Math.max(10, Math.round(face.unit * 11))
-                font.weight: Style.weightBold
-                text: root.loaded ? root.clock(root.remaining) : ""
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    color: root.warning ? Style.danger : "#111111"
+                    font.family: Style.font
+                    font.pixelSize: Math.round(dial.width * 0.08)
+                    font.weight: Font.Black
+                    text: root.loaded ? root.clock(root.remaining) : ""
+                }
             }
         }
+        // The DROP EN pill of the prototype, on the lower edge of the face
+        DropCountdown {
+            x: (dial.width - width) / 2
+            y: dial.height - dial.ringWidth - 8
+            z: 2
+            implicitHeight: 16
+            width: 62
+            bars: root.trackSections ? root.trackSections.barsToDrop : -1
+            beat: dialBeat.value > 0
+        }
+        Mixxx.ControlProxy {
+            id: dialBeat
+
+            group: root.group
+            key: "beat_active"
+        }
+        // [AI-generated text, Claude (Anthropic) — end]
 
         DeckComponent.TouchSpinny {
             id: spinny
@@ -265,12 +271,13 @@ Item {
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: (dial.ringWidth - height) / 2
-                    width: Math.max(7, dial.ringWidth * 0.5)
+                    // 1.33.12: the r 4 dot of the prototype, 1.5 deck border
+                    width: 8
                     height: width
                     radius: width / 2
                     antialiasing: true
                     color: Style.white
-                    border.width: Math.max(1, width * 0.18)
+                    border.width: 1.5
                     border.color: Style.deckColor(root.group)
                 }
             }

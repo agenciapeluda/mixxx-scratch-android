@@ -97,7 +97,8 @@ Rectangle {
 
             Image {
                 anchors.centerIn: parent
-                width: Math.min(parent.width, parent.height) * 0.84
+                // 1.33.12 (grid): the 36 dp logo of the prototype
+                width: root.grid ? root.gu(36) : Math.min(parent.width, parent.height) * 0.84
                 height: width
                 scale: markMouse.pressed ? 0.92 : 1
                 source: root.recording ? "icons/cutlab_mark_rec.svg" : "icons/cutlab_mark.svg"
@@ -223,6 +224,7 @@ Rectangle {
                     height: parent.height
                     group: deckStage.modelData
                     mirrored: deckStage.mirrored
+                    proto: root.grid
                 }
                 // [AI-generated text, Claude (Anthropic) — start]
                 // Grid, horizontal view: the waveform behind the dial,
@@ -310,6 +312,39 @@ Rectangle {
             }
         }
 
+        // [AI-generated text, Claude (Anthropic) — start]
+        // Cutlab 1.33.12 (grid): the deck chip of the prototype, A at the
+        // top left of the waves and B at the top right, over the dial (and
+        // its blur). Hidden on the side whose panel is open.
+        Repeater {
+            model: ["[Channel1]", "[Channel2]"]
+
+            Rectangle {
+                required property string modelData
+                required property int index
+
+                visible: root.grid && root.waveMode !== "vertical" && !(index === 0 ? root.tools1 : root.tools2)
+                x: index === 0 ? waves.x + root.gu(7) : waves.x + waves.width - root.gu(7) - width
+                y: root.gu(7)
+                z: 3
+                width: root.gu(22)
+                height: root.gu(18)
+                radius: root.gu(5)
+                color: index === 0 ? "#8f84f5" : "#45bfd4"
+                opacity: 0.75
+
+                Text {
+                    anchors.centerIn: parent
+                    color: "#1a1640"
+                    font.family: Style.font
+                    font.pixelSize: 11
+                    font.weight: Font.ExtraBold
+                    text: Style.deckLetter(parent.modelData)
+                }
+            }
+        }
+        // [AI-generated text, Claude (Anthropic) — end]
+
         // ----- The stage: the waveforms -----
         Item {
             id: waves
@@ -334,6 +369,8 @@ Rectangle {
                     sections1: root.sections1
                     sections2: root.sections2
                     showDvs: root.extended
+                    // 1.33.12: on the grid the deck chips sit over the dials
+                    deckChips: !root.grid
                 }
             }
 
@@ -459,7 +496,8 @@ Rectangle {
                 group: "[Master]"
                 key: "crossfader"
                 ticks: 7
-                handleThickness: Math.min(height * 0.95, 40)
+                proto: root.grid
+                handleThickness: root.grid ? height : Math.min(height * 0.95, 40)
             }
         }
 
@@ -504,14 +542,40 @@ Rectangle {
                     onToolsRequested: root.host.toggleTools(deckControls.modelData)
                 }
                 DeckInfoStrip {
+                    id: infoStrip
+
                     anchors.top: deckRow.bottom
                     anchors.topMargin: root.gap
-                    anchors.bottom: parent.bottom
+                    // [AI-generated text, Claude (Anthropic) — start]
+                    // Cutlab 1.33.12 (grid): two rows as in the prototype,
+                    // the info on top and the controls below
+                    height: root.grid ? root.gu(44) : parent.height - deckRow.height - root.gap
+                    radius: root.grid ? root.gu(9) : Style.radiusControl
+                    grid: root.grid
+                    gridSide: root.gu(48)
+                    gridPad: root.gu(77)
+                    gridGap: root.gap
+                    // [AI-generated text, Claude (Anthropic) — end]
                     width: parent.width
                     visible: root.padsHidden
                     group: deckControls.modelData
                     mirrored: deckControls.mirrored
                 }
+                // [AI-generated text, Claude (Anthropic) — start]
+                GridFooterControls {
+                    visible: root.grid && root.padsHidden
+                    anchors.top: infoStrip.bottom
+                    anchors.topMargin: root.gap
+                    width: parent.width
+                    height: root.gu(44)
+                    side: root.gu(48)
+                    pad: root.gu(77)
+                    gap: root.gap
+                    radius: root.gu(9)
+                    group: deckControls.modelData
+                    mirrored: deckControls.mirrored
+                }
+                // [AI-generated text, Claude (Anthropic) — end]
                 DeckPadArea {
                     visible: !root.padsHidden
                     anchors.top: deckRow.bottom

@@ -24,6 +24,9 @@ Item {
     readonly property var deckPlayer: Mixxx.PlayerManager.getPlayer(group)
     readonly property var currentTrack: deckPlayer ? deckPlayer.currentTrack : null
     readonly property bool loaded: trackLoaded.value > 0
+    // Cutlab 1.33.12: the type of the prototype on the grid (t-artist 10 px
+    // #9a9cb0, t-title 13 px #f1f1f6, t-key 10 px 500 #d8dc5a, t-time 13 px)
+    readonly property bool grid: root.coverSize > 0
 
     signal browseRequested
 
@@ -138,11 +141,11 @@ Item {
             anchors.left: parent.left
             anchors.right: keyText.left
             anchors.rightMargin: Style.spaceSm
-            y: parent.height * 0.08
-            color: Style.textSecondary
+            y: root.grid ? root.gutter - 1 : parent.height * 0.08
+            color: root.grid ? "#9a9cb0" : Style.textSecondary
             elide: Text.ElideRight
             font.family: Style.font
-            font.pixelSize: Math.max(10, Math.round(root.height * 0.17))
+            font.pixelSize: root.grid ? 10 : Math.max(10, Math.round(root.height * 0.17))
             text: root.loaded && root.currentTrack ? root.currentTrack.artist : ""
         }
         Text {
@@ -154,10 +157,10 @@ Item {
             anchors.right: dropBadge.visible ? dropBadge.left : timeText.left
             anchors.rightMargin: Style.spaceSm
             anchors.top: artist.bottom
-            color: Style.text
+            color: root.grid ? "#f1f1f6" : Style.text
             elide: Text.ElideRight
             font.family: Style.font
-            font.pixelSize: Math.max(12, Math.round(root.height * 0.22))
+            font.pixelSize: root.grid ? 13 : Math.max(12, Math.round(root.height * 0.22))
             text: root.loaded && root.currentTrack ? root.currentTrack.title : qsTr("Tap to load a track")
             opacity: root.loaded ? 1 : 0.5
         }
@@ -168,7 +171,7 @@ Item {
             anchors.baseline: artist.baseline
             width: Math.min(implicitWidth, parent.width * 0.34)
             elide: Text.ElideRight
-            color: Style.keyColor(text.replace("♪ ", "").split(" ")[0])
+            color: root.grid ? "#d8dc5a" : Style.keyColor(text.replace("♪ ", "").split(" ")[0])
             font.family: Style.font
             font.pixelSize: artist.font.pixelSize
             font.weight: Style.weightMedium
@@ -231,8 +234,12 @@ Item {
         DropCountdown {
             id: dropBadge
 
-            anchors.right: timeText.left
-            anchors.rightMargin: Style.spaceSm
+            // [AI-generated text, Claude (Anthropic) — start]
+            // 1.33.12 (grid): the pill of the prototype, 68x18 and 38 in from
+            // the right edge of the text block
+            anchors.right: root.grid ? parent.right : timeText.left
+            anchors.rightMargin: root.grid ? 38 : Style.spaceSm
+            // [AI-generated text, Claude (Anthropic) — end]
             anchors.verticalCenter: timeText.verticalCenter
             bars: trackSections.barsToDrop
             beat: beatActive.value > 0
@@ -242,7 +249,7 @@ Item {
 
             anchors.right: parent.right
             anchors.baseline: title.baseline
-            color: endOfTrack.value > 0 ? Style.danger : Style.text
+            color: endOfTrack.value > 0 ? Style.danger : (root.grid ? "#f1f1f6" : Style.text)
             font.family: Style.mono
             font.pixelSize: title.font.pixelSize
             text: root.loaded ? "-" + Style.formatTime(info.remaining) : ""

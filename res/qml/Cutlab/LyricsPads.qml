@@ -91,8 +91,20 @@ Item {
         anchors.fill: parent
         color: Style.panelDark
         radius: Style.radiusControl
+        // Cutlab 1.33.12: as in the prototype, the color of the deck fading
+        // into the dark from the top
+        gradient: Gradient {
+            GradientStop {
+                position: 0
+                color: Qt.rgba(root.deckColor.r, root.deckColor.g, root.deckColor.b, 0.33)
+            }
+            GradientStop {
+                position: 0.7
+                color: "#14152a"
+            }
+        }
         border.width: 1
-        border.color: Style.divider
+        border.color: Qt.rgba(root.deckColor.r, root.deckColor.g, root.deckColor.b, 0.4)
         clip: true
 
         // No lyrics: why
@@ -112,41 +124,62 @@ Item {
         }
 
         // Synced: the line that plays in the middle
+        // [AI-generated text, Claude (Anthropic) — start]
+        // Cutlab 1.33.12: the .ln of the prototype: every line 15 px bold,
+        // line height 1.25 with 3 px above and below, left aligned 14 in,
+        // one line each (ellipsis); the one playing white at 42 % of the
+        // height, the ones before at 55 % white, the ones after at 38 %
         Column {
             id: syncedView
 
-            anchors.verticalCenter: parent.verticalCenter
-            x: 12
-            width: parent.width - 24
-            spacing: Style.spaceXs
+            readonly property real lineHeight: 15 * 1.25 + 6
+
+            x: 14
+            y: parent.height * 0.42 - lineHeight * 1.5
+            width: parent.width - 28
+            spacing: 0
             visible: root.synced && root.lines.length > 0
 
-            readonly property real big: Math.max(Style.textBody, Math.min(Style.textTitle, root.height * 0.13))
-            readonly property real small: Style.textSmall
-
             Repeater {
-                // One before, the one playing, two after
-                model: [-1, 0, 1, 2]
+                // One before, the one playing, then the ones after
+                model: [-1, 0, 1, 2, 3]
 
                 Text {
                     required property int modelData
                     readonly property int line: root.current + modelData
 
                     width: syncedView.width
-                    horizontalAlignment: Text.AlignHCenter
+                    height: syncedView.lineHeight
+                    verticalAlignment: Text.AlignVCenter
+                    horizontalAlignment: Text.AlignLeft
                     elide: Text.ElideRight
-                    maximumLineCount: modelData === 0 ? 2 : 1
-                    wrapMode: Text.WordWrap
-                    color: modelData === 0 ? root.deckColor : (modelData < 0 ? Style.textDim : Style.textSecondary)
-                    opacity: modelData === 0 ? 1 : (modelData === 2 ? 0.5 : 0.75)
+                    maximumLineCount: 1
+                    color: modelData === 0 ? "#ffffff" : (modelData < 0 ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(1, 1, 1, 0.38))
                     font.family: Style.font
-                    font.weight: modelData === 0 ? Style.weightBold : Style.weightMedium
-                    font.pixelSize: modelData === 0 ? syncedView.big : syncedView.small
+                    font.weight: Font.Bold
+                    font.pixelSize: 15
                     text: line >= 0 && line < root.lines.length ? (root.lines[line].text !== "" ? root.lines[line].text : "♪")
                         : (modelData === 0 && root.current < 0 ? "♪" : " ")
                 }
             }
         }
+        // The fade at the foot (#14152a from 60 % down)
+        Rectangle {
+            anchors.fill: parent
+            radius: parent.radius
+            visible: syncedView.visible
+            gradient: Gradient {
+                GradientStop {
+                    position: 0.6
+                    color: "#0014152a"
+                }
+                GradientStop {
+                    position: 1
+                    color: "#cc14152a"
+                }
+            }
+        }
+        // [AI-generated text, Claude (Anthropic) — end]
 
         // Without times: the text to scroll
         Flickable {

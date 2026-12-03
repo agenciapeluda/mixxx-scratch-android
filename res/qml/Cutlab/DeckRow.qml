@@ -245,8 +245,10 @@ Row {
         iconSize: Math.min(22, height * 0.46)
         // Cutlab 1.33.9: sounding, neutral grey with the pause (the deck
         // color is for the pads)
-        fillColor: root.showPlaying ? (root.sideWidth > 0 ? "#3a3b4f" : Style.deckColor(root.group)) : "#1d1b33"
+        fillColor: root.showPlaying ? (root.sideWidth > 0 ? "#3a3b4f" : Style.deckColor(root.group)) : Style.button
         highlighted: root.showPlaying && root.sideWidth <= 0
+        // 1.33.12 (grid): the prototype border while sounding (AI-generated, Claude)
+        borderColor: root.showPlaying && root.sideWidth > 0 ? "#50526a" : Style.buttonBorder
         onClicked: root.togglePlay()
     }
     // CUE, like a CDJ
@@ -256,7 +258,7 @@ Row {
         height: root.height
         radius: root.buttonRadius
         text: "CUE"
-        fontSize: Math.max(10, Math.min(14, height * 0.3, root.buttonWidth * 0.24))
+        fontSize: root.sideWidth > 0 ? 12 : Math.max(10, Math.min(14, height * 0.3, root.buttonWidth * 0.24))
         lit: root.cueLit
         // [AI-generated text, Claude (Anthropic) — start]
         // Grid: the orange of the prototype (steady on the cue, blinking
@@ -275,12 +277,13 @@ Row {
         // On: filled in the deck color, bold (it says the beats are locked;
         // the leader carries a dot under the label)
         text: "SYNC"
-        fontSize: Math.max(10, Math.min(14, height * 0.3, root.buttonWidth * 0.24))
+        fontSize: root.sideWidth > 0 ? 12 : Math.max(10, Math.min(14, height * 0.3, root.buttonWidth * 0.24))
         fontWeight: sync.value > 0 ? Style.weightBold : Style.weightMedium
         // Cutlab 1.33.9 (grid): on, light neutral with dark text
         litColor: root.sideWidth > 0 ? "#c9cad8" : Style.deckColor(root.group)
         fillColor: sync.value > 0 && root.sideWidth > 0 ? "#c9cad8" : Style.button
-        textColor: sync.value > 0 ? Style.background : Style.text
+        textColor: sync.value > 0 ? (root.sideWidth > 0 ? "#14152a" : Style.background) : Style.text
+        borderColor: sync.value > 0 && root.sideWidth > 0 ? "#c9cad8" : Style.buttonBorder
         highlighted: sync.value > 0
         onClicked: sync.value = sync.value > 0 ? 0 : 1
         onPressAndHold: {
@@ -293,11 +296,12 @@ Row {
         Rectangle {
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: Math.max(3, parent.height * 0.12)
-            width: 5
-            height: 5
-            radius: 2.5
-            color: Style.background
+            // 1.33.12 (grid): the 4 px dot of the prototype, in the text color
+            anchors.bottomMargin: root.sideWidth > 0 ? parent.height / 2 - 12 : Math.max(3, parent.height * 0.12)
+            width: root.sideWidth > 0 ? 4 : 5
+            height: width
+            radius: width / 2
+            color: root.sideWidth > 0 ? "#14152a" : Style.background
             visible: sync.value > 0 && syncLeader.value > 0
         }
     }

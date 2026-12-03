@@ -14,7 +14,13 @@ Item {
     property int ticks: 5
     property real handleLength: vertical ? Math.min(width * 0.9, 46) : 22
     property real handleThickness: vertical ? 22 : Math.min(height * 0.9, 56)
-    property color handleColor: "#d7d7db"
+    property color handleColor: proto ? "#e6e7ee" : "#d7d7db"
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.12: the crossfader of the prototype (grid): a 4 px
+    // #23253a track 10 in from each end, 1 x 9 #3b3e5a ticks at the top and
+    // the bottom, an 18 wide #e6e7ee knob (radius 8) with a 1 px #9a9cb0 line
+    property bool proto: false
+    // [AI-generated text, Claude (Anthropic) — end]
     // Stays put while dragging slowly, for fine pitch changes
     property real sensitivity: 1.0
     readonly property real parameter: control.parameter
@@ -33,10 +39,10 @@ Item {
     // The slot
     Rectangle {
         anchors.centerIn: parent
-        color: Style.track
-        radius: 3
-        width: root.vertical ? 6 : parent.width - root.handleLength / 2
-        height: root.vertical ? parent.height - root.handleThickness / 2 : 6
+        color: root.proto ? "#23253a" : Style.track
+        radius: root.proto ? 2 : 3
+        width: root.vertical ? 6 : (root.proto ? parent.width - 20 : parent.width - root.handleLength / 2)
+        height: root.vertical ? parent.height - root.handleThickness / 2 : (root.proto ? 4 : 6)
     }
 
     // Tick marks on both sides
@@ -47,24 +53,26 @@ Item {
             required property int index
             readonly property real t: root.ticks > 1 ? index / (root.ticks - 1) : 0.5
 
-            x: root.vertical ? 0 : root.handleLength / 2 + t * (root.width - root.handleLength) - width / 2
+            x: root.vertical ? 0 : (root.proto ? 10 + t * (root.width - 20) - width / 2 : root.handleLength / 2 + t * (root.width - root.handleLength) - width / 2)
             y: root.vertical ? root.handleThickness / 2 + t * (root.height - root.handleThickness) - height / 2 : 0
             width: root.vertical ? root.width : 2
             height: root.vertical ? 2 : root.height
 
             Rectangle {
-                color: Style.tick
-                width: root.vertical ? parent.width * 0.28 : 1.5
-                height: root.vertical ? 1.5 : parent.height * 0.28
+                color: root.proto ? "#3b3e5a" : Style.tick
+                width: root.vertical ? parent.width * 0.28 : (root.proto ? 1 : 1.5)
+                height: root.vertical ? 1.5 : (root.proto ? 9 : parent.height * 0.28)
                 anchors.left: parent.left
                 anchors.top: parent.top
+                anchors.topMargin: root.proto ? 2 : 0
             }
             Rectangle {
-                color: Style.tick
-                width: root.vertical ? parent.width * 0.28 : 1.5
-                height: root.vertical ? 1.5 : parent.height * 0.28
+                color: root.proto ? "#3b3e5a" : Style.tick
+                width: root.vertical ? parent.width * 0.28 : (root.proto ? 1 : 1.5)
+                height: root.vertical ? 1.5 : (root.proto ? 9 : parent.height * 0.28)
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
+                anchors.bottomMargin: root.proto ? 2 : 0
             }
         }
     }
@@ -75,10 +83,10 @@ Item {
         readonly property real travel: root.vertical ? root.height - height : root.width - width
 
         color: root.handleColor
-        radius: root.vertical ? height / 2 : width / 2
+        radius: root.proto ? 8 : (root.vertical ? height / 2 : width / 2)
         border.color: Style.white
-        border.width: mouse.pressed ? 2 : 0
-        width: root.vertical ? root.handleLength : root.handleThickness * 0.5
+        border.width: mouse.pressed ? 2 : (root.proto ? 1 : 0)
+        width: root.vertical ? root.handleLength : (root.proto ? 18 : root.handleThickness * 0.5)
         height: root.vertical ? root.handleThickness : root.handleThickness
         x: root.vertical ? (root.width - width) / 2 : root.position * travel
         y: root.vertical ? (1 - root.position) * travel : (root.height - height) / 2
@@ -86,10 +94,10 @@ Item {
         // The grip line
         Rectangle {
             anchors.centerIn: parent
-            color: "#8c8c92"
+            color: root.proto ? "#9a9cb0" : "#8c8c92"
             radius: 1
-            width: root.vertical ? parent.width * 0.62 : 2
-            height: root.vertical ? 2 : parent.height * 0.62
+            width: root.vertical ? parent.width * 0.62 : (root.proto ? 1 : 2)
+            height: root.vertical ? 2 : (root.proto ? parent.height - 12 : parent.height * 0.62)
         }
     }
 

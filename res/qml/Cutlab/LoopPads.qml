@@ -110,7 +110,9 @@ Grid {
             height: (root.height - (root.rows - 1) * root.spacing) / root.rows
             text: isExit ? "LOOP " + Style.beatsText(root.size) : (isInOut ? (root.inSet ? "OUT" : "IN") : modelData.label)
             tag: ""
-            padColor: (sized && root.looping && Math.abs(root.size - modelData.beats) < 0.001) || (isExit && root.looping) || (isInOut && root.inSet) ? (isExit ? Style.ok : root.deckColor) : "transparent"
+            // Cutlab 1.33.12: as in the prototype, the sizes and LOOP carry the
+            // yellow bar at the foot when they are off
+            padColor: (sized && root.looping && Math.abs(root.size - modelData.beats) < 0.001) || (isExit && root.looping) || (isInOut && root.inSet) ? (isExit ? Style.ok : root.deckColor) : (sized || isExit ? "#e7d36a" : "transparent")
             active: (sized && root.looping && Math.abs(root.size - modelData.beats) < 0.001) || (isExit && root.looping) || (isInOut && root.inSet)
 
             onPressedDown: {

@@ -11,6 +11,8 @@ Item {
     property var sections2: null
     // The DVS badge of each deck on its lane (the extended view has no dials)
     property bool showDvs: false
+    // Cutlab 1.33.12: off on the grid (the chips go over the dials there)
+    property bool deckChips: true
 
     // No beat bar between the lanes: the beats line up on the waveforms
     readonly property real barHeight: 0
@@ -41,7 +43,8 @@ Item {
                 width: parent.width
                 height: (root.height - 12 - 4) / 2
                 radius: Style.radiusControl
-                color: Style.panel
+                // 1.33.12: the ground of the waves of the prototype
+                color: "#0b0b14"
                 clip: true
 
                 CutlabWave {
@@ -60,7 +63,28 @@ Item {
                     height: parent.height
                     color: Style.playhead
                 }
+                // [AI-generated text, Claude (Anthropic) — start]
+                // 1.33.12: the 10x6 triangle of the prototype on top of the
+                // playhead of each lane
+                Canvas {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 10
+                    height: 6
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.reset();
+                        ctx.fillStyle = Style.playhead;
+                        ctx.beginPath();
+                        ctx.moveTo(0, 0);
+                        ctx.lineTo(10, 0);
+                        ctx.lineTo(5, 6);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                }
+                // [AI-generated text, Claude (Anthropic) — end]
                 Rectangle {
+                    visible: root.deckChips
                     x: 10
                     y: 8
                     width: 24

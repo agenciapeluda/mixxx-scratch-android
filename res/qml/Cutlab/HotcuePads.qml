@@ -186,7 +186,9 @@ Item {
                 readonly property int page: Math.floor(index / root.perPage)
                 readonly property int slot: index % root.perPage
                 readonly property bool isSet: status.value !== 0
-                readonly property color cueColor: Style.cueColor(pad.number, colorControl.value)
+                // Cutlab 1.33.12 (Lui): fixed colors, as in the prototype:
+                // INTRO yellow, VERSO green, DROP red, OUTRO blue, 5-8 orange
+                readonly property color cueColor: Style.hotcueColor(pad.number)
 
                 width: (pages.width - (root.columns - 1) * root.spacing) / root.columns
                 height: (pages.height - (root.rows - 1) * root.spacing) / root.rows
@@ -194,14 +196,16 @@ Item {
                 y: Math.floor(slot / root.columns) * (height + root.spacing)
                 // The first four are named for the parts of a song; the rest
                 // carry no label
-                text: pad.number <= 4 ? Style.cueNames[pad.number - 1] : ""
+                // Cutlab 1.33.12: as in the prototype, an empty pad is dark
+                // and blank (the found DROP still says so)
+                text: pad.number <= 4 && (isSet || (pad.number === 3 && root.detectedDrop)) ? Style.cueNames[pad.number - 1] : ""
                 dimmed: !isSet
                 padColor: isSet ? cueColor : (number === 3 && root.detectedDrop ? Qt.alpha(Style.hotcueColor(3), 0.7) : "transparent")
-                color: isSet ? (pressed ? Qt.lighter(cueColor, 1.25) : Qt.darker(cueColor, 1.35)) : (pressed ? Style.buttonPressed : "#1f1e36")
-                border.color: isSet ? cueColor : "#34344e"
+                color: isSet ? (pressed ? Qt.lighter(cueColor, 1.25) : Qt.darker(cueColor, 1.35)) : (pressed ? Style.buttonPressed : Style.button)
+                border.color: isSet ? cueColor : Style.buttonBorder
                 border.width: isSet ? 2 : 1
 
-                tag: isSet ? "" : (number === 3 && root.detectedDrop ? "AUTO" : "+")
+                tag: isSet ? "" : (number === 3 && root.detectedDrop ? "AUTO" : "")
                 // A hold on a set pad opens its colors and the clear
                 // button; a hold on an empty one fills the empty pads
                 // An empty DROP goes where the track has its drop, not where
@@ -247,7 +251,8 @@ Item {
                     if (!isSet) {
                         return;
                     }
-                    if (pad.fresh || Style.isAutoCueColor(colorControl.value)) {
+                    // Fixed colors (1.33.12): the waveform shows the same one
+                    if (Style.hexToRgb(Style.hotcueColor(number)) !== Math.round(colorControl.value)) {
                         colorControl.value = Style.hexToRgb(Style.hotcueColor(number));
                     }
                     if (number <= 4 && root.track
@@ -327,6 +332,8 @@ Item {
             spacing: Math.max(6, Math.round(picker.height * 0.08))
 
             Grid {
+                // 1.33.12: the colors are fixed now; only the clear is left
+                visible: false
                 columns: 4
                 spacing: Math.max(4, Math.round(picker.height * 0.06))
 

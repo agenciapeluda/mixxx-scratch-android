@@ -5,28 +5,32 @@ import QtQuick
 // Colors of the Cutlab layout: neutral grays, the Cutlab indigo as accent,
 // green for what is playing and a red playhead.
 QtObject {
-    // Inter Tight for the interface and for the numbers
-    readonly property string font: "Inter Tight"
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.12: the tokens of the prototype, to the letter (Lui):
+    // Roboto, button #171828 / border #262842, panel #0e0f1a, ground
+    // #06060a, text #e8e9f2, dim #6e7088, deck colors #7f71f6 / #3fc3d8
+    // [AI-generated text, Claude (Anthropic) — end]
+    readonly property string font: "Roboto"
     // Cutlab 1.33.6: one family for everything, numbers included (the
     // monospaced one is gone)
     readonly property string mono: font
 
     readonly property color black: "#000000"
     readonly property color topBar: "#0e0d1a"
-    readonly property color background: "#07060f"
-    readonly property color panel: "#0e0d1a"
-    readonly property color panelDark: "#0b0a16"
-    readonly property color raised: "#17162a"
+    readonly property color background: "#06060a"
+    readonly property color panel: "#0e0f1a"
+    readonly property color panelDark: "#0a0b13"
+    readonly property color raised: "#171828"
     readonly property color divider: "#1d1b33"
-    readonly property color button: "#17162a"
+    readonly property color button: "#171828"
     readonly property color buttonPressed: "#2a2650"
-    readonly property color buttonBorder: "#2a2940"
+    readonly property color buttonBorder: "#262842"
     readonly property color track: "#1d1b33"
     readonly property color tick: "#3a3858"
 
-    readonly property color text: "#f4f5fb"
-    readonly property color textSecondary: "#9ca1b8"
-    readonly property color textDim: "#6e7390"
+    readonly property color text: "#e8e9f2"
+    readonly property color textSecondary: "#8b8fa8"
+    readonly property color textDim: "#6e7088"
 
     // The Cutlab indigo marks the brand and everything that is on
     readonly property color accent: "#635bff"
@@ -41,23 +45,23 @@ QtObject {
     // Cutlab 1.33.1: what is on in the menus (as in the Figma designs)
     readonly property color activeFill: "#2b2766"
     readonly property color activeBorder: "#635bff"
-    readonly property color neutral: "#e6e7ee"
+    readonly property color neutral: "#e8e9f2"
     // Text on a neutral ground
-    readonly property color textOnNeutral: "#0b0a16"
+    readonly property color textOnNeutral: "#14152a"
     // A neutral ground that is on, behind white text
     readonly property color neutralDark: "#3a3c4e"
     // [AI-generated text, Claude (Anthropic) — end]
     readonly property color play: "#2bd67b"
-    readonly property color ok: "#2bd67b"
-    readonly property color cue: "#ffb547"
-    readonly property color playhead: "#ffffff"
-    readonly property color loop: "#2bd67b"
-    readonly property color danger: "#ff4d5e"
+    readonly property color ok: "#3cc36a"
+    readonly property color cue: "#f0a030"
+    readonly property color playhead: "#f4f4f8"
+    readonly property color loop: "#3cc36a"
+    readonly property color danger: "#e0485c"
     // Cutlab 1.33.5: the rest of the colors that were typed by hand
     readonly property color white: "#ffffff"
     readonly property color warning: "#ffb547"
     // Dark grounds of a state: ok, warning, danger
-    readonly property color okFill: "#17162a"  // 1.33.6: neutral, not dark green; the state is told by the green text
+    readonly property color okFill: "#171828"  // 1.33.6: neutral, not dark green; the state is told by the green text
     readonly property color warningFill: "#2e2616"
     readonly property color dangerFill: "#2e1c1c"
 
@@ -72,7 +76,7 @@ QtObject {
     // take them from here, never a number of their own.
     // Radii: a control (button, chip, field), a panel (card, bar, popup)
     // and a sheet (full screen menus, big surfaces)
-    readonly property real radiusControl: 10
+    readonly property real radiusControl: 9
     readonly property real radiusPanel: 14
     readonly property real radiusSheet: 18
     // Spaces (dp)
@@ -102,8 +106,8 @@ QtObject {
     }
 
     // Each deck keeps its color everywhere: waveform, dial, pads, load
-    readonly property color deck1: "#8b85ff"
-    readonly property color deck2: "#00c2d8"
+    readonly property color deck1: "#7f71f6"
+    readonly property color deck2: "#3fc3d8"
     function deckColor(group) {
         return group === "[Channel2]" || group === "[Channel4]" ? deck2 : deck1;
     }
@@ -170,11 +174,11 @@ QtObject {
     // its own soft color (INTRO yellow, VERSO green, DROP red, OUTRO blue);
     // from the fifth on they are all orange. A color
     // picked by hand still wins.
-    readonly property color cueIntro: "#f0d866"
-    readonly property color cueVerse: "#6fcf8c"
-    readonly property color cueDrop: "#e5645f"
-    readonly property color cueOutro: "#6f9bff"
-    readonly property color cueOrange: "#e5a050"
+    readonly property color cueIntro: "#e6d36a"
+    readonly property color cueVerse: "#7fd08f"
+    readonly property color cueDrop: "#e86a6a"
+    readonly property color cueOutro: "#7fa2f0"
+    readonly property color cueOrange: "#ff8a1f"
     readonly property var cueNames: ["INTRO", "VERSO", "DROP", "OUTRO"]
     function hotcueColor(number) {
         return [cueIntro, cueVerse, cueDrop, cueOutro][number - 1] || cueOrange;
