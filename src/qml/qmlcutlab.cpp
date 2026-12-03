@@ -1,5 +1,7 @@
 #include "qml/qmlcutlab.h"
 
+#include "qml/asyncimageprovider.h"
+
 #include <QDateTime>
 #include <QElapsedTimer>
 #include <QPointer>
@@ -1887,6 +1889,9 @@ QVariantList QmlCutlab::suggestions(const QString& group, int limit) const {
                         {QStringLiteral("bpm"), candidateBpm},
                         {QStringLiteral("key"), camelotText(candidateKey)},
                         {QStringLiteral("why"), why.mid(0, 2).join(QStringLiteral(" · "))},
+                        // Cutlab 1.33.18: the cover of the suggestion card (prototype) (AI-generated, Claude)
+                        {QStringLiteral("coverArtUrl"),
+                                AsyncImageProvider::trackLocationToCoverArtUrl(location)},
                 }});
     }
     std::sort(candidates.begin(), candidates.end(), [](const auto& a, const auto& b) {

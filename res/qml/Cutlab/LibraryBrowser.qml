@@ -2347,6 +2347,18 @@ Rectangle {
                         height: width
                         radius: root.grid ? 4 : Math.round(6 * root.u)
                         color: Style.buttonPressed
+                        clip: true
+
+                        // 1.33.18: the album cover, as in the prototype (AI-generated, Claude)
+                        Image {
+                            anchors.fill: parent
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            sourceSize.width: 64
+                            sourceSize.height: 64
+                            source: suggestion.modelData.coverArtUrl || ""
+                            visible: status === Image.Ready
+                        }
                     }
                     Column {
                         anchors.left: sugCover.right
