@@ -140,9 +140,13 @@ GridLayout {
         row.stacked = row.wantStacked;
         row.apply();
         // 1.33.13: rows in a page's column get the prototype's line under them
+        // 1.33.14: only under a plain label. Hung from a layout (a label
+        // made of a column) the line was laid out too and fed back into the
+        // row, over and over: the app closed on the splash (1.33.13).
         const kids = row.placed();
-        if (row.underline && row.Layout.fillWidth && kids.length > 0) {
-            lineComponent.createObject(kids[0], {rowItem: row});
+        const host = kids.length > 0 ? kids[0] : null;
+        if (row.underline && row.Layout.fillWidth && host && host.text !== undefined && host.spacing === undefined && host.columns === undefined) {
+            lineComponent.createObject(host, {rowItem: row});
         }
     }
 
