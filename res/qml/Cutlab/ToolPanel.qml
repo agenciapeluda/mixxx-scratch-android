@@ -28,6 +28,13 @@ Rectangle {
     // 0: from the height of the panel; else the height of the row of buttons
     property real barHeight: 0
     signal loadSampleRequested(string group)
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.9: the grid of the phone. The panel fills the row of the
+    // waveforms of its deck; no bar of its own (the row of the deck carries
+    // the tabs and the close button). dp = the scale of the grid.
+    property bool grid: false
+    property real dp: 1
+    // [AI-generated text, Claude (Anthropic) — end]
 
     signal closeRequested
 
@@ -47,6 +54,7 @@ Rectangle {
 
         // Flat where the bar is attached
         Rectangle {
+            visible: !root.grid
             anchors.bottom: parent.bottom
             anchors.left: root.mirrored ? undefined : parent.left
             anchors.right: root.mirrored ? parent.right : undefined
@@ -66,16 +74,20 @@ Rectangle {
 
         Loader {
             anchors.fill: parent
-            LayoutMirroring.enabled: root.group === "[Channel2]" && root.tool === 4
+            LayoutMirroring.enabled: !root.grid && root.group === "[Channel2]" && root.tool === 4
             LayoutMirroring.childrenInherit: true
-            sourceComponent: [eqTool, cuesTool, eqTool, fxTool, eqTool, smartTool, dvsTool][Math.max(0, Math.min(6, root.tool))]
+            // [AI-generated text, Claude (Anthropic) — start]
+            // Grid: the panels built on the grid of the prototype
+            sourceComponent: root.grid ? (root.tool === 3 ? gridFx : root.tool === 1 ? gridSamples : root.tool === 6 ? gridDvs : gridFader) : [eqTool, cuesTool, eqTool, fxTool, eqTool, smartTool, dvsTool][Math.max(0, Math.min(6, root.tool))]
+            // [AI-generated text, Claude (Anthropic) — end]
         }
         // Live (passthrough): stems, cues and loops act on a track nobody
         // hears; FX and the mixer stay, they shape the live sound
         LiveBlock {
             anchors.fill: parent
             group: root.group
-            visible: live && root.tool === 1
+            // Grid: the samples panel captures from the input while live
+            visible: live && root.tool === 1 && !root.grid
         }
     }
 
@@ -109,6 +121,39 @@ Rectangle {
         }
     }
     Component {
+        id: gridDvs
+
+        GridDvs {
+            group: root.group
+            dp: root.dp
+        }
+    }
+    Component {
+        id: gridSamples
+
+        GridSamples {
+            group: root.group
+            dp: root.dp
+            onLoadRequested: group => root.loadSampleRequested(group)
+        }
+    }
+    Component {
+        id: gridFx
+
+        GridFx {
+            group: root.group
+            dp: root.dp
+        }
+    }
+    Component {
+        id: gridFader
+
+        GridFader {
+            group: root.group
+            dp: root.dp
+        }
+    }
+    Component {
         id: eqTool
 
         MixerTool {
@@ -123,7 +168,8 @@ Rectangle {
         anchors.right: root.mirrored ? parent.right : undefined
         anchors.bottom: parent.bottom
         width: Math.min(root.width, root.barWidth)
-        height: root.barHeight > 0 ? root.barHeight : Math.max(56, Math.min(72, root.height * 0.18))
+        visible: !root.grid
+        height: root.grid ? 0 : (root.barHeight > 0 ? root.barHeight : Math.max(56, Math.min(72, root.height * 0.18)))
         // The bar is part of the panel: same color, round only below
         color: Style.panel
         radius: root.radius

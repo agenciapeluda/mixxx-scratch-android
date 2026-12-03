@@ -11,6 +11,13 @@ Row {
     required property string group
     property bool mirrored: false
     property bool toolsOpen: false
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.9 (grid): with the panel of the deck open, PLAY, CUE and
+    // SYNC turn into its tabs FADER · FX · samples (DVS has its own button)
+    property int tool: 4
+    readonly property bool tabsMode: root.toolsOpen && root.sideWidth > 0 && root.tool !== 6
+    signal toolPicked(int tool)
+    // [AI-generated text, Claude (Anthropic) — end]
     // The width of a button is a fifth of the row sideways (the last fifth
     // is left empty for the crossfader) and a fourth when upright
     property int slots: 4
@@ -230,6 +237,7 @@ Row {
     }
     // PLAY / PAUSE
     CLButton {
+        visible: !root.tabsMode
         width: root.restWidth
         height: root.height
         radius: root.buttonRadius
@@ -243,6 +251,7 @@ Row {
     }
     // CUE, like a CDJ
     CLButton {
+        visible: !root.tabsMode
         width: root.restWidth
         height: root.height
         radius: root.buttonRadius
@@ -259,6 +268,7 @@ Row {
     }
     // SYNC
     CLButton {
+        visible: !root.tabsMode
         width: root.restWidth
         height: root.height
         radius: root.buttonRadius
@@ -291,4 +301,35 @@ Row {
             visible: sync.value > 0 && syncLeader.value > 0
         }
     }
+
+    // [AI-generated text, Claude (Anthropic) — start]
+    // The tabs of the open panel (grid): tint and border in the deck color
+    Repeater {
+        model: [
+            {tool: 4, title: "FADER"},
+            {tool: 3, title: "FX"},
+            {tool: 1, title: "▦"}
+        ]
+
+        CLButton {
+            required property var modelData
+
+            // Any other tool (old Smart CFX, EQ) shows as FADER
+            readonly property bool on: modelData.tool === 4 ? (root.tool !== 3 && root.tool !== 1) : root.tool === modelData.tool
+            readonly property color deckColor: Style.deckColor(root.group)
+
+            visible: root.tabsMode
+            width: root.restWidth
+            height: root.height
+            radius: root.buttonRadius
+            text: modelData.title
+            fontSize: modelData.tool === 1 ? 18 : 13
+            fontWeight: Font.Bold
+            lit: on
+            litColor: deckColor
+            fillColor: on ? Qt.rgba(deckColor.r, deckColor.g, deckColor.b, 0.2) : Style.button
+            onClicked: root.toolPicked(modelData.tool)
+        }
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
 }

@@ -50,12 +50,13 @@ Item {
         rampTimer.restart();
         root.fired(name);
     }
-    function backspin() {
+    // Cutlab 1.33.10: an optional length in beats (PAD FX: 1 on top, 2 below)
+    function backspin(beats) {
         // Fast backwards, slowing down to a stop
-        root.ramp(-14 * Math.max(0.5, rateRatio.value), 0, root.spinBeats * root.beatSeconds() * 1000, "backspin");
+        root.ramp(-14 * Math.max(0.5, rateRatio.value), 0, (beats > 0 ? beats : root.spinBeats) * root.beatSeconds() * 1000, "backspin");
     }
-    function brake() {
-        root.ramp(Math.max(0.1, rateRatio.value), 0, root.brakeBeats * root.beatSeconds() * 1000, "brake");
+    function brake(beats) {
+        root.ramp(Math.max(0.1, rateRatio.value), 0, (beats > 0 ? beats : root.brakeBeats) * root.beatSeconds() * 1000, "brake");
     }
 
     Timer {
@@ -90,7 +91,7 @@ Item {
 
     // ---- Echo out: echo on, the deck fades out over 4 beats ----
     property real volumeBefore: 1
-    function echoOut() {
+    function echoOut(beats) {
         root.volumeBefore = volume.value;
         root.loadEffect("org.mixxx.effects.echo");
         slotEnabled.value = 1;
@@ -100,7 +101,7 @@ Item {
         unitSuper.parameter = 1;
         root.running = "echoout";
         root.rampElapsed = 0;
-        root.rampMs = 4 * root.beatSeconds() * 1000;
+        root.rampMs = (beats > 0 ? beats : 4) * root.beatSeconds() * 1000;
         fadeTimer.restart();
         root.fired("echoout");
     }
@@ -166,16 +167,16 @@ Item {
         root.fired(name);
     }
 
-    function trigger(code, on) {
+    function trigger(code, on, beats) {
         switch (code) {
         case 1:
             if (on) {
-                root.backspin();
+                root.backspin(beats);
             }
             break;
         case 2:
             if (on) {
-                root.brake();
+                root.brake(beats);
             }
             break;
         case 3:
@@ -183,7 +184,7 @@ Item {
             break;
         case 4:
             if (on) {
-                root.echoOut();
+                root.echoOut(beats);
             }
             break;
         case 5:

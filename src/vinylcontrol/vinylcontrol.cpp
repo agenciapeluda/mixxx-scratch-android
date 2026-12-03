@@ -48,6 +48,7 @@ VinylControl::VinylControl(UserSettingsPointer pConfig, const QString& group)
     m_pRpmCal = new ControlProxy(group, "vinylcontrol_rpm_cal", this);
     m_pSyncEnabled = new ControlProxy(group, "sync_enabled", this);
     m_pQuality = new ControlProxy(group, "vinylcontrol_quality", this);
+    m_pInvert = new ControlProxy(group, "vinylcontrol_invert", this);
 
     //Enabled or not -- load from saved value in case vinyl control is restarting
     m_bIsEnabled = wantenabled->get() > 0.0;

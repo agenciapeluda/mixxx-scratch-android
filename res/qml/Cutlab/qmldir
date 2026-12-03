@@ -75,3 +75,10 @@ SmartCfxTool 1.0 SmartCfxTool.qml
 LoopPads 1.0 LoopPads.qml
 KeyAdjustPopup 1.0 KeyAdjustPopup.qml
 CLSwitch 1.0 CLSwitch.qml
+GridPanel 1.0 GridPanel.qml
+GridCell 1.0 GridCell.qml
+GridFader 1.0 GridFader.qml
+GridFx 1.0 GridFx.qml
+FxShotPads 1.0 FxShotPads.qml
+GridSamples 1.0 GridSamples.qml
+GridDvs 1.0 GridDvs.qml

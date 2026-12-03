@@ -43,6 +43,7 @@ class VinylControlControl : public EngineControl {
     std::unique_ptr<ControlObject> m_pControlVinylInputLevel;
     std::unique_ptr<ControlObject> m_pControlVinylRpmRaw;
     std::unique_ptr<ControlObject> m_pControlVinylRpmCal;
+    std::unique_ptr<ControlObject> m_pControlVinylInvert;
     // Cutlab: how well the timecode is read, 0 to 1, for the DVS badge
     std::unique_ptr<ControlObject> m_pControlVinylQuality;
     PollingControlProxy m_playEnabled;

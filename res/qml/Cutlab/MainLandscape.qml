@@ -1,4 +1,5 @@
 import Mixxx 1.0 as Mixxx
+import Qt5Compat.GraphicalEffects
 import QtQuick
 
 // The performance screen, sideways or upright, in one responsive layout:
@@ -158,11 +159,19 @@ Rectangle {
         readonly property real halfWidth: (width - root.centerGap) / 2
         // The block of a deck on the stage: pitch strip and dial
         readonly property real pitchWidth: root.portrait ? 0 : root.grid ? root.gu(48) : Math.round(Math.max(46, Math.min(56, width * 0.05)))
-        readonly property real dialSize: root.extended ? 0 : Math.min(stageHeight, Math.round(width * (root.portrait ? 0.27 : 0.25)))
-        readonly property real deckBlock: pitchWidth + (root.extended ? 0 : dialSize + root.gap)
+        // [AI-generated text, Claude (Anthropic) — start]
+        // Cutlab 1.33.10 (grid): the dial is the height of the waveforms
+        // less 8 on each side, 8 from the side column; in the horizontal
+        // view the waveforms run behind it (blurred there)
+        readonly property real dialPad: root.grid ? root.gu(8) : 0
+        readonly property real dialSize: root.extended ? 0 : (root.grid ? stageHeight - 2 * dialPad : Math.min(stageHeight, Math.round(width * (root.portrait ? 0.27 : 0.25))))
+        readonly property real deckBlock: root.grid ? pitchWidth + root.gap + (root.extended ? 0 : dialPad + dialSize + root.gap) : pitchWidth + (root.extended ? 0 : dialSize + root.gap)
+        readonly property bool wavesBehind: root.grid && root.waveMode === "horizontal"
+        readonly property real wavesInner: wavesBehind ? pitchWidth + root.gap : deckBlock
+        // [AI-generated text, Claude (Anthropic) — end]
         // Where the waveforms go, between what is on each side
-        readonly property real wavesLeft: root.tools1 && !root.portrait ? halfWidth + root.gap : deckBlock
-        readonly property real wavesRight: root.tools2 && !root.portrait ? halfWidth + root.gap : deckBlock
+        readonly property real wavesLeft: root.tools1 && !root.portrait ? halfWidth + root.gap : wavesInner
+        readonly property real wavesRight: root.tools2 && !root.portrait ? halfWidth + root.gap : wavesInner
         readonly property real wavesHeight: stageHeight
 
         // ----- The stage: each deck -----
@@ -215,10 +224,67 @@ Rectangle {
                     group: deckStage.modelData
                     mirrored: deckStage.mirrored
                 }
-                Loader {
-                    x: deckStage.mirrored ? 0 : area.pitchWidth + root.gap
-                    width: area.dialSize
+                // [AI-generated text, Claude (Anthropic) — start]
+                // Grid, horizontal view: the waveform behind the dial,
+                // blurred and darker, fading into the sharp one (24)
+                Item {
+                    id: blurBox
+
+                    readonly property real fade: root.gu(24)
+
+                    visible: area.wavesBehind && deckStage.visible
+                    x: deckStage.mirrored ? deckStage.width - area.pitchWidth - root.gap - width : area.pitchWidth + root.gap
+                    width: area.dialPad + area.dialSize + fade
                     height: parent.height
+                    layer.enabled: visible
+                    layer.effect: OpacityMask {
+                        maskSource: blurMask
+                    }
+
+                    ShaderEffectSource {
+                        id: blurSource
+
+                        anchors.fill: parent
+                        visible: false
+                        live: true
+                        sourceItem: blurBox.visible ? waves : null
+                        sourceRect: Qt.rect(deckStage.x + blurBox.x - waves.x, 0, blurBox.width, blurBox.height)
+                    }
+                    FastBlur {
+                        anchors.fill: parent
+                        source: blurSource
+                        radius: 10
+                    }
+                    Rectangle {
+                        anchors.fill: parent
+                        color: "#000000"
+                        opacity: 0.38
+                    }
+                }
+                Rectangle {
+                    id: blurMask
+
+                    visible: false
+                    width: blurBox.width
+                    height: blurBox.height
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop {
+                            position: deckStage.mirrored ? 0 : 1 - blurBox.fade / Math.max(1, blurBox.width)
+                            color: deckStage.mirrored ? "transparent" : "#ff000000"
+                        }
+                        GradientStop {
+                            position: deckStage.mirrored ? blurBox.fade / Math.max(1, blurBox.width) : 1
+                            color: deckStage.mirrored ? "#ff000000" : "transparent"
+                        }
+                    }
+                }
+                // [AI-generated text, Claude (Anthropic) — end]
+                Loader {
+                    x: root.grid ? (deckStage.mirrored ? deckStage.width - area.pitchWidth - root.gap - area.dialPad - width : area.pitchWidth + root.gap + area.dialPad) : (deckStage.mirrored ? 0 : area.pitchWidth + root.gap)
+                    y: area.dialPad
+                    width: area.dialSize
+                    height: root.grid ? area.dialSize : parent.height
                     active: area.dialSize > 0 && deckStage.visible
                     sourceComponent: root.turntables ? platterComponent : dialComponent
 
@@ -418,7 +484,8 @@ Rectangle {
                 DeckRow {
                     id: deckRow
 
-                    visible: !deckControls.toolsOpen
+                    // Cutlab 1.33.9 (grid): it stays, with the tabs of the panel
+                    visible: !deckControls.toolsOpen || root.grid
 
                     width: parent.width
                     height: area.deckRowHeight
@@ -430,6 +497,8 @@ Rectangle {
                     group: deckControls.modelData
                     mirrored: deckControls.mirrored
                     toolsOpen: deckControls.toolsOpen
+                    tool: deckControls.index === 0 ? root.host.tool1 : root.host.tool2
+                    onToolPicked: tool => root.host.setTool(deckControls.modelData, tool)
                     onToolsRequested: root.host.toggleTools(deckControls.modelData)
                 }
                 DeckInfoStrip {
@@ -549,11 +618,18 @@ Rectangle {
                 x: (root.portrait ? 0 : (index === 0 ? 0 : area.width - width)) + (root.portrait ? 0 : (1 - amount) * (index === 0 ? -width : width))
                 y: root.portrait ? area.controlsY : 0
                 width: root.portrait ? area.width : area.halfWidth
-                height: root.portrait ? area.controlsHeight : area.controlsY + area.deckRowHeight
+                // [AI-generated text, Claude (Anthropic) — start]
+                // Cutlab 1.33.9 (grid): the panel takes the row of the
+                // waveforms in the width of its deck; the row of buttons
+                // below stays (its tabs pick the tool)
+                height: root.portrait ? area.controlsHeight : (root.grid ? area.wavesHeight : area.controlsY + area.deckRowHeight)
+                // [AI-generated text, Claude (Anthropic) — end]
                 z: 3
                 active: shown || amount > 0
                 sourceComponent: ToolPanel {
-                    radius: Style.radiusPanel
+                    radius: root.grid ? root.gu(9) : Style.radiusPanel
+                    grid: root.grid
+                    dp: root.dp
                     group: toolsArea.modelData
                     mirrored: toolsArea.index === 1
                     barWidth: root.portrait ? width : area.deckUsed

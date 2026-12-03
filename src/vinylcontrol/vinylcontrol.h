@@ -79,6 +79,8 @@ class VinylControl : public QObject {
     ControlProxy* m_pRpmCal;
     ControlProxy* m_pSyncEnabled;
     ControlProxy* m_pQuality;
+    // Cutlab 1.33.10: left and right of the timecode swapped
+    ControlProxy* m_pInvert;
     PollingControlProxy m_passthroughEnabled;
     PollingControlProxy m_scratchPositionEnabled;
 

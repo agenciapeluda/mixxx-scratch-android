@@ -18,11 +18,13 @@ Item {
     // [AI-generated text, Claude (Anthropic) — end]
     property int mode: 0
     // Cutlab 1.32.0: 6 LETRA, the lyrics of the track
-    readonly property var modes: [qsTr("HOT CUE"), qsTr("ROLL"), qsTr("LOOP"), qsTr("SCRATCH"), qsTr("STEMS"), qsTr("DVS"), qsTr("LETRA"), qsTr("CAPTURA")]
+    // Cutlab 1.33.10: 8 PAD FX, the one shots (they left the FX panel)
+    readonly property var modes: [qsTr("HOT CUE"), qsTr("ROLL"), qsTr("LOOP"), qsTr("SCRATCH"), qsTr("STEMS"), qsTr("DVS"), qsTr("LETRA"), qsTr("CAPTURA"), qsTr("PAD FX")]
     // Cutlab 1.33: the pages the button cycles: HOT CUE, ROLL, LOOP, SCRATCH,
     // STEMS and LETRA. DVS lives in the tools panel and the capture bank in
     // its Samples tab (a controller can still ask for them)
-    readonly property var order: [0, 1, 2, 3, 4, 6]
+    // 1.33.10: PAD FX after LOOP, as in the prototype
+    readonly property var order: [0, 1, 2, 8, 3, 4, 6]
 
     // [AI-generated text, Claude (Anthropic) — start]
     // Cutlab 1.33.9: the grid of the phone: the mode button is the side
@@ -135,7 +137,7 @@ Item {
         Loader {
             anchors.fill: parent
             anchors.topMargin: pads.framed ? Style.padBar(parent.height) : 0
-            sourceComponent: [cues, rolls, samples, scratch, stems, dvs, lyrics, capture][Math.max(0, Math.min(7, root.mode))]
+            sourceComponent: [cues, rolls, samples, scratch, stems, dvs, lyrics, capture, fxShots][Math.max(0, Math.min(8, root.mode))]
         }
         Component {
             id: cues
@@ -167,6 +169,14 @@ Item {
             ScratchPads {
                 group: root.group
                 engine: root.letsktch ? root.letsktch.deckOf(root.group) : null
+                spacing: root.gutter > 0 ? root.gutter : Style.padGap
+            }
+        }
+        Component {
+            id: fxShots
+
+            FxShotPads {
+                group: root.group
                 spacing: root.gutter > 0 ? root.gutter : Style.padGap
             }
         }

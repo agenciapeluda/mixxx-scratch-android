@@ -130,6 +130,23 @@ Item {
         root.status = qsTr("Capturando…");
         Mixxx.Cutlab.captureInput(root.group, beats * 60 / (bpm > 0 ? bpm : 120), bpm, beats);
     }
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.10: a capture of the input into any sampler (the 8 slots of
+    // the samples panel); it loops at once
+    property string slotTargetGroup: ""
+    function captureToGroup(samplerGroup) {
+        if (root.busy || !root.live) {
+            return;
+        }
+        const bpm = root.referenceBpm;
+        const beats = root.beats;
+        root.slotTargetGroup = samplerGroup;
+        root.busy = true;
+        root.statusError = false;
+        root.status = qsTr("Capturando…");
+        Mixxx.Cutlab.captureInput(root.group, beats * 60 / (bpm > 0 ? bpm : 120), bpm, beats);
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
     function stopSampler() {
         samplerPlay.value = 0;
     }
@@ -145,6 +162,24 @@ Item {
                 return;
             }
             root.busy = false;
+            // [AI-generated text, Claude (Anthropic) — start]
+            if (root.slotTargetGroup !== "") {
+                const target = root.slotTargetGroup;
+                root.slotTargetGroup = "";
+                if (error !== "") {
+                    root.statusError = true;
+                    root.status = error;
+                    return;
+                }
+                root.status = "";
+                Mixxx.Application.setConfigValue("[Cutlab]", `cap_${target.replace(/[\[\]]/g, "")}`, qsTr("PLATO · %1T").arg(beats));
+                const targetPlayer = Mixxx.PlayerManager.getPlayer(target);
+                if (targetPlayer) {
+                    targetPlayer.loadTrackFromLocationUrl(root.urlOf(path), true);
+                }
+                return;
+            }
+            // [AI-generated text, Claude (Anthropic) — end]
             if (root.slotTarget > 0) {
                 const slot = root.slotTarget;
                 root.slotTarget = 0;

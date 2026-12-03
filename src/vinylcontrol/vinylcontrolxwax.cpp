@@ -2,6 +2,7 @@
 
 #include <QtDebug>
 #include <algorithm>
+#include <utility>
 #include <cmath>
 #include <numeric>
 
@@ -334,6 +335,15 @@ void VinylControlXwax::analyzeSamples(CSAMPLE* pSamples, size_t nFrames) {
             m_pWorkBuffer[i] = SAMPLE_MINIMUM;
         } else {
             m_pWorkBuffer[i] = static_cast<short>(sample);
+        }
+    }
+
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.10: cables crossed: left and right swapped before decoding
+    // [AI-generated text, Claude (Anthropic) — end]
+    if (m_pInvert->get() > 0) {
+        for (size_t i = 0; i + 1 < samplesSize; i += kChannels) {
+            std::swap(m_pWorkBuffer[i], m_pWorkBuffer[i + 1]);
         }
     }
 

@@ -102,6 +102,16 @@ VinylControlControl::VinylControlControl(const QString& group, UserSettingsPoint
             1.0);
     m_pControlVinylQuality = std::make_unique<ControlObject>(
             ConfigKey(group, QStringLiteral("vinylcontrol_quality")));
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.10: swap the left and right channels of the timecode
+    // (cables crossed). 0 = as wired, 1 = swapped. Saved in mixxx.cfg.
+    // [AI-generated text, Claude (Anthropic) — end]
+    m_pControlVinylInvert = std::make_unique<ControlObject>(
+            ConfigKey(group, QStringLiteral("vinylcontrol_invert")),
+            true,
+            false,
+            true,
+            0.0);
 }
 
 void VinylControlControl::trackLoaded(TrackPointer pNewTrack) {
