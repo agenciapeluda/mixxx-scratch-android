@@ -210,7 +210,7 @@ Popup {
                 visible: gridSearch.text.length === 0
                 color: "#7c7f98"
                 font.family: Cutlab.Style.font
-                font.pixelSize: 12.5
+                font.pixelSize: 13
                 text: qsTr("Buscar un ajuste")
             }
             TextInput {
@@ -224,7 +224,7 @@ Popup {
                 clip: true
                 color: "#ffffff"
                 font.family: Cutlab.Style.font
-                font.pixelSize: 12.5
+                font.pixelSize: 13
                 onTextEdited: root.manager.search(text)
             }
         }

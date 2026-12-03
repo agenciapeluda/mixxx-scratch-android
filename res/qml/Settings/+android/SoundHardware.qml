@@ -484,7 +484,7 @@ Category {
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("Tap to configure automatically")
-                                font.pixelSize: 9.5
+                                font.pixelSize: 10
                                 color: "#7c7f98"
                             }
                         }
@@ -548,7 +548,7 @@ Category {
                                     Text {
                                         Layout.minimumWidth: 0
                                         text: qsTr("Single stereo output. All sound goes to the tablet speakers or Bluetooth headphones.")
-                                        font.pixelSize: 9.5
+                                        font.pixelSize: 10
                                         color: "#7c7f98"
                                         wrapMode: Text.WordWrap
                                         Layout.fillWidth: true
@@ -628,7 +628,7 @@ Category {
                                     Text {
                                         Layout.minimumWidth: 0
                                         text: qsTr("Splitter cable on the jack: left channel = CUE (your headphones) and right channel = Main (speaker), both in mono.")
-                                        font.pixelSize: 9.5
+                                        font.pixelSize: 10
                                         color: "#7c7f98"
                                         wrapMode: Text.WordWrap
                                         Layout.fillWidth: true
@@ -832,7 +832,7 @@ Category {
                                     elide: Text.ElideRight
                                     Layout.minimumWidth: 0
                                     text: qsTr("Manual configuration in use")
-                                    font.pixelSize: 9.5
+                                    font.pixelSize: 10
                                     color: "#7c7f98"
                                 }
                             }
@@ -865,7 +865,7 @@ Category {
                                 Text {
                                     Layout.minimumWidth: 0
                                     text: qsTr("• <b>Main output (1-2)</b>: sound for the audience. Connect your speakers to the rear RCA outputs of your controller.<br>• <b>CUE pre-listening (3-4)</b>: private sound. Connect your headphones to the headphone jack of the controller.<br>• <b>Hybrid mode</b>: no external speakers? Choose <i>'Tablet + controller headphones'</i> so the music plays through the tablet and the pre-listening through your headphones.<br>• <b>Important</b>: after choosing your profile, press the blue <b>'Apply and save outputs'</b> button at the bottom.")
-                                    font.pixelSize: 9.5
+                                    font.pixelSize: 10
                                     color: "#7c7f98"
                                     wrapMode: Text.WordWrap
                                     Layout.fillWidth: true
@@ -1165,7 +1165,7 @@ Category {
                                     Layout.fillWidth: true
                                     wrapMode: Text.WordWrap
                                     color: "#7c7f98"
-                                    font.pixelSize: 9.5
+                                    font.pixelSize: 10
                                     text: qsTr("Mixxx drives the USB sound card directly when Android cannot use all of its channels (e.g. the headphones of a DJ controller). Changes take effect after restarting Mixxx.")
                                 }
                             }

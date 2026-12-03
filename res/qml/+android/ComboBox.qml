@@ -63,7 +63,7 @@ ComboBox {
         color: "#f1f1f6"
         elide: root.clip ? Text.ElideNone : Text.ElideRight
         font.family: Cutlab.Style.font
-        font.pixelSize: 11.5
+        font.pixelSize: 12
         font.weight: Font.DemiBold
         leftPadding: 12
         text: root.displayText

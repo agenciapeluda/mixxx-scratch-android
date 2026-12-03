@@ -276,7 +276,7 @@ Category {
                                 elide: Text.ElideRight
                                 anchors.centerIn: parent
                                 text: root.showGuide ? qsTr("Hide") : qsTr("Show guide")
-                                font.pixelSize: 9.5
+                                font.pixelSize: 10
                                 color: "#7c7f98"
                             }
 
@@ -331,7 +331,7 @@ Category {
                                     elide: Text.ElideRight
                                     Layout.minimumWidth: 0
                                     text: qsTr("Use an OTG-capable USB-C to USB-B/A adapter or cable directly to the phone.")
-                                    font.pixelSize: 9.5
+                                    font.pixelSize: 10
                                     color: "#7c7f98"
                                 }
                             }
@@ -413,7 +413,7 @@ Category {
                                 Text {
                                     Layout.minimumWidth: 0
                                     text: qsTr("MIDI controllers (like the DDJ-400) need no permission. If Android asks 'Allow Mixxx to access the USB device?' (HID controllers), tick 'Always use for this device' and press OK.")
-                                    font.pixelSize: 9.5
+                                    font.pixelSize: 10
                                     color: "#7c7f98"
                                     wrapMode: Text.WordWrap
                                     Layout.fillWidth: true
@@ -455,7 +455,7 @@ Category {
                                 Text {
                                     Layout.minimumWidth: 0
                                     text: qsTr("• <b>Full DJ booth</b>: speakers to the RCA outputs of the controller and headphones to the front jack. Select the 'DJ controller' profile.<br>• <b>Hybrid mode</b>: if you have no external speakers, select 'Tablet + controller headphones' so the music plays through the tablet and the pre-listening through your headphones.")
-                                    font.pixelSize: 9.5
+                                    font.pixelSize: 10
                                     color: "#7c7f98"
                                     wrapMode: Text.WordWrap
                                     Layout.fillWidth: true
@@ -519,7 +519,7 @@ Category {
                                 Text {
                                     Layout.minimumWidth: 0
                                     text: qsTr("✓ <b>Pioneer DDJ-400</b>, FLX4, Inpulse and 100+ controllers come with an official mapping: it is assigned and enabled automatically the first time they are connected.<br>To add a new or modified mapping, copy it to the public Mixxx folder and press 'Scan for USB devices':")
-                                    font.pixelSize: 9.5
+                                    font.pixelSize: 10
                                     color: "#7c7f98"
                                     wrapMode: Text.WordWrap
                                     Layout.fillWidth: true
@@ -963,7 +963,7 @@ Category {
                                  ? qsTr("Editing controller")
                                  : (root.activeDevices.length > 0 ? qsTr("Controller ready") : qsTr("USB MIDI")))
                         font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: 9.5
+                        font.pixelSize: 10
                         color: "#7c7f98"
                     }
                 }

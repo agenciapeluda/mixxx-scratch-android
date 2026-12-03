@@ -50,7 +50,7 @@ Item {
         id: fontMetrics
 
         font.capitalization: Font.MixedCase
-        font.pixelSize: 10.5
+        font.pixelSize: 11
         font.weight: Font.Bold
     }
     Rectangle {
@@ -98,7 +98,7 @@ Item {
                             color: root.selected == modelData ? Cutlab.Style.white : "#8b8da6"
                             elide: Text.ElideRight
                             font.family: Cutlab.Style.font
-                            font.pixelSize: 10.5
+                            font.pixelSize: 11
                             font.weight: Font.Bold
                             fontSizeMode: Text.HorizontalFit
                             horizontalAlignment: Text.AlignHCenter

@@ -67,7 +67,7 @@ SpinBox {
                 anchors.fill: parent
                 color: Theme.white
                 font.family: Cutlab.Style.font
-                font.pixelSize: 11.5
+                font.pixelSize: 12
                 font.weight: Font.Bold
                 horizontalAlignment: Text.AlignHCenter
                 text: `${root.textFromValue(root.value, root.locale)}${root.suffix}` ?? ""

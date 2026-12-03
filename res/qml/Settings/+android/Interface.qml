@@ -430,7 +430,7 @@ Category {
                                 Layout.fillWidth: true
                                 text: qsTr("Choose the views and buttons shown at the top of the screen. At least one view stays visible.")
                                 color: "#7c7f98"
-                                font.pixelSize: 9.5
+                                font.pixelSize: 10
                                 wrapMode: Text.WordWrap
                             }
 

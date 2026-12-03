@@ -200,7 +200,7 @@ Category {
                     Text {
                         Layout.minimumWidth: 0
                         text: qsTr("Choose the folders on your device where you keep your music. Mixxx will watch them and index the tracks it finds automatically.")
-                        font.pixelSize: 9.5
+                        font.pixelSize: 10
                         color: "#7c7f98"
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
@@ -212,7 +212,7 @@ Category {
                         Layout.minimumWidth: 0
                         text: qsTr("Folders currently added:")
                         font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: 9.5
+                        font.pixelSize: 10
                         color: "#7c7f98"
                     }
 
@@ -313,7 +313,7 @@ Category {
                         Layout.minimumWidth: 0
                         text: qsTr("Shortcuts (standard Android locations):")
                         font.weight: Cutlab.Style.weightStrong
-                        font.pixelSize: 9.5
+                        font.pixelSize: 10
                         color: "#7c7f98"
                     }
 
@@ -473,7 +473,7 @@ Category {
                                 elide: Text.ElideRight
                                 Layout.minimumWidth: 0
                                 text: qsTr("Subfolders in this location (tap to open):")
-                                font.pixelSize: 9.5
+                                font.pixelSize: 10
                                 color: "#7c7f98"
                             }
 
@@ -598,7 +598,7 @@ Category {
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
                         text: qsTr("Genre of each track. Automatic: the genre tag if it is a genre; if it is empty or an ISRC code (like USSM19600058), the folder: \"08 HipHop - Underground Moderno\" is HipHop, subgenre Underground Moderno. The files are not changed.")
-                        font.pixelSize: 9.5
+                        font.pixelSize: 10
                         color: "#7c7f98"
                         wrapMode: Text.WordWrap
                     }
@@ -618,7 +618,7 @@ Category {
                         Layout.fillWidth: true
                         Layout.minimumWidth: 0
                         text: qsTr("Suggestions: open format takes any genre; same genre or same folder keep only those. Tempo and key always count.")
-                        font.pixelSize: 9.5
+                        font.pixelSize: 10
                         color: "#7c7f98"
                         wrapMode: Text.WordWrap
                     }
@@ -712,7 +712,7 @@ Category {
                             : state === "show" ? qsTr("Paused by the show mode · %1").arg(progress)
                             : state === "wifi" ? qsTr("Waiting for Wi-Fi · %1").arg(progress)
                             : qsTr("Downloading · %1").arg(progress)
-                        font.pixelSize: 9.5
+                        font.pixelSize: 10
                         color: "#7c7f98"
                         wrapMode: Text.WordWrap
                     }
@@ -751,7 +751,7 @@ Category {
                     Text {
                         Layout.minimumWidth: 0
                         text: qsTr("Tracks played from streaming platforms (Navidrome, Audius, SoundCloud, Tidal) are stored locally so playback continues without dropouts even if the internet connection is lost.")
-                        font.pixelSize: 9.5
+                        font.pixelSize: 10
                         color: "#7c7f98"
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
@@ -778,7 +778,7 @@ Category {
                                     elide: Text.ElideRight
                                     Layout.minimumWidth: 0
                                     text: qsTr("Space used:")
-                                    font.pixelSize: 9.5
+                                    font.pixelSize: 10
                                     color: "#7c7f98"
                                 }
 
@@ -860,7 +860,7 @@ Category {
                     Text {
                         Layout.minimumWidth: 0
                         text: qsTr("Saves the library (tracks, BPM, key, cues, playlists, crates and history) and the settings to %1. That folder is kept when Mixxx is uninstalled or its data is cleared, so a backup can be restored afterwards.").arg(Mixxx.MobileLibrary.backupDirectory)
-                        font.pixelSize: 9.5
+                        font.pixelSize: 10
                         color: "#7c7f98"
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
@@ -991,7 +991,7 @@ Category {
                     Text {
                         Layout.minimumWidth: 0
                         text: qsTr("Copies the Rekordbox export of a USB stick (playlists, analysis and tracks) to %1/<name>. The copy appears under Rekordbox in the library like the stick itself, also when the stick is not plugged in. Backing up the stick again only copies what changed, and deletes what was removed from the stick.").arg("/storage/emulated/0/Music/Mixxx/Rekordbox")
-                        font.pixelSize: 9.5
+                        font.pixelSize: 10
                         color: "#7c7f98"
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
@@ -1229,7 +1229,7 @@ Category {
                     Text {
                         Layout.minimumWidth: 0
                         text: qsTr("Calculates the BPM, beatgrid and musical key of your tracks in the background. Pre-analyzed tracks load instantly and the harmonic assistant can highlight compatible tracks.")
-                        font.pixelSize: 9.5
+                        font.pixelSize: 10
                         color: "#7c7f98"
                         wrapMode: Text.WordWrap
                         Layout.fillWidth: true
@@ -1476,7 +1476,7 @@ Category {
                 Layout.minimumWidth: 0
                 Layout.fillWidth: true
                 text: qsTr("The waveforms, keys and the rest of the analysis are done again in the background. You can keep the beatgrids or analyze them again too.")
-                font.pixelSize: 9.5
+                font.pixelSize: 10
                 color: "#7c7f98"
                 wrapMode: Text.WordWrap
             }
@@ -1578,7 +1578,7 @@ Category {
                 Layout.minimumWidth: 0
                 Layout.fillWidth: true
                 text: qsTr("Your current library and settings are replaced by the backup (a copy of them is kept). Mixxx closes; open it again to finish.")
-                font.pixelSize: 9.5
+                font.pixelSize: 10
                 color: "#7c7f98"
                 wrapMode: Text.WordWrap
             }

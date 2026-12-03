@@ -1423,7 +1423,7 @@ Rectangle {
                                         maximumLineCount: 2
                                         lineHeight: 1.15
                                         font.family: Style.font
-                                        font.pixelSize: 11.5
+                                        font.pixelSize: 12
                                         font.weight: Font.Medium
                                         text: leftRow.label
                                     }
@@ -1970,7 +1970,7 @@ Rectangle {
                         y: 4
                         color: "#8b8da6"
                         font.family: Style.font
-                        font.pixelSize: 7.5
+                        font.pixelSize: 8
                         font.weight: Font.Bold
                         font.letterSpacing: 0.45
                         text: qsTr("CARGAR EN")
@@ -2168,7 +2168,7 @@ Rectangle {
                         anchors.verticalCenter: parent.verticalCenter
                         color: "#ffffff"
                         font.family: Style.font
-                        font.pixelSize: 11.5
+                        font.pixelSize: 12
                         font.weight: Font.ExtraBold
                         text: qsTr("SIGUE")
                     }
@@ -2193,7 +2193,7 @@ Rectangle {
                         elide: Text.ElideRight
                         color: "#c9cbe0"
                         font.family: Style.font
-                        font.pixelSize: 11.5
+                        font.pixelSize: 12
                         textFormat: Text.StyledText
                         text: nextRow.next ? "<b><font color=\"#ffffff\">" + nextRow.next.title + "</font></b> · " + nextRow.next.artist : qsTr("La cola está vacía")
                     }
@@ -2206,7 +2206,7 @@ Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
                     color: "#8b8da6"
                     font.family: Style.font
-                    font.pixelSize: 11.5
+                    font.pixelSize: 12
                     text: qsTr("entra en %1 cuando termine %2").arg(Style.deckLetter(root.defaultGroup())).arg(Style.deckLetter(root.versusGroup)) + (autoDjOn.value > 0 ? " · AUTO DJ" : "")
                 }
             }
@@ -2230,7 +2230,7 @@ Rectangle {
                     Text {
                         color: "#8b8da6"
                         font.family: Style.font
-                        font.pixelSize: 8.5
+                        font.pixelSize: 9
                         font.weight: Font.Bold
                         font.letterSpacing: 0.5
                         text: qsTr("SUGERIDOS")
@@ -2245,7 +2245,7 @@ Rectangle {
                     Text {
                         color: "#8b8da6"
                         font.family: Style.font
-                        font.pixelSize: 8.5
+                        font.pixelSize: 9
                         font.weight: Font.DemiBold
                         text: qsTr("pegan con %1").arg(Style.deckLetter(root.versusGroup))
                     }
