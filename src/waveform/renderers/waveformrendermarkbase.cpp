@@ -76,7 +76,17 @@ void WaveformRenderMarkBase::updateMarksFromCues() {
         // [AI-generated text, Claude (Anthropic) — start]
         // Cutlab 1.33.13: the label of the prototype, "N: NAME" (or just the
         // number when the cue has no name)
-        const QString cueName = pCue->getLabel().trimmed();
+        QString cueName = pCue->getLabel().trimmed();
+        // 1.33.21: a name that already starts with the number ("1: INTRO",
+        // or just "7") is not numbered twice ("1: 1: INTRO", "7: 7")
+        {
+            const QString num = QString::number(hotCue + 1);
+            if (cueName == num) {
+                cueName.clear();
+            } else if (cueName.startsWith(num + QLatin1Char(':'))) {
+                cueName = cueName.mid(num.size() + 1).trimmed();
+            }
+        }
         QString newLabel = cueName.isEmpty()
                 ? QString::number(hotCue + 1)
                 : QString::number(hotCue + 1) + QStringLiteral(": ") + cueName.toUpper();

@@ -198,7 +198,8 @@ Item {
                 // carry no label
                 // Cutlab 1.33.12: as in the prototype, an empty pad is dark
                 // and blank (the found DROP still says so)
-                text: pad.number <= 4 && (isSet || (pad.number === 3 && root.detectedDrop)) ? Style.cueNames[pad.number - 1] : ""
+                // 1.33.21: pads 5-8 show their number when set, as in the prototype (AI-generated, Claude)
+                text: pad.number <= 4 && (isSet || (pad.number === 3 && root.detectedDrop)) ? Style.cueNames[pad.number - 1] : (isSet ? String(pad.number) : "")
                 dimmed: !isSet
                 padColor: isSet ? cueColor : (number === 3 && root.detectedDrop ? Qt.alpha(Style.hotcueColor(3), 0.7) : "transparent")
                 color: isSet ? (pressed ? Qt.lighter(cueColor, 1.25) : Qt.darker(cueColor, 1.35)) : (pressed ? Style.buttonPressed : Style.button)
