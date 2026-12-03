@@ -15,8 +15,19 @@ Row {
     // is left empty for the crossfader) and a fourth when upright
     property int slots: 4
     readonly property real buttonWidth: (width - spacing * (slots - 1)) / slots
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.9: the grid of the phone. The tools button takes the side
+    // column (48 dp) and PLAY, CUE and SYNC a pad each (77 dp), so the row
+    // lines up with the pads below. Left at -1, the old equal slots.
+    // [AI-generated text, Claude (Anthropic) — end]
+    property real sideWidth: -1
+    property real padWidth: -1
+    property real cornerRadius: -1
+    readonly property real firstWidth: sideWidth > 0 ? sideWidth : buttonWidth
+    readonly property real restWidth: padWidth > 0 ? padWidth : buttonWidth
+    readonly property real buttonRadius: cornerRadius >= 0 ? cornerRadius : height / 2
     // Where the buttons end, on the side of the other deck
-    readonly property real usedWidth: buttonWidth * 4 + spacing * 3
+    readonly property real usedWidth: firstWidth + restWidth * 3 + spacing * 3
 
     readonly property bool loaded: trackLoaded.value > 0
     readonly property bool playing: play.value > 0
@@ -197,7 +208,10 @@ Row {
 
         property bool on: false
 
-        interval: Math.round(30000 / Math.max(60, bpm.value > 0 ? bpm.value : 120))
+        // [AI-generated text, Claude (Anthropic) — start]
+        // Grid: a 1 s blink, like the prototype; otherwise on the beat
+        interval: root.sideWidth > 0 ? 500 : Math.round(30000 / Math.max(60, bpm.value > 0 ? bpm.value : 120))
+        // [AI-generated text, Claude (Anthropic) — end]
         repeat: true
         running: root.loaded && !root.playing && cueIndicator.value <= 0
         onRunningChanged: on = false
@@ -206,48 +220,56 @@ Row {
 
     // The tools of the deck
     CLButton {
-        width: root.buttonWidth
+        width: root.firstWidth
         height: root.height
-        radius: height / 2
-        icon: "mixer"
+        radius: root.buttonRadius
+        icon: root.toolsOpen && root.sideWidth > 0 ? "close" : "mixer"
         iconSize: Math.min(22, height * 0.46)
         lit: root.toolsOpen
         onClicked: root.toolsRequested()
     }
     // PLAY / PAUSE
     CLButton {
-        width: root.buttonWidth
+        width: root.restWidth
         height: root.height
-        radius: height / 2
+        radius: root.buttonRadius
         icon: root.showPlaying ? "pause" : "play"
         iconSize: Math.min(22, height * 0.46)
-        fillColor: root.showPlaying ? Style.deckColor(root.group) : "#1d1b33"
-        highlighted: root.showPlaying
+        // Cutlab 1.33.9: sounding, neutral grey with the pause (the deck
+        // color is for the pads)
+        fillColor: root.showPlaying ? (root.sideWidth > 0 ? "#3a3b4f" : Style.deckColor(root.group)) : "#1d1b33"
+        highlighted: root.showPlaying && root.sideWidth <= 0
         onClicked: root.togglePlay()
     }
     // CUE, like a CDJ
     CLButton {
-        width: root.buttonWidth
+        width: root.restWidth
         height: root.height
-        radius: height / 2
+        radius: root.buttonRadius
         text: "CUE"
         fontSize: Math.max(10, Math.min(14, height * 0.3, root.buttonWidth * 0.24))
         lit: root.cueLit
-        litColor: Style.cue
+        // [AI-generated text, Claude (Anthropic) — start]
+        // Grid: the orange of the prototype (steady on the cue, blinking
+        // when stopped away from it)
+        litColor: root.sideWidth > 0 ? "#f0a030" : Style.cue
+        // [AI-generated text, Claude (Anthropic) — end]
         onPressedDown: cueDefault.value = 1
         onReleased: cueDefault.value = 0
     }
     // SYNC
     CLButton {
-        width: root.buttonWidth
+        width: root.restWidth
         height: root.height
-        radius: height / 2
+        radius: root.buttonRadius
         // On: filled in the deck color, bold (it says the beats are locked;
         // the leader carries a dot under the label)
         text: "SYNC"
         fontSize: Math.max(10, Math.min(14, height * 0.3, root.buttonWidth * 0.24))
         fontWeight: sync.value > 0 ? Style.weightBold : Style.weightMedium
-        litColor: Style.deckColor(root.group)
+        // Cutlab 1.33.9 (grid): on, light neutral with dark text
+        litColor: root.sideWidth > 0 ? "#c9cad8" : Style.deckColor(root.group)
+        fillColor: sync.value > 0 && root.sideWidth > 0 ? "#c9cad8" : Style.button
         textColor: sync.value > 0 ? Style.background : Style.text
         highlighted: sync.value > 0
         onClicked: sync.value = sync.value > 0 ? 0 : 1

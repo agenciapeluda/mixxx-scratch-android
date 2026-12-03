@@ -39,11 +39,22 @@ Rectangle {
     }
     readonly property bool tools1: root.host.tools1
     readonly property bool tools2: root.host.tools2
-    readonly property real gap: 8
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.9: the grid of the phone sideways (designed on the S23
+    // Ultra, 891 x 412 dp, scaled to the width of the screen): safe margin 30
+    // on each side, side column 48, pads 77, gutter 7, center 49, header 56,
+    // transport 40, pads 2 x 44, bottom margin 7. The tablet keeps its sizes.
+    // [AI-generated text, Claude (Anthropic) — end]
+    readonly property bool grid: !root.portrait && !root.host.tablet
+    readonly property real dp: root.width / 891
+    function gu(v) {
+        return v * root.dp;
+    }
+    readonly property real gap: root.grid ? root.gu(7) : 8
     // Cutlab 1.33.6 (tablet): the waveforms run behind the dials and a dark
     // gradient, more closed at the dial, keeps the dial readable
     readonly property bool behindDial: !root.portrait && root.host.tablet && !root.extended
-    readonly property real centerGap: root.portrait ? 0 : 64
+    readonly property real centerGap: root.portrait ? 0 : (root.grid ? root.gu(63) : 64)
 
     signal libraryRequested(string group)
     signal menuRequested
@@ -59,16 +70,20 @@ Rectangle {
         id: topBar
 
         width: parent.width
-        height: root.portrait ? 104 : Math.round(Math.max(54, Math.min(76, root.height * 0.14)))
-        color: Style.topBar
+        height: root.portrait ? 104 : (root.grid ? Math.round(root.gu(56)) : Math.round(Math.max(54, Math.min(76, root.height * 0.14))))
+        // Cutlab 1.33.9 (grid): each deck has its own panel
+        color: root.grid ? Style.background : Style.topBar
         z: 2
 
         DeckHeader {
-            x: 0
+            x: root.grid ? root.gu(30) : 0
             y: 0
-            width: root.portrait ? parent.width - markBox.width - 8 : (parent.width - markBox.width) / 2 - 10
+            width: root.portrait ? parent.width - markBox.width - 8 : (root.grid ? root.gu(384) : (parent.width - markBox.width) / 2 - 10)
             height: root.portrait ? parent.height / 2 : parent.height
             group: "[Channel1]"
+            coverSize: root.grid ? root.gu(48) : -1
+            gutter: root.grid ? root.gap : 8
+            panelRadius: root.grid ? root.gu(9) : 0
             onBrowseRequested: root.libraryRequested("[Channel1]")
         }
         Item {
@@ -76,7 +91,7 @@ Rectangle {
 
             x: root.portrait ? parent.width - width - 4 : (parent.width - width) / 2
             y: root.portrait ? 0 : 0
-            width: root.portrait ? parent.height / 2 : parent.height * 0.84
+            width: root.portrait ? parent.height / 2 : (root.grid ? root.gu(49) : parent.height * 0.84)
             height: root.portrait ? parent.height / 2 : parent.height
 
             Image {
@@ -96,12 +111,15 @@ Rectangle {
             }
         }
         DeckHeader {
-            x: root.portrait ? 0 : markBox.x + markBox.width + 10
+            x: root.portrait ? 0 : (root.grid ? parent.width - root.gu(30 + 384) : markBox.x + markBox.width + 10)
             y: root.portrait ? parent.height / 2 : 0
-            width: root.portrait ? parent.width : parent.width - x
+            width: root.portrait ? parent.width : (root.grid ? root.gu(384) : parent.width - x)
             height: root.portrait ? parent.height / 2 : parent.height
             group: "[Channel2]"
             coverOnRight: true
+            coverSize: root.grid ? root.gu(48) : -1
+            gutter: root.grid ? root.gap : 8
+            panelRadius: root.grid ? root.gu(9) : 0
             onBrowseRequested: root.libraryRequested("[Channel2]")
         }
     }
@@ -115,26 +133,31 @@ Rectangle {
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.margins: root.gap
+        anchors.leftMargin: root.grid ? root.gu(30) : root.gap
+        anchors.rightMargin: root.grid ? root.gu(30) : root.gap
 
         readonly property real xfaderHeight: root.portrait ? 48 : Math.round(Math.max(36, Math.min(48, height * 0.12)))
         // The buttons of a deck
-        readonly property real deckRowHeight: Math.round(Math.max(38, Math.min(52, height * 0.12)))
+        readonly property real deckRowHeight: root.grid ? root.gu(40) : Math.round(Math.max(38, Math.min(52, height * 0.12)))
         readonly property real infoHeight: Math.round(Math.max(54, Math.min(72, height * 0.16)))
         // What goes under the stage: the buttons, then two rows of pads at
         // the least a finger needs (or the info strip, in the same room)
-        readonly property real padAreaHeight: Math.max(infoHeight, 2 * Style.touchMin + 6)
+        readonly property real padAreaHeight: root.grid ? root.gu(2 * 44 + 7) : Math.max(infoHeight, 2 * Style.touchMin + 6)
         readonly property real controlsHeight: deckRowHeight + root.gap + padAreaHeight
         readonly property real stageHeight: height - controlsHeight - root.gap - (root.portrait ? xfaderHeight + root.gap : 0)
         readonly property real controlsY: height - controlsHeight
         // Where the buttons of a deck end (4 of 5 slots of its half)
         readonly property real deckUsed: {
+            if (root.grid) {
+                return root.gu(48 + 3 * (77 + 7));
+            }
             const slot = (halfWidth - 6 * 4) / 5;
             return slot * 4 + 6 * 3;
         }
         // Each half below the stage
         readonly property real halfWidth: (width - root.centerGap) / 2
         // The block of a deck on the stage: pitch strip and dial
-        readonly property real pitchWidth: root.portrait ? 0 : Math.round(Math.max(46, Math.min(56, width * 0.05)))
+        readonly property real pitchWidth: root.portrait ? 0 : root.grid ? root.gu(48) : Math.round(Math.max(46, Math.min(56, width * 0.05)))
         readonly property real dialSize: root.extended ? 0 : Math.min(stageHeight, Math.round(width * (root.portrait ? 0.27 : 0.25)))
         readonly property real deckBlock: pitchWidth + (root.extended ? 0 : dialSize + root.gap)
         // Where the waveforms go, between what is on each side
@@ -248,6 +271,69 @@ Rectangle {
                 }
             }
 
+            // [AI-generated text, Claude (Anthropic) — start]
+            // Grid only: Q (quantize, both decks) and the view chip
+            // (HOR → VERT → EXT), symmetric around the playhead, above the
+            // waveform (below it in the upright view)
+            Mixxx.ControlProxy {
+                id: quant1
+
+                group: "[Channel1]"
+                key: "quantize"
+            }
+            Mixxx.ControlProxy {
+                id: quant2
+
+                group: "[Channel2]"
+                key: "quantize"
+            }
+            Item {
+                id: waveChips
+
+                readonly property real ph: waves.width / 2
+                readonly property real cy: root.waveMode === "vertical" ? waves.height - root.gu(26) : root.gu(6)
+                visible: root.grid
+                anchors.fill: parent
+                z: 5
+
+                CLButton {
+                    x: waveChips.ph - root.gu(14) - width
+                    y: waveChips.cy
+                    width: root.gu(40)
+                    height: root.gu(20)
+                    radius: root.gu(6)
+                    text: "Q"
+                    fontSize: 11
+                    fontWeight: Font.Bold
+                    lit: quant1.value > 0 && quant2.value > 0
+                    litColor: "#e8e9f2"
+                    fillColor: lit ? "#e8e9f2" : Style.raised
+                    textColor: lit ? "#14152a" : Style.textDim
+                    onClicked: {
+                        const on = !(quant1.value > 0 && quant2.value > 0);
+                        quant1.value = on ? 1 : 0;
+                        quant2.value = on ? 1 : 0;
+                    }
+                }
+                CLButton {
+                    x: waveChips.ph + root.gu(14)
+                    y: waveChips.cy
+                    width: root.gu(40)
+                    height: root.gu(20)
+                    radius: root.gu(6)
+                    text: root.waveMode === "vertical" ? "VERT" : (root.extended ? "EXT" : "HOR")
+                    fontSize: 10
+                    fontWeight: Font.Bold
+                    fillColor: Style.raised
+                    textColor: Style.text
+                    onClicked: {
+                        const order = ["horizontal", "vertical", "extended"];
+                        root.host.setWaveMode(order[(order.indexOf(root.waveMode) + 1) % 3]);
+                    }
+                }
+            }
+            // [AI-generated text, Claude (Anthropic) — end]
+
             LetsktchChip {
                 anchors.right: parent.right
                 anchors.rightMargin: Style.spaceSm
@@ -337,6 +423,10 @@ Rectangle {
                     width: parent.width
                     height: area.deckRowHeight
                     slots: root.portrait ? 4 : 5
+                    spacing: root.grid ? root.gap : 6
+                    sideWidth: root.grid ? root.gu(48) : -1
+                    padWidth: root.grid ? root.gu(77) : -1
+                    cornerRadius: root.grid ? root.gu(9) : -1
                     group: deckControls.modelData
                     mirrored: deckControls.mirrored
                     toolsOpen: deckControls.toolsOpen
@@ -360,6 +450,16 @@ Rectangle {
                     group: deckControls.modelData
                     mirrored: deckControls.mirrored
                     compact: root.portrait
+                    pickerWidth: root.grid ? root.gu(48) : -1
+                    gutter: root.grid ? root.gap : -1
+                    dvsOpen: deckControls.toolsOpen && (deckControls.index === 0 ? root.host.tool1 : root.host.tool2) === 6
+                    onDvsRequested: {
+                        if (dvsOpen) {
+                            root.host.closeTools(deckControls.modelData);
+                        } else {
+                            root.host.openTool(deckControls.modelData, 6);
+                        }
+                    }
                     mode: deckControls.index === 0 ? root.host.padMode1 : root.host.padMode2
                     onModeChanged: {
                         if (deckControls.index === 0) {
@@ -380,15 +480,46 @@ Rectangle {
             x: (area.width - width) / 2
             // 1.33.1: with the pads hidden it goes in the strip below the
             // row of buttons (the crossfader is in that row now)
-            y: area.controlsY + area.deckRowHeight + root.gap + (area.padAreaHeight - height) / 2
             // A tall handle, not a circle: 48 wide and up to 72 high
-            width: root.centerGap - 16
-            height: Math.min(72, area.padAreaHeight - 8)
-            radius: Style.radiusPanel
+            // [AI-generated text, Claude (Anthropic) — start]
+            // Grid: the lower pad row only (AUTO DJ takes the upper one)
+            y: root.grid ? area.controlsY + area.deckRowHeight + root.gap + (area.padAreaHeight + root.gap) / 2 : area.controlsY + area.deckRowHeight + root.gap + (area.padAreaHeight - height) / 2
+            // [AI-generated text, Claude (Anthropic) — end]
+            width: root.grid ? root.gu(49) : root.centerGap - 16
+            height: root.grid ? (area.padAreaHeight - root.gap) / 2 : Math.min(72, area.padAreaHeight - 8)
+            radius: root.grid ? root.gu(9) : Style.radiusPanel
             text: root.padsHidden ? "▲" : "▼"
             fontSize: 16
             onClicked: root.togglePadsFooter()
         }
+
+        // [AI-generated text, Claude (Anthropic) — start]
+        // Grid: AUTO DJ in the upper pad row of the center column (white
+        // when on, like the other global switches); hold opens the Auto DJ panel
+        Mixxx.ControlProxy {
+            id: autoDjOn
+
+            group: "[AutoDJ]"
+            key: "enabled"
+        }
+        CLButton {
+            visible: root.grid
+            x: (area.width - width) / 2
+            y: area.controlsY + area.deckRowHeight + root.gap
+            width: root.gu(49)
+            height: (area.padAreaHeight - root.gap) / 2
+            radius: root.gu(9)
+            text: "AUTO\nDJ"
+            fontSize: 10
+            fontWeight: Font.Bold
+            lit: autoDjOn.value > 0
+            litColor: "#e8e9f2"
+            fillColor: lit ? "#e8e9f2" : Style.button
+            textColor: lit ? "#14152a" : Style.text
+            onClicked: autoDjOn.value = autoDjOn.value > 0 ? 0 : 1
+            onPressAndHold: root.host.autoDJRequested()
+        }
+        // [AI-generated text, Claude (Anthropic) — end]
 
         // ----- The tools of a deck, in its room -----
         Repeater {

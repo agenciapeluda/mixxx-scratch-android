@@ -24,14 +24,29 @@ Item {
     // its Samples tab (a controller can still ask for them)
     readonly property var order: [0, 1, 2, 3, 4, 6]
 
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.9: the grid of the phone: the mode button is the side
+    // column (48 dp) and the pads are 77 dp with a 7 dp gutter. Left at -1,
+    // the old sizes.
+    // [AI-generated text, Claude (Anthropic) — end]
+    property real pickerWidth: -1
+    property real gutter: -1
+    readonly property real gap: gutter > 0 ? gutter : 6
+    // Cutlab 1.33.9 (grid): the side column carries two buttons, DVS over
+    // the row of pads above and the mode of the pads beside the row below
+    readonly property bool split: !compact && pickerWidth > 0
+    property bool dvsOpen: false
+
     signal loadSampleRequested(string group)
+    signal dvsRequested
 
     Rectangle {
         id: picker
 
         x: root.compact ? 0 : (root.mirrored ? root.width - width : 0)
-        width: root.compact ? root.width : Math.round(Math.max(54, Math.min(84, root.width * 0.16)))
-        height: root.compact ? 26 : root.height
+        width: root.compact ? root.width : (root.pickerWidth > 0 ? root.pickerWidth : Math.round(Math.max(54, Math.min(84, root.width * 0.16))))
+        y: root.split ? root.height - height : 0
+        height: root.compact ? 26 : (root.split ? (root.height - root.gap) / 2 : root.height)
         radius: Style.radiusControl
         color: pickerMouse.pressed ? Style.buttonPressed : Style.raised
 
@@ -40,7 +55,7 @@ Item {
         Column {
             anchors.centerIn: parent
             width: picker.width - 8
-            spacing: Style.padGap
+            spacing: root.gutter > 0 ? root.gutter : Style.padGap
             visible: !root.compact
 
             Text {
@@ -95,12 +110,24 @@ Item {
         }
     }
 
+    CLButton {
+        visible: root.split
+        x: picker.x
+        width: picker.width
+        height: picker.height
+        radius: Style.radiusControl
+        icon: "scratch"
+        iconSize: Math.min(22, height * 0.46)
+        lit: root.dvsOpen
+        onClicked: root.dvsRequested()
+    }
+
     Item {
         id: pads
 
-        x: root.compact ? 0 : (root.mirrored ? 0 : picker.width + 6)
+        x: root.compact ? 0 : (root.mirrored ? 0 : picker.width + root.gap)
         y: root.compact ? picker.height + 4 : 0
-        width: root.compact ? root.width : root.width - picker.width - 6
+        width: root.compact ? root.width : root.width - picker.width - root.gap
         height: root.compact ? root.height - picker.height - 4 : root.height
 
         // No explanatory bar: the pads take the whole block
@@ -115,7 +142,7 @@ Item {
 
             HotcuePads {
                 group: root.group
-                spacing: Style.padGap
+                spacing: root.gutter > 0 ? root.gutter : Style.padGap
             }
         }
         Component {
@@ -123,7 +150,7 @@ Item {
 
             RollPads {
                 group: root.group
-                spacing: Style.padGap
+                spacing: root.gutter > 0 ? root.gutter : Style.padGap
             }
         }
         Component {
@@ -131,7 +158,7 @@ Item {
 
             LoopPads {
                 group: root.group
-                spacing: Style.padGap
+                spacing: root.gutter > 0 ? root.gutter : Style.padGap
             }
         }
         Component {
@@ -140,7 +167,7 @@ Item {
             ScratchPads {
                 group: root.group
                 engine: root.letsktch ? root.letsktch.deckOf(root.group) : null
-                spacing: Style.padGap
+                spacing: root.gutter > 0 ? root.gutter : Style.padGap
             }
         }
         Component {
@@ -155,7 +182,7 @@ Item {
 
             LyricsPads {
                 group: root.group
-                spacing: Style.padGap
+                spacing: root.gutter > 0 ? root.gutter : Style.padGap
             }
         }
         Component {
@@ -163,7 +190,7 @@ Item {
 
             DvsPads {
                 group: root.group
-                spacing: Style.padGap
+                spacing: root.gutter > 0 ? root.gutter : Style.padGap
             }
         }
         Component {
@@ -171,7 +198,7 @@ Item {
 
             StemPads {
                 group: root.group
-                spacing: Style.padGap
+                spacing: root.gutter > 0 ? root.gutter : Style.padGap
             }
         }
     }

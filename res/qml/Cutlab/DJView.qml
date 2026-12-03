@@ -842,7 +842,7 @@ Rectangle {
             sections1: sectionsA
             sections2: sectionsB
             onLibraryRequested: group => root.openLibrary(group)
-            onMenuRequested: mainMenu.open()
+            onMenuRequested: mainMenu.opened ? mainMenu.close() : mainMenu.open()
         }
     }
     Component {
@@ -854,7 +854,7 @@ Rectangle {
             sections1: sectionsA
             sections2: sectionsB
             onLibraryRequested: group => root.openLibrary(group)
-            onMenuRequested: mainMenu.open()
+            onMenuRequested: mainMenu.opened ? mainMenu.close() : mainMenu.open()
         }
     }
 
@@ -953,6 +953,13 @@ Rectangle {
     // The menu of the mark: quick toggles, the look of the screen, the rest
     MainMenu {
         id: mainMenu
+
+        // [AI-generated text, Claude (Anthropic) — start]
+        // Cutlab 1.33.9: sideways on the phone, the grid menu under the header
+        grid: !root.portrait && !root.tablet
+        dp: root.width / 891
+        headerHeight: root.width / 891 * 56
+        // [AI-generated text, Claude (Anthropic) — end]
 
         recording: recording.value > 0
         waveMode: root.waveMode

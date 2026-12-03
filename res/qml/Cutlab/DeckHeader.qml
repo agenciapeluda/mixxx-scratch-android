@@ -12,6 +12,15 @@ Item {
     required property string group
     // The cover sits on the outer side: left for deck 1, right for deck 2
     property bool coverOnRight: false
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.9: the grid of the phone. The header is a panel with
+    // rounded lower corners; the cover is as wide as the side column (48 dp)
+    // and sits over it, centered in the height; the text starts over the
+    // first pad. Left at -1, the old sizes.
+    // [AI-generated text, Claude (Anthropic) — end]
+    property real coverSize: -1
+    property real gutter: 8
+    property real panelRadius: 0
     readonly property var deckPlayer: Mixxx.PlayerManager.getPlayer(group)
     readonly property var currentTrack: deckPlayer ? deckPlayer.currentTrack : null
     readonly property bool loaded: trackLoaded.value > 0
@@ -61,13 +70,28 @@ Item {
     }
 
     Rectangle {
+        anchors.fill: parent
+        visible: root.coverSize > 0
+        color: Style.panel
+        radius: root.panelRadius
+
+        Rectangle {
+            width: parent.width
+            height: parent.radius
+            color: parent.color
+        }
+    }
+
+    Rectangle {
         id: cover
 
-        anchors.top: parent.top
+        anchors.top: root.coverSize > 0 ? undefined : parent.top
         anchors.topMargin: Style.spaceSm
-        anchors.bottom: parent.bottom
+        anchors.bottom: root.coverSize > 0 ? undefined : parent.bottom
         anchors.bottomMargin: Style.spaceSm
-        x: root.coverOnRight ? root.width - width - 8 : 8
+        anchors.verticalCenter: root.coverSize > 0 ? parent.verticalCenter : undefined
+        x: root.coverSize > 0 ? (root.coverOnRight ? root.width - width : 0) : (root.coverOnRight ? root.width - width - 8 : 8)
+        height: root.coverSize > 0 ? root.coverSize : implicitHeight
         width: height
         radius: Style.radiusControl
         color: "#1d1d1f"
@@ -103,8 +127,8 @@ Item {
         anchors.bottom: parent.bottom
         anchors.left: root.coverOnRight ? parent.left : cover.right
         anchors.right: root.coverOnRight ? cover.left : parent.right
-        anchors.leftMargin: root.coverOnRight ? 8 : 14
-        anchors.rightMargin: root.coverOnRight ? 14 : 8
+        anchors.leftMargin: root.coverSize > 0 ? root.gutter : (root.coverOnRight ? 8 : 14)
+        anchors.rightMargin: root.coverSize > 0 ? root.gutter : (root.coverOnRight ? 14 : 8)
 
         readonly property real remaining: Math.max(0, duration.value * (1 - playPosition.value)) / Math.max(0.01, rateRatio.value)
 
