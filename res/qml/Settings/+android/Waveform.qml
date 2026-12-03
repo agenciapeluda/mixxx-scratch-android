@@ -599,7 +599,8 @@ Category {
         anchors.left: parent.left
         anchors.right: parent.right
         // Grows when its buttons stack on a narrow screen, so none is cut off
-        height: Math.max(58, actionRow.implicitHeight + 20)
+        height: root.gridShell ? 0 : (Math.max(58, actionRow.implicitHeight + 20))
+        visible: !root.gridShell
         color: Cutlab.Style.panel
         border.color: Cutlab.Style.divider
         border.width: 1

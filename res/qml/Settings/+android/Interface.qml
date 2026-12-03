@@ -85,6 +85,22 @@ Category {
         loadInterface();
     }
 
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.11: one way to save (the grid shell saves on every change)
+    readonly property bool dirty: decksTab.dirty || themeColorTab.dirty
+    function save() {
+        if (decksTab.dirty) {
+            root.saveDeck();
+        }
+        if (themeColorTab.dirty) {
+            root.saveInterface();
+        }
+    }
+    function reset() {
+        root.resetDeck();
+        root.resetInterface();
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
     function saveDeck() {
         Mixxx.Config.controlCueDefault = cueModeInput.currentIndex;
         Mixxx.Config.controlSetIntroStartAtMainCue = setIntroStartToMainCueInput.selected === "on";
@@ -1030,7 +1046,8 @@ Category {
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 58
+        height: root.gridShell ? 0 : (58)
+        visible: !root.gridShell
         color: Cutlab.Style.raised
         border.color: Cutlab.Style.divider
         border.width: 1

@@ -372,7 +372,9 @@ Rectangle {
                     fontSize: 11
                     fontWeight: Font.Bold
                     lit: quant1.value > 0 && quant2.value > 0
-                    litColor: "#e8e9f2"
+                    // lit = white chip: the label (litColor) goes dark
+            litColor: "#14152a"
+            litBorder: false
                     fillColor: lit ? "#e8e9f2" : Style.raised
                     textColor: lit ? "#14152a" : Style.textDim
                     onClicked: {
@@ -582,7 +584,9 @@ Rectangle {
             fontSize: 10
             fontWeight: Font.Bold
             lit: autoDjOn.value > 0
-            litColor: "#e8e9f2"
+            // lit = white chip: the label (litColor) goes dark
+            litColor: "#14152a"
+            litBorder: false
             fillColor: lit ? "#e8e9f2" : Style.button
             textColor: lit ? "#14152a" : Style.text
             onClicked: autoDjOn.value = autoDjOn.value > 0 ? 0 : 1

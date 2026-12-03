@@ -33,6 +33,85 @@ Category {
             anchors.margins: 12
             spacing: 12
 
+            // [AI-generated text, Claude (Anthropic) — start]
+            // Cutlab 1.33.11: Soporte. Diagnóstico and Compartir log left the
+            // logo menu of the grid, so they live here
+            Rectangle {
+                id: support
+
+                property bool diagnosticsOn: Mixxx.Application.configValue("[Cutlab]", "diagnostics", "0") === "1"
+                property bool shareFailed: false
+
+                Layout.fillWidth: true
+                color: "#0e0d1a"
+                border.color: "#1d1b33"
+                border.width: 1
+                implicitHeight: supportCol.implicitHeight + 28
+
+                ColumnLayout {
+                    id: supportCol
+
+                    anchors.fill: parent
+                    anchors.margins: 14
+                    spacing: 8
+
+                    Text {
+                        text: qsTr("SOPORTE")
+                        color: "#8b85ff"
+                        font.pixelSize: 10
+                        font.weight: Font.Bold
+                        font.letterSpacing: 0.5
+                    }
+                    FormRow {
+                        Layout.fillWidth: true
+                        spacing: 10
+
+                        Text {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            wrapMode: Text.WordWrap
+                            color: "#c9cbe0"
+                            font.pixelSize: 12
+                            text: qsTr("Diagnóstico: cuadros por segundo, audio y DVS sobre la pantalla principal.")
+                        }
+                        Skin.Button {
+                            Layout.preferredHeight: 40
+                            Layout.preferredWidth: 150
+                            activeColor: "#8b85ff"
+                            backgroundColor: support.diagnosticsOn ? "#2a2650" : "#17162a"
+                            normalColor: support.diagnosticsOn ? "#ffffff" : "#ada9ff"
+                            font.weight: Font.DemiBold
+                            text: support.diagnosticsOn ? qsTr("DIAGNÓSTICO: SÍ") : qsTr("DIAGNÓSTICO: NO")
+                            onClicked: {
+                                support.diagnosticsOn = !support.diagnosticsOn;
+                                Mixxx.Application.setConfigValue("[Cutlab]", "diagnostics", support.diagnosticsOn ? "1" : "0");
+                            }
+                        }
+                    }
+                    FormRow {
+                        Layout.fillWidth: true
+                        spacing: 10
+
+                        Text {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            wrapMode: Text.WordWrap
+                            color: support.shareFailed ? "#e0485c" : "#c9cbe0"
+                            font.pixelSize: 12
+                            text: support.shareFailed ? qsTr("No hay log para compartir.") : qsTr("Compartir log: para reportar fallas.")
+                        }
+                        Skin.Button {
+                            Layout.preferredHeight: 40
+                            Layout.preferredWidth: 150
+                            font.weight: Font.DemiBold
+                            text: qsTr("COMPARTIR LOG")
+                            onClicked: support.shareFailed = !Mixxx.Cutlab.shareLog()
+                        }
+                    }
+                }
+            }
+            // [AI-generated text, Claude (Anthropic) — end]
+
             // App identity
             Rectangle {
                 Layout.fillWidth: true

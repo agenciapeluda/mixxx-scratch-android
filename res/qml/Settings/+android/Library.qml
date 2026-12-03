@@ -1249,7 +1249,8 @@ Category {
         anchors.bottom: parent.bottom
         anchors.left: parent.left
         anchors.right: parent.right
-        height: 58
+        height: root.gridShell ? 0 : (58)
+        visible: !root.gridShell
         color: Cutlab.Style.panel
         border.color: Cutlab.Style.divider
         border.width: 1

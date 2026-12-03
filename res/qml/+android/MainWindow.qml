@@ -1036,6 +1036,16 @@ Item {
     Skin.Settings {
         id: settingsPopup
 
+        // [AI-generated text, Claude (Anthropic) — start]
+        // Cutlab 1.33.11: Diagnóstico is switched in Ajustes › Acerca de;
+        // the main screen picks it up when the settings close
+        onClosed: {
+            if (cutlabView.item) {
+                cutlabView.item.showDiagnostics = Mixxx.Application.configValue("[Cutlab]", "diagnostics", "0") === "1";
+            }
+        }
+        // [AI-generated text, Claude (Anthropic) — end]
+
         height: root.applicationWindow.isMobile ? parent.height : Math.min(840, parent.height)
         modal: true
         width: root.applicationWindow.isMobile ? parent.width : Math.min(1400, parent.width)

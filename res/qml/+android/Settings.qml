@@ -24,6 +24,33 @@ Popup {
     // then the chosen page with a back arrow
     readonly property bool narrow: width < 720
     property bool showingPage: false
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.11: phone sideways = the grid of the prototype (891 wide)
+    readonly property bool grid: width > height && height < 520 && width >= 760
+    readonly property real dp: width / 891
+    readonly property var gridSections: [[qsTr("Audio y salidas"), qsTr("Salida, auriculares, latencia")], [qsTr("Controladoras"), qsTr("MIDI / HID por USB")], [qsTr("Bandejas y crossfader"), qsTr("Timecode DVS, curva del crossfader")], [qsTr("Biblioteca"), qsTr("Carpetas, análisis de temas")], [qsTr("Formas de onda"), qsTr("Estilo, colores, zoom")], [qsTr("Interfaz y decks"), qsTr("Tema, decks, pantalla")], [qsTr("Stems"), qsTr("Batería, bajo, voces con IA")], [qsTr("Acerca de"), qsTr("Versión, diagnóstico, log")]]
+    function gu(v) {
+        return v * dp;
+    }
+    // Every change saves itself: the page says it has changes and it is
+    // saved right away (no Save / Discard bar on the grid)
+    Timer {
+        id: autosave
+
+        interval: 400
+        repeat: true
+        running: root.visible && root.grid
+        onTriggered: {
+            const c = root.activeCategory;
+            if (!c || typeof c.save !== "function") {
+                return;
+            }
+            if (c.dirty === true || c.hasChanges === true) {
+                c.save();
+            }
+        }
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
     // Pages are as wide as the window and lay themselves out for it
     // (narrow: label on top, control under it), so nothing is scaled or
     // re-fitted after it shows: each page comes up already in place
@@ -41,6 +68,7 @@ Popup {
     function resetSearch() {
         searchSetting.active = false;
         searchInput.text = "";
+        gridSearch.text = "";
         // Assigning text doesn't emit textEdited, so reset the filter too
         root.manager.search("");
         root.forceActiveFocus();
@@ -53,22 +81,345 @@ Popup {
 
     closePolicy: Popup.CloseOnEscape | Popup.CloseOnPressOutside
     focus: true
-    horizontalPadding: 8
-    verticalPadding: 8
+    horizontalPadding: grid ? 0 : 8
+    verticalPadding: grid ? 0 : 8
 
     Keys.onBackPressed: root.close()
     Keys.onEscapePressed: root.close()
 
     background: Rectangle {
         anchors.fill: parent
-        color: root.backgroundColor
+        color: root.grid ? "#06060a" : root.backgroundColor
         opacity: parent.radius < 0 ? Math.max(0.1, 1 + parent.radius / 8) : 1
-        radius: Cutlab.Style.radiusPanel
+        radius: root.grid ? 0 : Cutlab.Style.radiusPanel
         border.color: Cutlab.Style.divider
-        border.width: 1
+        border.width: root.grid ? 0 : 1
     }
 
-    contentItem: ColumnLayout {
+    contentItem: Item {
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.11: the settings on the grid of the phone (sideways), as in
+    // the prototype. Full screen. Top (0-56): back · Ajustes › section ·
+    // SE GUARDA SOLO · close. Left column (30-246): search (40 high) and the
+    // sections (rows of 36). Right (253-861): the page. Bottom row of the
+    // pads (361, 44 high): the state and RESTABLECER LA SECCIÓN. Every change
+    // is applied and saved when it is made (no Save button).
+    Item {
+        id: gridShell
+
+        anchors.fill: parent
+        visible: root.grid
+
+        Rectangle {
+            x: root.gu(30)
+            y: -root.gu(9)
+            width: parent.width - root.gu(60)
+            height: root.gu(56) + root.gu(9)
+            radius: root.gu(9)
+            color: Cutlab.Style.panel
+
+            Row {
+                anchors.left: parent.left
+                anchors.leftMargin: 4
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: (root.gu(56) - height) / 2
+                height: root.gu(40)
+                spacing: 12
+
+                Cutlab.CLButton {
+                    width: root.gu(48)
+                    height: parent.height
+                    radius: root.gu(9)
+                    text: "‹"
+                    fontSize: 18
+                    onClicked: root.close()
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: "#ffffff"
+                    font.family: Cutlab.Style.font
+                    font.pixelSize: 16
+                    font.weight: Font.ExtraBold
+                    text: qsTr("Ajustes")
+                }
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: "#8b8da6"
+                    font.family: Cutlab.Style.font
+                    font.pixelSize: 13
+                    text: "› " + (root.gridSections[categoryList.currentIndex] ? root.gridSections[categoryList.currentIndex][0] : "")
+                }
+            }
+            Row {
+                anchors.right: parent.right
+                anchors.rightMargin: 4
+                anchors.bottom: parent.bottom
+                anchors.bottomMargin: (root.gu(56) - height) / 2
+                height: root.gu(40)
+                spacing: 14
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: "#5fd38a"
+                    font.family: Cutlab.Style.font
+                    font.pixelSize: 10
+                    font.weight: Font.Bold
+                    font.letterSpacing: 0.4
+                    text: qsTr("✓ SE GUARDA SOLO")
+                }
+                Cutlab.CLButton {
+                    width: root.gu(48)
+                    height: parent.height
+                    radius: root.gu(9)
+                    text: "✕"
+                    fontSize: 16
+                    onClicked: root.close()
+                }
+            }
+        }
+
+        // Search
+        Rectangle {
+            x: root.gu(30)
+            y: root.gu(63)
+            width: root.gu(216)
+            height: root.gu(40)
+            radius: root.gu(9)
+            color: "#171828"
+            border.width: 1
+            border.color: gridSearch.activeFocus ? "#8f84f5" : "#262842"
+
+            Image {
+                id: gridSearchIcon
+
+                anchors.left: parent.left
+                anchors.leftMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
+                width: 15
+                height: 15
+                source: "Cutlab/icons/search.svg"
+                sourceSize.width: 48
+                sourceSize.height: 48
+                opacity: 0.6
+            }
+            Text {
+                anchors.left: gridSearchIcon.right
+                anchors.leftMargin: 9
+                anchors.verticalCenter: parent.verticalCenter
+                visible: gridSearch.text.length === 0
+                color: "#7c7f98"
+                font.family: Cutlab.Style.font
+                font.pixelSize: 12.5
+                text: qsTr("Buscar un ajuste")
+            }
+            TextInput {
+                id: gridSearch
+
+                anchors.left: gridSearchIcon.right
+                anchors.leftMargin: 9
+                anchors.right: parent.right
+                anchors.rightMargin: 12
+                anchors.verticalCenter: parent.verticalCenter
+                clip: true
+                color: "#ffffff"
+                font.family: Cutlab.Style.font
+                font.pixelSize: 12.5
+                onTextEdited: root.manager.search(text)
+            }
+        }
+
+        // The sections (or what the search found)
+        Rectangle {
+            x: root.gu(30)
+            y: root.gu(110)
+            width: root.gu(216)
+            height: parent.height - root.gu(110) - root.gu(7)
+            radius: root.gu(9)
+            color: Cutlab.Style.panel
+            clip: true
+
+            Column {
+                anchors.fill: parent
+                anchors.margins: 5
+                visible: gridSearch.text.length === 0
+
+                Repeater {
+                    model: root.gridSections
+
+                    Rectangle {
+                        required property int index
+                        required property var modelData
+                        readonly property bool on: categoryList.currentIndex === index
+
+                        width: parent.width
+                        height: root.gu(36)
+                        radius: 7
+                        color: on ? Qt.rgba(0.561, 0.518, 0.961, 0.18) : (sectionMouse.pressed ? Cutlab.Style.buttonPressed : "transparent")
+
+                        Rectangle {
+                            visible: parent.on
+                            width: 3
+                            height: parent.height
+                            radius: 1.5
+                            color: "#8f84f5"
+                        }
+                        Column {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 9
+                            anchors.right: parent.right
+                            anchors.rightMargin: 6
+                            anchors.verticalCenter: parent.verticalCenter
+
+                            Text {
+                                width: parent.width
+                                elide: Text.ElideRight
+                                color: parent.parent.on ? "#ffffff" : "#c9cbe0"
+                                font.family: Cutlab.Style.font
+                                font.pixelSize: 12
+                                font.weight: parent.parent.on ? Font.ExtraBold : Font.DemiBold
+                                text: parent.parent.modelData[0]
+                            }
+                            Text {
+                                width: parent.width
+                                elide: Text.ElideRight
+                                color: "#7c7f98"
+                                font.family: Cutlab.Style.font
+                                font.pixelSize: 9
+                                text: parent.parent.modelData[1]
+                            }
+                        }
+                        MouseArea {
+                            id: sectionMouse
+
+                            anchors.fill: parent
+                            onClicked: categoryList.currentIndex = parent.index
+                        }
+                    }
+                }
+            }
+            ListView {
+                anchors.fill: parent
+                anchors.margins: 5
+                visible: gridSearch.text.length > 0
+                clip: true
+                spacing: 2
+                model: gridSearch.text.length > 0 ? root.manager.model : null
+
+                delegate: Rectangle {
+                    required property var display
+                    required property var toolTip
+                    required property var whatsThis
+
+                    width: ListView.view.width
+                    height: root.gu(36)
+                    radius: 7
+                    color: resultMouse.pressed ? Cutlab.Style.buttonPressed : "transparent"
+
+                    Column {
+                        anchors.left: parent.left
+                        anchors.leftMargin: 9
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+
+                        Text {
+                            width: parent.width
+                            elide: Text.ElideRight
+                            color: "#ffffff"
+                            font.family: Cutlab.Style.font
+                            font.pixelSize: 12
+                            font.weight: Font.DemiBold
+                            text: display
+                        }
+                        Text {
+                            width: parent.width
+                            elide: Text.ElideRight
+                            color: "#7c7f98"
+                            font.family: Cutlab.Style.font
+                            font.pixelSize: 9
+                            text: whatsThis
+                        }
+                    }
+                    MouseArea {
+                        id: resultMouse
+
+                        anchors.fill: parent
+                        onClicked: {
+                            for (let setting of toolTip) {
+                                setting.activated();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // The page
+        Rectangle {
+            x: root.gu(253)
+            y: root.gu(63)
+            width: parent.width - root.gu(253) - root.gu(30)
+            height: root.gu(361 - 7 - 63)
+            radius: root.gu(9)
+            color: Cutlab.Style.panel
+
+            Item {
+                id: gridContent
+
+                anchors.fill: parent
+                anchors.margins: 6
+            }
+        }
+
+        // The bottom row: the state and the reset of the section
+        Rectangle {
+            x: root.gu(253)
+            y: root.gu(361)
+            width: parent.width - root.gu(253) - root.gu(30) - (resetButton.visible ? root.gu(207) : 0)
+            height: root.gu(44)
+            radius: root.gu(9)
+            color: "#0e0f1a"
+            border.width: 1
+            border.color: "#262842"
+
+            Text {
+                anchors.left: parent.left
+                anchors.leftMargin: 14
+                anchors.right: parent.right
+                anchors.rightMargin: 14
+                anchors.verticalCenter: parent.verticalCenter
+                elide: Text.ElideRight
+                color: "#8b8da6"
+                font.family: Cutlab.Style.font
+                font.pixelSize: 11
+                textFormat: Text.StyledText
+                text: "<font color='#5fd38a'><b>✓</b></font>  " + qsTr("Cada cambio se aplica al tocarlo.") + (categoryList.currentIndex === 4 ? " " + qsTr("Las ondas se redibujan al instante.") : "")
+            }
+        }
+        Cutlab.CLButton {
+            id: resetButton
+
+            visible: !!root.activeCategory && typeof root.activeCategory.reset === "function"
+            x: parent.width - root.gu(30) - width
+            y: root.gu(361)
+            width: root.gu(200)
+            height: root.gu(44)
+            radius: root.gu(9)
+            text: qsTr("↺ RESTABLECER LA SECCIÓN")
+            fontSize: 11
+            fontWeight: Font.ExtraBold
+            textColor: "#e0485c"
+            onClicked: {
+                root.activeCategory.reset();
+                autosave.restart();
+            }
+        }
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
+
+    ColumnLayout {
+        id: classicShell
+
+        visible: !root.grid
         anchors.fill: parent
         spacing: 6
 
@@ -142,6 +493,8 @@ Popup {
         }
 
         RowLayout {
+            id: classicRow
+
             Layout.fillHeight: true
             Layout.fillWidth: true
             Layout.minimumWidth: 0
@@ -415,6 +768,11 @@ Popup {
 
             // Right Content Area: Tabs + Category Page
             ColumnLayout {
+                id: rightColumn
+
+                // Cutlab 1.33.11: on the grid it moves into the page box
+                parent: root.grid ? gridContent : classicRow
+                anchors.fill: root.grid ? parent : undefined
                 Layout.fillHeight: true
                 Layout.fillWidth: true
                 Layout.minimumWidth: 0
@@ -471,7 +829,7 @@ Popup {
                     Layout.fillHeight: true
                     Layout.fillWidth: true
                     Layout.minimumWidth: 0
-                    Layout.leftMargin: root.narrow ? 0 : 6
+                    Layout.leftMargin: root.narrow || root.grid ? 0 : 6
                     clip: true
 
                     Settings.SoundHardware {
@@ -482,6 +840,7 @@ Popup {
                         height: managerItem.height
                         visible: categoryList.currentIndex === 0
                         enabled: visible
+                        gridShell: root.grid
                     }
 
                     Settings.Controller {
@@ -492,6 +851,7 @@ Popup {
                         height: managerItem.height
                         visible: categoryList.currentIndex === 1
                         enabled: visible
+                        gridShell: root.grid
                     }
 
                     Settings.Turntables {
@@ -502,6 +862,7 @@ Popup {
                         height: managerItem.height
                         visible: categoryList.currentIndex === 2
                         enabled: visible
+                        gridShell: root.grid
                     }
 
                     Settings.Library {
@@ -512,6 +873,7 @@ Popup {
                         height: managerItem.height
                         visible: categoryList.currentIndex === 3
                         enabled: visible
+                        gridShell: root.grid
                     }
 
                     Settings.Waveform {
@@ -522,6 +884,7 @@ Popup {
                         height: managerItem.height
                         visible: categoryList.currentIndex === 4
                         enabled: visible
+                        gridShell: root.grid
                     }
 
                     Settings.Interface {
@@ -532,6 +895,7 @@ Popup {
                         height: managerItem.height
                         visible: categoryList.currentIndex === 5
                         enabled: visible
+                        gridShell: root.grid
                     }
 
                     Settings.Stems {
@@ -542,6 +906,7 @@ Popup {
                         height: managerItem.height
                         visible: categoryList.currentIndex === 6
                         enabled: visible
+                        gridShell: root.grid
                     }
 
                     Settings.About {
@@ -552,6 +917,7 @@ Popup {
                         height: managerItem.height
                         visible: categoryList.currentIndex === 7
                         enabled: visible
+                        gridShell: root.grid
                     }
 
                     Component.onCompleted: {
@@ -579,6 +945,7 @@ Popup {
                 }
             }
         }
+    }
     }
 
     onActiveCategoryIndexChanged: updateActiveCategory()
