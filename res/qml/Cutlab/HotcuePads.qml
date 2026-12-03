@@ -23,7 +23,16 @@ Item {
     property int picking: 0
     readonly property var player: Mixxx.PlayerManager.getPlayer(root.group)
     readonly property var track: root.player ? root.player.currentTrack : null
+    // The analysis found a drop: the empty DROP pad says so (tap sets the
+    // cue there)
+    property bool detectedDrop: false
+    function refreshDrop() {
+        root.detectedDrop = root.dropSamples() >= 0;
+    }
+    onVisibleChanged: if (visible) root.refreshDrop()
+    Component.onCompleted: root.refreshDrop()
     onTrackChanged: Qt.callLater(() => {
+        root.refreshDrop();
         for (let i = 0; i < root.count; ++i) {
             const pad = repeater.itemAt(i);
             if (pad) {
@@ -187,12 +196,12 @@ Item {
                 // carry no label
                 text: pad.number <= 4 ? Style.cueNames[pad.number - 1] : ""
                 dimmed: !isSet
-                padColor: isSet ? cueColor : "transparent"
+                padColor: isSet ? cueColor : (number === 3 && root.detectedDrop ? Qt.alpha(Style.hotcueColor(3), 0.7) : "transparent")
                 color: isSet ? (pressed ? Qt.lighter(cueColor, 1.25) : Qt.darker(cueColor, 1.35)) : (pressed ? Style.buttonPressed : "#1f1e36")
                 border.color: isSet ? cueColor : "#34344e"
                 border.width: isSet ? 2 : 1
 
-                tag: isSet ? "" : "+"
+                tag: isSet ? "" : (number === 3 && root.detectedDrop ? "AUTO" : "+")
                 // A hold on a set pad opens its colors and the clear
                 // button; a hold on an empty one fills the empty pads
                 // An empty DROP goes where the track has its drop, not where

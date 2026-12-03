@@ -144,8 +144,11 @@ Rectangle {
     // deck's outer side, key over time in the middle, the loop at the inner
     // side. Deck B is mirrored.
     readonly property real pad: Math.round(12 * root.u)
-    readonly property real bpmW: Math.round((root.width - 2 * pad) * 0.40)
-    readonly property real midW: Math.round((root.width - 2 * pad) * 0.22)
+    // Upright, each deck has about half the width: the tempo takes less, the
+    // key and time a little more, so the loop arrows get room
+    readonly property bool narrow: root.width < 340
+    readonly property real bpmW: Math.round((root.width - 2 * pad) * (root.narrow ? 0.36 : 0.38))
+    readonly property real midW: Math.round((root.width - 2 * pad) * (root.narrow ? 0.26 : 0.22))
     readonly property real loopW: root.width - 2 * pad - bpmW - midW
 
     // The tempo back to the track's own, a little at a time (tap "orig.")
@@ -251,7 +254,7 @@ Rectangle {
                 anchors.fill: parent
                 anchors.margins: -Math.round(8 * root.u)
                 enabled: midCol.keyText !== ""
-                onClicked: keyPopup.open()
+                onClicked: keyPopup.show()
             }
         }
         Text {
@@ -272,7 +275,7 @@ Rectangle {
     Row {
         id: loopRow
 
-        readonly property real cell: Math.round(root.loopW * 0.27)
+        readonly property real cell: Math.round(root.loopW * 0.31)
         readonly property real cellHeight: root.height - 6
 
         anchors.verticalCenter: parent.verticalCenter
@@ -289,7 +292,7 @@ Rectangle {
             Text {
                 anchors.centerIn: parent
                 color: Style.text
-                font.pixelSize: Math.round(36 * root.u)
+                font.pixelSize: Math.min(Math.round(36 * root.u), loopRow.cell * 0.9)
                 font.weight: Style.weightBold
                 text: "‹"
             }
@@ -308,7 +311,7 @@ Rectangle {
             // The size sits inside the icon, as in the reference footer
             Image {
                 anchors.centerIn: parent
-                width: Math.min(Math.round(64 * root.u), parent.width, loopRow.cellHeight)
+                width: Math.min(Math.round(60 * root.u), parent.width - 4, loopRow.cellHeight)
                 height: width
                 source: loopEnabled.value > 0 ? "icons/loop_on.svg" : "icons/loop.svg"
                 sourceSize.width: 128
@@ -317,7 +320,7 @@ Rectangle {
             }
             Text {
                 anchors.centerIn: parent
-                width: Math.round(40 * root.u)
+                width: Math.min(Math.round(40 * root.u), parent.width * 0.62)
                 horizontalAlignment: Text.AlignHCenter
                 color: loopEnabled.value > 0 ? Style.ok : Style.text
                 font.family: Style.mono
@@ -349,7 +352,7 @@ Rectangle {
             Text {
                 anchors.centerIn: parent
                 color: Style.text
-                font.pixelSize: Math.round(36 * root.u)
+                font.pixelSize: Math.min(Math.round(36 * root.u), loopRow.cell * 0.9)
                 font.weight: Style.weightBold
                 text: "›"
             }
@@ -364,10 +367,22 @@ Rectangle {
     }
 
     // ---- Key Adjust (tap the key) ----
-    KeyAdjustPopup {
+    // Made when it is needed, not with the screen: a Popup built while the
+    // whole screen is still incubating failed on some starts (the buttons of
+    // it didn't find their parent) and took the app down
+    Loader {
         id: keyPopup
 
-        group: root.group
+        function show() {
+            keyPopup.active = true;
+        }
+
+        active: false
+        sourceComponent: KeyAdjustPopup {
+            group: root.group
+            onClosed: keyPopup.active = false
+        }
+        onLoaded: item.open()
     }
 
     // ---- Loop size picker (hold the loop icon): 1/2 to 32 beats ----

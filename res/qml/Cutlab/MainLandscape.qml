@@ -271,7 +271,7 @@ Rectangle {
 
             x: root.portrait ? 0 : freeLeft
             y: root.portrait ? area.stageHeight + root.gap : area.controlsY
-            z: 4
+            z: 6
             width: root.portrait ? area.width : area.width - freeLeft - freeRight
             height: root.portrait ? area.xfaderHeight : area.deckRowHeight
             visible: root.portrait || width >= 140
@@ -287,6 +287,14 @@ Rectangle {
                 text: root.padsHidden ? "▲" : "▼"
                 fontSize: 14
                 onClicked: root.togglePadsFooter()
+            }
+            // The crossfader has its own background and sits above the open
+            // tools panel, so the two don't run into each other
+            Rectangle {
+                anchors.fill: parent
+                anchors.leftMargin: root.portrait ? bigPadsUpright.width + root.gap : 0
+                radius: Style.radiusControl
+                color: Style.background
             }
             CLFader {
                 anchors.left: bigPadsUpright.right

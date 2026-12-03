@@ -13,7 +13,22 @@ Item {
     id: root
 
     required property string group
-    property var sections: []
+    // What the analysis found
+    property var detected: []
+    // What the screen shows: the same, but if the DROP hot cue (pad 3) is
+    // set, that is the drop. The hot cue and the detected drop are the same
+    // thing for the countdown, the marks and the platter.
+    readonly property var sections: {
+        if (root.userDrop < 0) {
+            return root.detected;
+        }
+        const list = root.detected.filter(section => section.type !== "drop");
+        list.push({type: "drop", start: root.userDrop, end: Math.min(1, root.userDrop + 0.004)});
+        list.sort((a, b) => a.start - b.start);
+        return list;
+    }
+    // Where the DROP hot cue is, from 0 to 1, -1 when it is not set
+    readonly property real userDrop: dropCueStatus.value > 0 && dropCueSamples.value > 0 && trackSamples.value > 0 ? Math.min(1, dropCueSamples.value / trackSamples.value) : -1
     // Seconds to the first beat of the grid, -1 without a grid
     property real firstBeat: -1
     readonly property bool loaded: loadedControl.value > 0
@@ -43,13 +58,13 @@ Item {
 
     function refresh() {
         if (!root.loaded) {
-            root.sections = [];
+            root.detected = [];
             root.firstBeat = -1;
             return;
         }
-        root.sections = Mixxx.Cutlab.sections(root.group);
+        root.detected = Mixxx.Cutlab.sections(root.group);
         root.firstBeat = Mixxx.Cutlab.firstBeat(root.group);
-        if (root.sections.length === 0 && root.tries < root.retryDelays.length) {
+        if (root.detected.length === 0 && root.tries < root.retryDelays.length) {
             retry.interval = root.retryDelays[root.tries];
             root.tries += 1;
             retry.restart();
@@ -66,7 +81,7 @@ Item {
         group: root.group
         key: "track_loaded"
         onValueChanged: {
-            root.sections = [];
+            root.detected = [];
             root.firstBeat = -1;
             root.tries = 0;
             retry.stop();
@@ -80,6 +95,24 @@ Item {
         id: playPosition
 
         readonly property real value: Clock.position(root.group)
+    }
+    Mixxx.ControlProxy {
+        id: dropCueStatus
+
+        group: root.group
+        key: "hotcue_3_status"
+    }
+    Mixxx.ControlProxy {
+        id: dropCueSamples
+
+        group: root.group
+        key: "hotcue_3_position"
+    }
+    Mixxx.ControlProxy {
+        id: trackSamples
+
+        group: root.group
+        key: "track_samples"
     }
     Mixxx.ControlProxy {
         id: durationControl

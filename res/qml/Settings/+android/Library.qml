@@ -177,7 +177,7 @@ Category {
                             Layout.preferredHeight: 24
                             Layout.preferredWidth: scannerStatusText.implicitWidth + 16
                             radius: Cutlab.Style.radiusControl
-                            color: root.isScanning ? "#ff910022" : "#00e67622"
+                            color: root.isScanning ? Cutlab.Style.warningFill : Cutlab.Style.okFill
                             border.color: root.isScanning ? Cutlab.Style.warning : Cutlab.Style.ok
                             border.width: 1
 

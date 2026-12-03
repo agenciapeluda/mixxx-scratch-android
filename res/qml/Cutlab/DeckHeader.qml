@@ -166,7 +166,7 @@ Item {
             }
             TapHandler {
                 enabled: keyText.text !== ""
-                onTapped: keyAdjust.open()
+                onTapped: keyAdjust.show()
             }
             Mixxx.ControlProxy {
                 id: keyControl
@@ -187,10 +187,20 @@ Item {
                 key: "reset_key"
             }
         }
-        KeyAdjustPopup {
+        // Made when it is needed (see DeckInfoStrip)
+        Loader {
             id: keyAdjust
 
-            group: root.group
+            function show() {
+                keyAdjust.active = true;
+            }
+
+            active: false
+            sourceComponent: KeyAdjustPopup {
+                group: root.group
+                onClosed: keyAdjust.active = false
+            }
+            onLoaded: item.open()
         }
         DropCountdown {
             anchors.right: timeText.left

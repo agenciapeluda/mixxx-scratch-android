@@ -35,7 +35,7 @@ Item {
         id: background
 
         anchors.fill: parent
-        radius: root.round ? Math.min(width, height) / 2 : root.radius
+        radius: root.round ? Math.min(width, height) / 2 : Math.min(root.radius, Math.min(width, height) * 0.22)
         color: root.highlighted ? (root.litColor === Style.neutral ? Style.neutralDark : root.litColor) : (touch.pressed ? Style.buttonPressed : root.fillColor)
         border.width: root.lit && root.litBorder ? 2 : (root.bordered ? 1 : 0)
         border.color: root.lit && root.litBorder ? root.litColor : Style.buttonBorder

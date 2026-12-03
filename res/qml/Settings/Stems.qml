@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Mixxx 1.0 as Mixxx
 import ".." as Skin
 import "../Theme"
+import "../Cutlab" as Cutlab
 import "../stems.js" as StemsText
 
 // Separation of tracks into stems (Android)
@@ -378,8 +379,8 @@ Category {
         Layout.fillWidth: true
         implicitHeight: modelLayout.implicitHeight + 16
         radius: 0
-        color: "#202020"
-        border.color: installed ? "#2bd67b" : "#2f2f2f"
+        color: Cutlab.Style.raised
+        border.color: installed ? Cutlab.Style.ok : Cutlab.Style.buttonBorder
         border.width: 1
 
         Connections {
@@ -404,8 +405,9 @@ Category {
                 Text {
                     elide: Text.ElideRight
                     Layout.minimumWidth: 0
+                    Layout.fillWidth: true
                     text: StemsText.modelLabel(modelRow.model) + (modelRow.installed ? "  ✓" : "")
-                    color: modelRow.installed ? "#2bd67b" : "#ffffff"
+                    color: modelRow.installed ? Cutlab.Style.ok : Cutlab.Style.white
                     font.weight: Font.DemiBold
                     font.pixelSize: 11
                 }
@@ -472,11 +474,11 @@ Category {
             }
 
             Skin.Button {
-                implicitWidth: 130
+                implicitWidth: 110
                 implicitHeight: 34
                 enabled: modelRow.downloading || Mixxx.Stems.downloadingModel === ""
                 activeColor: "#ffffff"
-                backgroundColor: modelRow.installed || modelRow.downloading ? "#2e1c1c" : "#1d2a21"
+                backgroundColor: modelRow.installed || modelRow.downloading ? Cutlab.Style.dangerFill : Cutlab.Style.activeFill
                 normalColor: "#ffffff"
                 font.weight: Font.DemiBold
                 text: {

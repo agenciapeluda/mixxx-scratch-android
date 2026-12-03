@@ -101,9 +101,8 @@ Rectangle {
         anchors.bottom: parent.bottom
         width: Math.min(root.width, root.barWidth)
         height: root.barHeight > 0 ? root.barHeight : Math.max(56, Math.min(72, root.height * 0.18))
-        color: Style.panel
-        border.color: Style.divider
-        border.width: 1
+        // No box around the tools bar: the icons sit on the panel
+        color: "transparent"
 
         Row {
             anchors.verticalCenter: parent.verticalCenter

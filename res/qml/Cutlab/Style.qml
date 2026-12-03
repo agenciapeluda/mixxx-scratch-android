@@ -57,7 +57,7 @@ QtObject {
     readonly property color white: "#ffffff"
     readonly property color warning: "#ffb547"
     // Dark grounds of a state: ok, warning, danger
-    readonly property color okFill: "#1d2a21"
+    readonly property color okFill: "#17162a"  // 1.33.6: neutral, not dark green; the state is told by the green text
     readonly property color warningFill: "#2e2616"
     readonly property color dangerFill: "#2e1c1c"
 
