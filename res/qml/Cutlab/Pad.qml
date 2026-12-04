@@ -75,7 +75,7 @@ Rectangle {
     // used to sit on the bar (AI-generated, Claude)
     // 1.33.32: tight block like the prototype (line-height 1, 3 apart,
     // time 10 px), it overflowed the 44 of the pad (AI-generated, Claude)
-    readonly property real blockTop: Math.max(2, (root.height - 10 - nameText.basePx - 3 - 10) / 2)
+    readonly property real blockTop: Math.max(1, (root.height - 10 - nameText.basePx - 2 - 9) / 2)
     Text {
         id: nameText
 
@@ -119,15 +119,15 @@ Rectangle {
         id: subText
 
         anchors.horizontalCenter: parent.horizontalCenter
-        y: root.blockTop + nameText.basePx + 3
-        height: 10
+        y: root.blockTop + nameText.basePx + 2
+        height: 9
         lineHeightMode: Text.FixedHeight
-        lineHeight: 10
+        lineHeight: 9
         verticalAlignment: Text.AlignVCenter
         color: root.darkText ? Qt.rgba(0.067, 0.067, 0.067, 0.85) : Qt.rgba(1, 1, 1, 0.8)
         font.family: Style.mono
         font.weight: Font.Bold
-        font.pixelSize: 10
+        font.pixelSize: 9
         text: root.sub
         visible: text !== ""
     }

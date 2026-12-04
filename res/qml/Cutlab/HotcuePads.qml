@@ -220,6 +220,7 @@ Item {
                 // 1.33.27 (Lui): the orange ones (5-8) always show their time, centered under the number
                 sub: isSet && number > 4 ? root.timeText(position.value) : ""
                 darkText: isSet && number > 4
+                fontPx: isSet && number > 4 ? 13 : 0
 
                 // The X of the clearing page (AI-generated, Claude)
                 Image {
