@@ -143,6 +143,101 @@ Item {
             }
         }
     }
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.34 (Lui): a track with no hot cue at all gets INTRO,
+    // VERSO, DROP and OUTRO on pads 1-4 as soon as its structure is known
+    // (the first analysis of a new track). Once per track: the tracks
+    // done are kept (the last 500), so cues deleted on purpose stay gone.
+    onDetectedChanged: root.autoCue()
+    function autoCue() {
+        if (!root.loaded || root.detected.length === 0 || root.duration <= 0 || trackRate.value <= 0) {
+            return;
+        }
+        const track = root.player ? root.player.currentTrack : null;
+        const location = track ? String(track.trackLocationUrl) : "";
+        if (location === "") {
+            return;
+        }
+        for (let n = 0; n < cueStatus.count; ++n) {
+            const proxy = cueStatus.objectAt(n);
+            if (!proxy || proxy.value > 0) {
+                return;
+            }
+        }
+        const tag = Qt.md5(location).substring(0, 10);
+        const done = Mixxx.Application.configValue("[Cutlab]", "autocued", "");
+        if (done.indexOf(tag) >= 0) {
+            return;
+        }
+        // Same picks as holding an empty pad (HotcuePads.autoCues)
+        const slotOf = {intro: 1, drop: 3, outro: 4};
+        const placed = {};
+        for (let i = 0; i < root.detected.length; ++i) {
+            const section = root.detected[i];
+            if (section.type === "pause") {
+                continue;
+            }
+            let seconds = section.start * root.duration;
+            if (section.type === "intro" && root.firstBeat >= 0) {
+                seconds = root.firstBeat;
+            }
+            const slot = slotOf[section.type] || 2;
+            if (placed[slot] === undefined) {
+                placed[slot] = seconds;
+            }
+        }
+        for (let slot = 1; slot <= 4; ++slot) {
+            if (placed[slot] === undefined) {
+                continue;
+            }
+            const set = cueSet.objectAt(slot - 1);
+            const position = cuePosition.objectAt(slot - 1);
+            set.value = 1;
+            set.value = 0;
+            position.value = Math.round(placed[slot] * trackRate.value * 2);
+        }
+        Mixxx.Application.setConfigValue("[Cutlab]", "autocued", (tag + "," + done).substring(0, 11 * 500));
+    }
+    Mixxx.ControlProxy {
+        id: trackRate
+
+        group: root.group
+        key: "track_samplerate"
+    }
+    Instantiator {
+        id: cueStatus
+
+        model: 8
+        delegate: Mixxx.ControlProxy {
+            required property int index
+
+            group: root.group
+            key: `hotcue_${index + 1}_status`
+        }
+    }
+    Instantiator {
+        id: cueSet
+
+        model: 4
+        delegate: Mixxx.ControlProxy {
+            required property int index
+
+            group: root.group
+            key: `hotcue_${index + 1}_set`
+        }
+    }
+    Instantiator {
+        id: cuePosition
+
+        model: 4
+        delegate: Mixxx.ControlProxy {
+            required property int index
+
+            group: root.group
+            key: `hotcue_${index + 1}_position`
+        }
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
     Timer {
         id: settle
 
