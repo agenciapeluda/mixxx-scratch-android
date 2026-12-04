@@ -1,8 +1,8 @@
 // [AI-generated text, Claude (Anthropic) — start]
 // Cutlab 1.33.10: PAD FX, the one shots as a page of pads (they left the FX
 // panel). Held while pressed, like the Pad FX mode of the controllers. Top
-// row the short ones (1 beat), bottom row the long ones (2 beats) and
-// STUTTER. Backspin and brake need the deck free (not under DVS).
+// row SPIN, CENSOR, ECHO, STOP; bottom row FILTRO down and up, REVERB and
+// TRANS (1.33.28). Backspin and brake need the deck free (not under DVS).
 // [AI-generated text, Claude (Anthropic) — end]
 import Mixxx 1.0 as Mixxx
 import QtQuick
@@ -14,15 +14,19 @@ Grid {
     readonly property var shots: Shots.forGroup(root.group)
     readonly property bool dvs: vinylEnabled.value > 0
     // code: the one shot (OneShots.trigger), beats: its length
+    // 1.33.28 (Lui): one word each, so every label is the same size. Top:
+    // SPIN 2 beats (was 1, too short), CENSOR, ECHO, STOP. Bottom (was the
+    // same ones longer and STUTTER): FILTRO down, FILTRO up, REVERB, TRANS
+    // (AI-generated, Claude)
     readonly property var pads: [
-        {code: 1, beats: 1, name: "BACKSPIN", hand: true},
+        {code: 1, beats: 2, name: "SPIN", hand: true},
         {code: 3, beats: 0, name: "CENSOR", hand: false},
-        {code: 4, beats: 1, name: "ECHO OUT", hand: false},
-        {code: 2, beats: 1, name: "VINYL STOP", hand: true},
-        {code: 1, beats: 2, name: "BACKSPIN", hand: true},
-        {code: 8, beats: 0, name: "STUTTER", hand: false},
-        {code: 4, beats: 2, name: "ECHO OUT", hand: false},
-        {code: 2, beats: 2, name: "STOP", hand: true}
+        {code: 4, beats: 1, name: "ECHO", hand: false},
+        {code: 2, beats: 1, name: "STOP", hand: true},
+        {code: 9, beats: 0, name: "FILTRO ↓", hand: false},
+        {code: 10, beats: 0, name: "FILTRO ↑", hand: false},
+        {code: 11, beats: 0, name: "REVERB", hand: false},
+        {code: 5, beats: 0, name: "TRANS", hand: false}
     ]
 
     columns: 4
@@ -45,11 +49,13 @@ Grid {
             required property var modelData
             readonly property bool blocked: modelData.hand && root.dvs
             // Held ones end when let go (censor, stutter)
-            readonly property bool held: modelData.code === 3 || modelData.code === 8
+            // 1.33.28: and the filters, the reverb and trans (AI-generated, Claude)
+            readonly property bool held: [3, 5, 8, 9, 10, 11].indexOf(modelData.code) >= 0
 
             width: (root.width - (root.columns - 1) * root.spacing) / root.columns
             height: (root.height - (root.rows - 1) * root.spacing) / root.rows
             text: modelData.name
+            fontPx: 14
             tag: ""
             active: pressed
             dimmed: blocked

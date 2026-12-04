@@ -5,7 +5,8 @@ import QtQuick
 // from a controller through [Cutlab] fx_deckN (the code on press, 0 on
 // release):
 //  1 backspin, 2 brake, 3 censor (held), 4 echo out,
-//  5 trans 1/8, 6 trans 1/16, 7 gater, 8 glitch (held)
+//  5 trans 1/8, 6 trans 1/16, 7 gater, 8 glitch (held),
+//  9 filter down, 10 filter up, 11 reverb (held; 1.33.28, AI-generated, Claude)
 // Backspin and brake drive the deck like a hand on the platter, so they do
 // nothing while the deck follows a timecode record.
 Item {
@@ -134,6 +135,84 @@ Item {
         }
     }
 
+    // [AI-generated text, Claude (Anthropic) — start]
+    // ---- 1.33.28 Filter down / up: the deck's filter knob (quick effect)
+    // goes from where it is to closed (down) or to the high pass (up) over
+    // 2 beats while held, and springs back in 150 ms on release ----
+    property real filterBefore: 0.5
+    property real filterFrom: 0.5
+    property real filterTarget: 0.5
+    property real filterMs: 1
+    property real filterElapsed: 0
+    property bool filterHeld: false
+    function filterSweep(on, target) {
+        if (on) {
+            if (!root.filterHeld) {
+                root.filterBefore = quickSuper.value;
+            }
+            root.filterHeld = true;
+            root.filterFrom = quickSuper.value;
+            root.filterTarget = target;
+            root.filterMs = 2 * root.beatSeconds() * 1000;
+            root.running = "filter";
+            root.fired("filter");
+        } else {
+            root.filterHeld = false;
+            root.filterFrom = quickSuper.value;
+            root.filterTarget = root.filterBefore;
+            root.filterMs = 150;
+            root.running = "";
+        }
+        root.filterElapsed = 0;
+        filterTimer.restart();
+    }
+    Timer {
+        id: filterTimer
+
+        interval: 16
+        repeat: true
+        onTriggered: {
+            root.filterElapsed += interval;
+            const t = Math.min(1, root.filterElapsed / Math.max(1, root.filterMs));
+            quickSuper.value = root.filterFrom + (root.filterTarget - root.filterFrom) * t;
+            if (t >= 1) {
+                stop();
+            }
+        }
+    }
+    Mixxx.ControlProxy {
+        id: quickSuper
+
+        group: `[QuickEffectRack1_${root.group}]`
+        key: "super1"
+    }
+
+    // ---- 1.33.28 Reverb: on while held; on release the tail rings 2 s ----
+    function reverb(on) {
+        if (on) {
+            reverbTail.stop();
+            root.loadEffect("org.mixxx.effects.reverb");
+            unitEnabled.value = 1;
+            routing.value = 1;
+            unitMix.value = 1;
+            slotEnabled.value = 1;
+            root.running = "reverb";
+            root.fired("reverb");
+        } else {
+            reverbTail.restart();
+        }
+    }
+    Timer {
+        id: reverbTail
+
+        interval: 2000
+        onTriggered: {
+            slotEnabled.value = 0;
+            root.running = "";
+        }
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
+
     // ---- Trans, gater and glitch: tremolo or glitch on beat, held ----
     function loadEffect(effectId) {
         const slot = Mixxx.EffectsManager.getEffectSlot(root.unitNumber, 1);
@@ -198,6 +277,15 @@ Item {
             break;
         case 8:
             root.rhythm("glitch", on, 4);
+            break;
+        case 9:
+            root.filterSweep(on, 0.12);
+            break;
+        case 10:
+            root.filterSweep(on, 0.88);
+            break;
+        case 11:
+            root.reverb(on);
             break;
         }
     }

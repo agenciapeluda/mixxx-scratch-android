@@ -107,6 +107,8 @@ public class MainActivity extends QtActivityBase {
             android.util.Log.w("Cutlab", "could not ask for a keyboard without full screen", e);
         }
         super.onCreate(savedInstanceState);
+        // 1.33.28: the keyboard never full screen sideways (AI-generated, Claude)
+        NoFullscreenKeyboard.install(this);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             getWindow().setPreferMinimalPostProcessing(true);

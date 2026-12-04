@@ -18,6 +18,8 @@ Rectangle {
     property bool keepCase: false
     // Few big pads (SCRATCH): the name takes the room it has
     property bool large: false
+    // 1.33.28: a fixed size for every pad of a page (0: by the length of the name) (AI-generated, Claude)
+    property int fontPx: 0
     readonly property alias pressed: touch.pressed
 
     signal pressedDown
@@ -81,7 +83,7 @@ Rectangle {
         minimumPixelSize: 10
         font.family: Style.font
         // 1.33.12: the 13-15 px of the pads of the prototype (shrinks to fit)
-        font.pixelSize: root.large ? 15 : (root.text.length > 7 ? 11 : 14)
+        font.pixelSize: root.fontPx > 0 ? root.fontPx : (root.large ? 15 : (root.text.length > 7 ? 11 : 14))
         font.letterSpacing: font.pixelSize * 0.02
         font.capitalization: Font.AllUppercase
         font.weight: Style.weightMedium

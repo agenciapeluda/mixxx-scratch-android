@@ -139,16 +139,18 @@ Rectangle {
         id: intro
 
         x: root.side
-        y: root.side
+        y: root.wideLayout ? 24 : root.side
         width: root.wideLayout ? Math.min(380, root.width * 0.36) : root.width - 2 * root.side - 44
-        spacing: 16
+        // 1.33.28: the sizes of the prototype when side by side, so the column
+        // fits above the button on a phone (AI-generated, Claude)
+        spacing: root.wideLayout ? 8 : 16
 
             Text {
                 width: intro.width
                 color: Style.text
                 font.family: Style.font
                 font.weight: Style.weightBold
-                font.pixelSize: Style.textDisplay
+                font.pixelSize: root.wideLayout ? 28 : Style.textDisplay
                 font.letterSpacing: -0.6
                 lineHeight: 0.95
                 wrapMode: Text.WordWrap
@@ -158,8 +160,8 @@ Rectangle {
                 width: intro.width
                 color: Style.textSecondary
                 font.family: Style.font
-                font.pixelSize: Style.textBody
-                lineHeight: 1.3
+                font.pixelSize: root.wideLayout ? 11 : Style.textBody
+                lineHeight: root.wideLayout ? 1.4 : 1.3
                 wrapMode: Text.WordWrap
                 text: qsTr("Encontramos estas carpetas con música. Prendé las que tengan temas para pasar: cada subcarpeta se vuelve una caja que se actualiza sola.")
             }
@@ -181,7 +183,7 @@ Rectangle {
                         color: Style.textSecondary
                         font.family: Style.font
                         font.weight: Style.weightStrong
-                        font.pixelSize: Style.textLabel
+                        font.pixelSize: root.wideLayout ? 8 : Style.textLabel
                         font.letterSpacing: 0.7
                         text: qsTr("QUEDAN AFUERA SOLOS")
                     }
@@ -189,8 +191,8 @@ Rectangle {
                         width: parent.width
                         color: Style.text
                         font.family: Style.font
-                        font.pixelSize: Style.textBody
-                        lineHeight: 1.3
+                        font.pixelSize: root.wideLayout ? 11 : Style.textBody
+                        lineHeight: root.wideLayout ? 1.4 : 1.3
                         wrapMode: Text.WordWrap
                         text: qsTr("Audios de WhatsApp, grabaciones de voz, videos y todo lo que dure menos de 45 segundos.")
                     }
@@ -205,13 +207,13 @@ Rectangle {
                 Text {
                     id: usbText
 
-                    x: 44
+                    x: root.wideLayout ? 34 : 44
                     y: 12
                     width: parent.width - 56
                     color: Style.text
                     font.family: Style.font
-                    font.pixelSize: Style.textBody
-                    lineHeight: 1.3
+                    font.pixelSize: root.wideLayout ? 11 : Style.textBody
+                    lineHeight: root.wideLayout ? 1.4 : 1.3
                     wrapMode: Text.WordWrap
                     text: qsTr("Un pendrive aparece solo en la biblioteca cuando lo conectás.")
                 }
@@ -221,7 +223,7 @@ Rectangle {
                     color: Style.deck2
                     font.family: Style.mono
                     font.weight: Style.weightBold
-                    font.pixelSize: Style.textTitle
+                    font.pixelSize: root.wideLayout ? 14 : Style.textTitle
                     text: "⏏"
                 }
             }
@@ -334,27 +336,29 @@ Rectangle {
                     readonly property bool on: root.chosen[modelData.path] === true
 
                     width: column.width
-                    height: 66
+                    // 1.33.28: as in the prototype: a pad tall, the switch in the
+                    // accent when on, rounder and smaller (AI-generated, Claude)
+                    height: root.wideLayout ? 52 : 66
                     radius: Style.radiusPanel
-                    color: root.knobIndex === index ? Style.raised : Style.panel
+                    color: root.knobIndex === index ? Style.raised : "#15162a"
                     // 1.33.26: a quiet frame when on, not a white one
                     border.width: 1
-                    border.color: on ? Qt.rgba(1, 1, 1, 0.28) : "transparent"
+                    border.color: on ? Qt.rgba(1, 1, 1, 0.28) : "#26284a"
 
                     Rectangle {
                         id: folderIcon
 
                         x: 12
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 40
-                        height: 40
+                        width: 32
+                        height: 32
                         radius: Style.radiusControl
-                        color: folderRow.on ? Style.neutralDark : Style.buttonBorder
+                        color: "#262842"
 
                         Image {
                             anchors.centerIn: parent
-                            width: 20
-                            height: 20
+                            width: 16
+                            height: 16
                             source: "icons/folder.svg"
                             sourceSize.width: 40
                             sourceSize.height: 40
@@ -373,14 +377,14 @@ Rectangle {
                             color: Style.text
                             elide: Text.ElideMiddle
                             font.family: Style.font
-                            font.pixelSize: Style.textBody
-                            font.weight: Style.weightStrong
+                            font.pixelSize: 13
+                            font.weight: Style.weightBold
                             text: folderRow.modelData.name
                         }
                         Text {
                             color: Style.textSecondary
                             font.family: Style.font
-                            font.pixelSize: Style.textSmall
+                            font.pixelSize: 10
                             text: folderRow.modelData.count >= 0 ? qsTr("%n temas", "", folderRow.modelData.count) : qsTr("elegida a mano")
                         }
                     }
@@ -390,17 +394,23 @@ Rectangle {
                         anchors.right: parent.right
                         anchors.rightMargin: Style.spaceLg
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 46
-                        height: 28
-                        radius: Style.radiusPanel
-                        color: folderRow.on ? Style.neutralDark : Style.buttonBorder
+                        width: 36
+                        height: 20
+                        radius: 10
+                        color: folderRow.on ? Style.accent : "#2a2c42"
+
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: Style.motion
+                            }
+                        }
 
                         Rectangle {
                             y: 3
                             x: folderRow.on ? parent.width - width - 3 : 3
-                            width: 22
-                            height: 22
-                            radius: Style.radiusControl
+                            width: 14
+                            height: 14
+                            radius: 7
                             color: Style.white
 
                             Behavior on x {
@@ -465,7 +475,7 @@ Rectangle {
         anchors.bottomMargin: root.side
         x: root.side
         width: root.wideLayout ? intro.width : root.width - 2 * root.side
-        height: 54
+        height: root.wideLayout ? 44 : 54
         radius: Style.radiusPanel
         fillColor: Style.accent
         bordered: false
