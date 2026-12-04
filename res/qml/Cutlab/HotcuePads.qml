@@ -217,7 +217,8 @@ Item {
                 border.width: isSet ? 2 : 1
 
                 tag: erase ? "" : (isSet ? "" : (number === 3 && root.detectedDrop ? "AUTO" : ""))
-                detail: erase && isSet && number > 4 ? root.timeText(position.value) : ""
+                // 1.33.27 (Lui): the orange ones (5-8) always show their time, centered under the number
+                sub: isSet && number > 4 ? root.timeText(position.value) : ""
 
                 // The X of the clearing page (AI-generated, Claude)
                 Image {

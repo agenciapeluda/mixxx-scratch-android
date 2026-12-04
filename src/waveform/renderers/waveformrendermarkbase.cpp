@@ -87,9 +87,11 @@ void WaveformRenderMarkBase::updateMarksFromCues() {
                 cueName = cueName.mid(num.size() + 1).trimmed();
             }
         }
+        // 1.33.27 (Lui): just the name ("DROP") or the number ("8"); the
+        // number is no longer prepended in WaveformMark::generateImage either
         QString newLabel = cueName.isEmpty()
                 ? QString::number(hotCue + 1)
-                : QString::number(hotCue + 1) + QStringLiteral(": ") + cueName.toUpper();
+                : cueName.toUpper();
         // [AI-generated text, Claude (Anthropic) — end]
         QColor newColor = mixxx::RgbColor::toQColor(pCue->getColor());
         pMark->setText(newLabel);

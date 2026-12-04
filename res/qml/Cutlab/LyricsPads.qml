@@ -17,6 +17,19 @@ Item {
 
     readonly property var player: Mixxx.PlayerManager.getPlayer(root.group)
     readonly property string location: root.player && root.player.currentTrack ? root.player.currentTrack.trackLocationUrl.toString() : ""
+    component DimLine: Text {
+        width: parent ? parent.width : 0
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.WordWrap
+        maximumLineCount: 2
+        elide: Text.ElideRight
+        lineHeight: 1.15
+        color: Qt.rgba(1, 1, 1, 0.34)
+        font.family: Style.font
+        font.weight: Font.DemiBold
+        font.pixelSize: 13
+    }
+
     property var lines: []
     property bool synced: false
     property string source: ""
@@ -89,23 +102,24 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        color: Style.panelDark
+        // [AI-generated text, Claude (Anthropic) — start]
+        // Cutlab 1.33.27 (Lui): a flat dark panel, no gradient, with the
+        // color of the deck only in a thin bar at the left
+        color: "#12131f"
         radius: Style.radiusControl
-        // Cutlab 1.33.12: as in the prototype, the color of the deck fading
-        // into the dark from the top
-        gradient: Gradient {
-            GradientStop {
-                position: 0
-                color: Qt.rgba(root.deckColor.r, root.deckColor.g, root.deckColor.b, 0.33)
-            }
-            GradientStop {
-                position: 0.7
-                color: "#14152a"
-            }
-        }
         border.width: 1
-        border.color: Qt.rgba(root.deckColor.r, root.deckColor.g, root.deckColor.b, 0.4)
+        border.color: "#26284a"
         clip: true
+
+        Rectangle {
+            x: 0
+            y: 10
+            width: 3
+            height: parent.height - 20
+            radius: 1.5
+            color: root.deckColor
+        }
+        // [AI-generated text, Claude (Anthropic) — end]
 
         // No lyrics: why
         Text {
@@ -123,63 +137,119 @@ Item {
                 : qsTr("Sin letra para este tema")
         }
 
-        // Synced: the line that plays in the middle
         // [AI-generated text, Claude (Anthropic) — start]
-        // Cutlab 1.33.12: the .ln of the prototype: every line 15 px bold,
-        // line height 1.25 with 3 px above and below, left aligned 14 in,
-        // one line each (ellipsis); the one playing white at 42 % of the
-        // height, the ones before at 55 % white, the ones after at 38 %
+        // Cutlab 1.33.27 (Lui): centered lines that wrap instead of
+        // shrinking. The one playing: 17 px in up to 2 rows; if it does not
+        // fit, 15 px in 2; if still not, 15 px in 3 (then "…"). The ones
+        // around it 13 px, dim, up to 2 rows. The playing one sits in the
+        // middle; the top and bottom fade into the panel.
+        function lineText(i) {
+            if (i < 0 || i >= root.lines.length) {
+                return "";
+            }
+            return root.lines[i].text !== "" ? root.lines[i].text : "♪";
+        }
+        readonly property string nowText: root.current >= 0 ? lineText(root.current) : "♪"
+
+        Text {
+            id: probe17
+
+            visible: false
+            width: syncedView.width
+            wrapMode: Text.WordWrap
+            font.family: Style.font
+            font.weight: Font.ExtraBold
+            font.pixelSize: 17
+            text: parent.nowText
+        }
+        Text {
+            id: probe15
+
+            visible: false
+            width: syncedView.width
+            wrapMode: Text.WordWrap
+            font.family: Style.font
+            font.weight: Font.ExtraBold
+            font.pixelSize: 15
+            text: parent.nowText
+        }
+
         Column {
             id: syncedView
 
-            readonly property real lineHeight: 15 * 1.25 + 6
-
-            x: 14
-            y: parent.height * 0.42 - lineHeight * 1.5
-            width: parent.width - 28
-            spacing: 0
+            x: 18
+            width: parent.width - 36
+            y: parent.height / 2 - prevLine.height - spacing - nowLine.height / 2
+            spacing: 8
             visible: root.synced && root.lines.length > 0
 
-            Repeater {
-                // One before, the one playing, then the ones after
-                model: [-1, 0, 1, 2, 3]
-
-                Text {
-                    required property int modelData
-                    readonly property int line: root.current + modelData
-
-                    width: syncedView.width
-                    height: syncedView.lineHeight
-                    verticalAlignment: Text.AlignVCenter
-                    horizontalAlignment: Text.AlignLeft
-                    elide: Text.ElideRight
-                    maximumLineCount: 1
-                    // 1.33.23: a long line shrinks to fit (down to 10) instead of
-                    // being cut with "..." (AI-generated, Claude)
-                    fontSizeMode: Text.HorizontalFit
-                    minimumPixelSize: 10
-                    color: modelData === 0 ? "#ffffff" : (modelData < 0 ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(1, 1, 1, 0.38))
-                    font.family: Style.font
-                    font.weight: Font.Bold
-                    font.pixelSize: 15
-                    text: line >= 0 && line < root.lines.length ? (root.lines[line].text !== "" ? root.lines[line].text : "♪")
-                        : (modelData === 0 && root.current < 0 ? "♪" : " ")
+            Behavior on y {
+                NumberAnimation {
+                    duration: 300
+                    easing.type: Easing.OutCubic
                 }
             }
+
+            DimLine {
+                id: prevLine
+
+                text: root.current > 0 ? parent.parent.lineText(root.current - 1) : " "
+            }
+            Text {
+                id: nowLine
+
+                width: syncedView.width
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                elide: Text.ElideRight
+                lineHeight: 1.15
+                readonly property bool small: probe17.lineCount > 2
+                maximumLineCount: small && probe15.lineCount > 2 ? 3 : 2
+                color: "#ffffff"
+                font.family: Style.font
+                font.weight: Font.ExtraBold
+                font.pixelSize: small ? 15 : 17
+                text: parent.parent.nowText
+            }
+            DimLine {
+                text: parent.parent.lineText(root.current + 1)
+            }
+            DimLine {
+                text: parent.parent.lineText(root.current + 2)
+            }
         }
-        // The fade at the foot (#14152a from 60 % down)
+        // The fades at the top and at the foot
         Rectangle {
-            anchors.fill: parent
-            radius: parent.radius
             visible: syncedView.visible
+            x: 1
+            y: 1
+            width: parent.width - 2
+            height: parent.height * 0.22
             gradient: Gradient {
                 GradientStop {
-                    position: 0.6
-                    color: "#0014152a"
+                    position: 0
+                    color: "#ff12131f"
                 }
                 GradientStop {
                     position: 1
-                    color: "#cc14152a"
+                    color: "#0012131f"
+                }
+            }
+        }
+        Rectangle {
+            visible: syncedView.visible
+            x: 1
+            width: parent.width - 2
+            height: parent.height * 0.22
+            y: parent.height - 1 - height
+            gradient: Gradient {
+                GradientStop {
+                    position: 0
+                    color: "#0012131f"
+                }
+                GradientStop {
+                    position: 1
+                    color: "#ff12131f"
                 }
             }
         }

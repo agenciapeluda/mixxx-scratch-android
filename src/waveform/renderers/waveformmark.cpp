@@ -380,9 +380,10 @@ class MarkerGeometry {
 #ifdef __ANDROID__
         // [AI-generated text, Claude (Anthropic) — start]
         // Cutlab 1.33.13: the cue labels of the prototype: Roboto 12, black
+        // 1.33.27: smaller, as in the prototype now (Roboto 9, extra bold)
         m_font.setFamily(QStringLiteral("Roboto"));
-        m_font.setPixelSize(12);
-        m_font.setWeight(QFont::Black);
+        m_font.setPixelSize(9);
+        m_font.setWeight(QFont::ExtraBold);
         // [AI-generated text, Claude (Anthropic) — end]
 #else
         m_font.setPixelSize(13);
@@ -696,12 +697,22 @@ QImage WaveformMark::generateImage(float devicePixelRatio) {
     QString label = m_text;
 
     // Determine mark text.
+#ifdef __ANDROID__
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.27: the label is already the name or the number (set in
+    // WaveformRenderMarkBase); prepending "N: " gave "8: 8" and "3: 3: DROP"
+    if (getHotCue() >= 0 && label.isEmpty()) {
+        label = QString::number(getHotCue() + 1);
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
+#else
     if (getHotCue() >= 0) {
         if (!label.isEmpty()) {
             label.prepend(": ");
         }
         label.prepend(QString::number(getHotCue() + 1));
     }
+#endif
 
     return performImageGeneration(devicePixelRatio, m_pixmapPath, label, &m_label, m_iconPath);
 }

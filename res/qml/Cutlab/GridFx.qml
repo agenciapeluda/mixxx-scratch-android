@@ -211,14 +211,7 @@ GridPanel {
             fontSize: 11
             onClicked: if (root.engine) root.engine.pick(modelData.id)
 
-            // A line where the category changes
-            Rectangle {
-                visible: index > 0 && root.effects[index - 1].cat !== modelData.cat
-                x: 0
-                width: 3
-                height: parent.height
-                color: Qt.rgba(1, 1, 1, 0.13)
-            }
+            // 1.33.27 (Lui): no line where the category changes (AI-generated, Claude)
         }
     }
 

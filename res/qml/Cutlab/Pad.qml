@@ -7,6 +7,8 @@ Rectangle {
 
     property string text: ""
     property string detail: ""
+    // 1.33.27: a second line centered under the name (the time of a hot cue) (AI-generated, Claude)
+    property string sub: ""
     property string tag: ""
     property color padColor: "transparent"
     property bool active: false
@@ -66,6 +68,7 @@ Rectangle {
     }
     Text {
         anchors.centerIn: parent
+        anchors.verticalCenterOffset: root.sub !== "" ? -Math.round(subText.implicitHeight * 0.6) : 0
         width: parent.width - 12
         color: root.active ? "#ffffff" : (root.dimmed ? Style.textDim : Style.text)
         elide: Text.ElideRight
@@ -93,6 +96,19 @@ Rectangle {
         font.pixelSize: Math.max(10, Math.min(18, root.height * 0.16))
         font.capitalization: Font.AllUppercase
         text: root.detail
+        visible: text !== ""
+    }
+    Text {
+        id: subText
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.verticalCenterOffset: Math.round(implicitHeight * 0.75)
+        color: Qt.rgba(1, 1, 1, 0.8)
+        font.family: Style.mono
+        font.weight: Font.DemiBold
+        font.pixelSize: 11
+        text: root.sub
         visible: text !== ""
     }
 
