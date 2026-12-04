@@ -68,9 +68,15 @@ Rectangle {
         text: root.tag
         visible: text !== "" && root.height >= 90
     }
+    // 1.33.29 (Lui): name and time as one block centered in the space
+    // above the color bar (the bar takes the bottom 10), 2 apart; the time
+    // used to sit on the bar (AI-generated, Claude)
+    readonly property real blockTop: (root.height - 10 - nameText.contentHeight - 2 - subText.implicitHeight) / 2
     Text {
+        id: nameText
+
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: root.sub !== "" ? -Math.round(subText.implicitHeight * 0.6) : 0
+        anchors.verticalCenterOffset: root.sub !== "" ? root.blockTop + contentHeight / 2 - root.height / 2 : 0
         width: parent.width - 12
         color: root.active ? "#ffffff" : (root.dimmed ? Style.textDim : Style.text)
         elide: Text.ElideRight
@@ -104,8 +110,7 @@ Rectangle {
         id: subText
 
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.verticalCenter: parent.verticalCenter
-        anchors.verticalCenterOffset: Math.round(implicitHeight * 0.75)
+        y: root.blockTop + nameText.contentHeight + 2
         color: Qt.rgba(1, 1, 1, 0.8)
         font.family: Style.mono
         font.weight: Font.DemiBold
