@@ -46,7 +46,8 @@ Rectangle {
     // on each side, side column 48, pads 77, gutter 7, center 49, header 56,
     // transport 40, pads 2 x 44, bottom margin 7. The tablet keeps its sizes.
     // [AI-generated text, Claude (Anthropic) — end]
-    readonly property bool grid: !root.portrait && !root.host.tablet
+    // 1.33.30: the tablet uses the grid too, scaled by DJView (AI-generated, Claude)
+    readonly property bool grid: !root.portrait
     readonly property real dp: root.width / 891
     function gu(v) {
         return v * root.dp;
@@ -54,7 +55,7 @@ Rectangle {
     readonly property real gap: root.grid ? root.gu(7) : 8
     // Cutlab 1.33.6 (tablet): the waveforms run behind the dials and a dark
     // gradient, more closed at the dial, keeps the dial readable
-    readonly property bool behindDial: !root.portrait && root.host.tablet && !root.extended
+    readonly property bool behindDial: !root.portrait && root.host.tablet && !root.extended && !root.grid
     readonly property real centerGap: root.portrait ? 0 : (root.grid ? root.gu(63) : 64)
 
     signal libraryRequested(string group)

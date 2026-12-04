@@ -29,6 +29,9 @@ Popup {
     property bool grid: false
     property real dp: 1
     property real headerHeight: 56
+    // 1.33.30: vertical scale of the rows; on a tablet the menu stretches to
+    // the whole screen height (AI-generated, Claude)
+    property real vdp: dp
     readonly property var gridOrder: ["library", "folders", "settings", "record", "showmode", "pads", "stems", "wave_vertical", "wave_horizontal", "wave_extended", "look_dial", "look_platter", "zoom_out", "zoom_in"]
     // [AI-generated text, Claude (Anthropic) — end]
 
@@ -219,8 +222,11 @@ Popup {
             return v * root.dp;
         }
         // Rows: y of row i under the header (row 0 starts 7 under it)
+        function vgu(v) {
+            return v * root.vdp;
+        }
         function rowY(i) {
-            return gu(7 + i * 69);
+            return vgu(7 + i * 69);
         }
         // Columns: three symmetric blocks or four pairs of pads
         readonly property var tri: [[85, 330], [337, 554], [561, 806]]
@@ -234,7 +240,7 @@ Popup {
             x: gridMenu.gu(30)
             y: gridMenu.rowY(row)
             width: gridMenu.gu(48)
-            height: gridMenu.gu(62 * rows + 7 * (rows - 1))
+            height: gridMenu.vgu(62 * rows + 7 * (rows - 1))
 
             Text {
                 anchors.centerIn: parent
@@ -269,7 +275,7 @@ Popup {
             x: gridMenu.gu(span[0])
             y: gridMenu.rowY(row)
             width: gridMenu.gu(span[1] - span[0])
-            height: gridMenu.gu(62 * rows + 7 * (rows - 1))
+            height: gridMenu.vgu(62 * rows + 7 * (rows - 1))
             radius: gridMenu.gu(9)
             scale: cellMouse.pressed ? 0.96 : 1
             color: look === "global" ? "#e8e9f2" : look === "alert" ? Qt.rgba(0.878, 0.282, 0.361, 0.67) : look === "tab" ? Qt.rgba(0.561, 0.518, 0.961, 0.2) : look === "accent" ? "#5d5cf0" : (cellMouse.pressed ? Style.buttonPressed : Style.button)

@@ -43,7 +43,9 @@ Rectangle {
     // docked under the decks, like Serato on a tablet, and doesn't cover
     // them. "[Cutlab] tablet_layout" = 0 turns it off. The phone keeps the
     // library that opens over everything.
-    readonly property bool tablet: !root.portrait && root.height >= 640 && root.width >= 960 &&
+    // 1.33.30 (Lui): from 560 high, so 8" tablets like the Galaxy Tab A9
+    // (about 1005 x 600 dp) get it too (AI-generated, Claude)
+    readonly property bool tablet: !root.portrait && root.height >= 560 && root.width >= 900 &&
             Mixxx.Application.configValue("[Cutlab]", "tablet_layout", "1") !== "0"
     readonly property real tabletLibraryHeight: Math.round(root.height * 0.38)
     onTabletChanged: {
@@ -853,11 +855,17 @@ Rectangle {
 
         // The phone keeps exactly what it had (anchors.fill); only the tablet
         // leaves room under the decks for the docked library
+        // [AI-generated text, Claude (Anthropic) — start]
+        // 1.33.30: on a tablet the decks are the phone's grid (891 x 412)
+        // scaled to fit the 62 % on top, centered; the library takes the
+        // rest of the height, full width
+        readonly property real tabletScale: Math.min(parent.width / 891, (parent.height - root.tabletLibraryHeight) / 412)
         anchors.fill: root.tablet ? undefined : parent
-        anchors.left: root.tablet ? parent.left : undefined
-        anchors.right: root.tablet ? parent.right : undefined
+        anchors.horizontalCenter: root.tablet ? parent.horizontalCenter : undefined
         anchors.top: root.tablet ? parent.top : undefined
-        height: root.tablet ? parent.height - root.tabletLibraryHeight : parent.height
+        width: root.tablet ? Math.floor(891 * tabletScale) : parent.width
+        height: root.tablet ? Math.floor(412 * tabletScale) : parent.height
+        // [AI-generated text, Claude (Anthropic) — end]
         sourceComponent: root.portrait ? portraitScreen : landscapeScreen
     }
     Component {
@@ -1002,9 +1010,12 @@ Rectangle {
 
         // [AI-generated text, Claude (Anthropic) — start]
         // Cutlab 1.33.9: sideways on the phone, the grid menu under the header
-        grid: !root.portrait && !root.tablet
+        grid: !root.portrait
         dp: root.width / 891
-        headerHeight: root.width / 891 * 56
+        // 1.33.30: on a tablet it covers the whole screen, docked library
+        // included; the rows stretch down (AI-generated, Claude)
+        headerHeight: root.tablet ? mainLandscape.height / 412 * 56 : root.width / 891 * 56
+        vdp: root.tablet ? (root.height - headerHeight - 16) / 345 : dp
         // [AI-generated text, Claude (Anthropic) — end]
 
         recording: recording.value > 0
@@ -1243,7 +1254,8 @@ Rectangle {
         anchors.left: root.tablet ? parent.left : undefined
         anchors.right: root.tablet ? parent.right : undefined
         anchors.bottom: root.tablet ? parent.bottom : undefined
-        height: root.tablet ? root.tabletLibraryHeight : parent.height
+        // 1.33.30: right under the decks, all the rest of the height (AI-generated, Claude)
+        height: root.tablet ? root.height - mainLandscape.height : parent.height
         visible: false
         z: root.tablet ? 1 : 10
         onCloseRequested: {
@@ -1259,7 +1271,10 @@ Rectangle {
         }
         onFoldersRequested: folderSetup.open()
         onSettingsRequested: {
-            visible = false;
+            // 1.33.30: on a tablet the docked library stays for when the
+            // settings close (AI-generated, Claude)
+            if (!root.tablet)
+                visible = false;
             root.settingsRequested();
         }
         onAutoDJRequested: root.autoDJRequested()
