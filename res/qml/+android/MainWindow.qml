@@ -17,7 +17,9 @@ Item {
     required property ApplicationWindow applicationWindow
     property alias menuBar: nativeApplicationMenuLoader.item
 
-    property alias editDeck: editDeckButton.checked
+    property bool editDeck: false
+    // The library of the classic layout, when that layout is built
+    property var classicLibrary: null
     property var focusedDeck: null
     property int viewMode: 1
     // The Cutlab performance screen (turntables, upright waveforms, pads and
@@ -56,7 +58,8 @@ Item {
     readonly property int numPreviewDecks: 1
     readonly property int numSamplers: 24
     readonly property int waveformOverviewTypeRgb: 2
-    readonly property bool show4decks: show4DecksButton.checked && show4DecksButton.visible
+    property bool show4decksOn: false
+    readonly property bool show4decks: root.show4decksOn && root.height > 515 && root.topBarItemShown("4d")
     property bool showEffects: false
     property bool showSamplers: false
 
@@ -149,12 +152,12 @@ Item {
 
         onFocusLibrarySearchRequested: {
             // The library stays loaded while hidden, show it first
-            if (!library.visible) {
+            if (!(root.classicLibrary && root.classicLibrary.visible)) {
                 root.viewMode = 2;
             }
             Qt.callLater(() => {
-                if (library.item) {
-                    library.item.focusSearch();
+                if (root.classicLibrary && root.classicLibrary.item) {
+                    root.classicLibrary.item.focusSearch();
                 }
             });
         }
@@ -198,6 +201,20 @@ Item {
         group: "[Master]"
         key: "headSplit"
     }
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.36: the classic Mixxx layout (top bar, effects, waveforms,
+    // decks, mixer, library) is only built when it is used. It was built
+    // hidden at every start, under the Cutlab screen: a second set of decks
+    // and waveforms and all the effect units, seconds of the splash.
+    // [AI-generated text, Claude (Anthropic) — end]
+    Loader {
+        id: classicLayout
+
+        anchors.fill: parent
+        active: !root.cutlabLayout
+        visible: active
+
+        sourceComponent: Component {
     Column {
         id: content
 
@@ -495,6 +512,8 @@ Item {
                         Layout.preferredWidth: 42
                         activeColor: Theme.white
                         checkable: true
+                        checked: root.editDeck
+                        onCheckedChanged: root.editDeck = checked
                         text: qsTr("Edit")
                         visible: !root.applicationWindow.isMobile
                     }
@@ -505,6 +524,8 @@ Item {
                         Layout.preferredWidth: 42
                         activeColor: Theme.white
                         checkable: true
+                        checked: root.show4decksOn
+                        onCheckedChanged: root.show4decksOn = checked
                         text: "4D"
                         visible: root.height > 515 && root.topBarItemShown("4d")
                     }
@@ -887,6 +908,9 @@ Item {
                 Loader {
                     id: library
 
+                    Component.onCompleted: root.classicLibrary = library
+                    Component.onDestruction: root.classicLibrary = null
+
                     // Once loaded, the library stays loaded (only hidden) when
                     // switching to another view, so it keeps its search,
                     // selection and scroll position, like the deck loaders.
@@ -975,6 +999,8 @@ Item {
                     }
                 }
             }
+        }
+    }
         }
     }
     Loader {
@@ -1120,10 +1146,11 @@ Item {
                             deviation: 4
                             radius: Math.max(0, overlayModal.radius)
                             samples: 16
-                            source: content
+                            source: root.cutlabLayout ? cutlabView : classicLayout
                         }
                     }
                 }
+            }
         }
     }
 
@@ -1235,7 +1262,7 @@ Item {
                         // The library of the deck loader loads the track,
                         // close it afterwards
                         Qt.callLater(quickLoadDrawer.close);
-                    } else if (!library.visible) {
+                    } else if (!(root.classicLibrary && root.classicLibrary.visible)) {
                         // Deferred, so the library of the deck loader doesn't
                         // also handle this press and load a track right away
                         Qt.callLater(root.openQuickLoad, deckLoaderAccess.group);
