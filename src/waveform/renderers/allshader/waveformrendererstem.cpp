@@ -244,8 +244,11 @@ bool WaveformRendererStem::preprocessInner() {
                 // Each stem's peak is only a fraction of the full mix peak, so on
                 // linear scale the waveform looks tiny. A square-root curve lifts
                 // low levels so a lone stem (vocals, bass) stays readable.
+                // 1.33.23: the gain (trim) is applied once, in heightFactor; it
+                // was also applied here, so it counted squared and with a high
+                // trim the stems overflowed their lane (AI-generated, Claude)
                 float max = m_maxValue *
-                        std::sqrt(static_cast<float>(u8max) / m_maxValue) * allGain;
+                        std::sqrt(static_cast<float>(u8max) / m_maxValue);
 
                 // Apply the gains
                 if (layerIdx) {

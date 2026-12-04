@@ -154,6 +154,10 @@ Item {
                     horizontalAlignment: Text.AlignLeft
                     elide: Text.ElideRight
                     maximumLineCount: 1
+                    // 1.33.23: a long line shrinks to fit (down to 10) instead of
+                    // being cut with "..." (AI-generated, Claude)
+                    fontSizeMode: Text.HorizontalFit
+                    minimumPixelSize: 10
                     color: modelData === 0 ? "#ffffff" : (modelData < 0 ? Qt.rgba(1, 1, 1, 0.55) : Qt.rgba(1, 1, 1, 0.38))
                     font.family: Style.font
                     font.weight: Font.Bold

@@ -615,6 +615,10 @@ Rectangle {
             library.targetGroup = group || "";
             return;
         }
+        // 1.33.23: the menu and the library never on top of each other (AI-generated, Claude)
+        if (mainMenu.opened) {
+            mainMenu.close();
+        }
         library.open(group);
     }
     // FX SLOT 1, 2, 3 of a controller pick the effect of the FX pad and the
@@ -845,6 +849,9 @@ Rectangle {
 
         MainLandscape {
             host: root
+            // 1.33.23: the logo is ringed in white while the menu or the
+            // library is open: tapping it goes back (prototype) (AI-generated, Claude)
+            markRing: mainMenu.opened || library.visible
             recording: recording.value > 0
             sections1: sectionsA
             sections2: sectionsB

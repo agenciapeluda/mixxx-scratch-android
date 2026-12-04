@@ -222,6 +222,15 @@ QtObject {
         waveColors = colors;
         Mixxx.Application.setConfigValue("[Cutlab]", "wave_colors", colors);
     }
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.23: the whole-track waveform on top of each deck, full
+    // (mirrored, the default) or half (from the foot up), as in djay.
+    // [AI-generated text, Claude (Anthropic) — end]
+    property bool overviewFull: Mixxx.Application.configValue("[Cutlab]", "overview_shape", "full") !== "half"
+    function setOverviewFull(full) {
+        overviewFull = full;
+        Mixxx.Application.setConfigValue("[Cutlab]", "overview_shape", full ? "full" : "half");
+    }
     readonly property color waveLow: "#d9645f"
     readonly property color waveMid: "#78c48a"
     readonly property color waveHigh: "#f0dc92"

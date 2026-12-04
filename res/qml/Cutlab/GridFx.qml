@@ -17,6 +17,12 @@ GridPanel {
     readonly property bool playing: engine ? engine.playing : false
     readonly property bool hold: engine ? engine.hold : false
     readonly property real fraction: engine ? engine.fraction : 0.5
+    readonly property real liveFraction: engine ? engine.liveFraction : 0.5
+    readonly property var liveFractions: [0.0625, 0.125, 0.25, 0.5, 1]
+    readonly property bool rhythm: effect === "roll" || effect === "trans" || effect === "gater" || effect === "glitch"
+    function fractionText(beats) {
+        return beats >= 1 ? String(beats) : "1/" + Math.round(1 / beats);
+    }
     readonly property var effects: [
         {id: "roll", name: "ROLL", cat: 0},
         {id: "trans", name: "TRANS", cat: 0},
@@ -252,6 +258,55 @@ GridPanel {
                 width: surface.width
                 height: 1
                 color: Qt.rgba(1, 1, 1, 0.05)
+            }
+        }
+        // [AI-generated text, Claude (Anthropic) — start]
+        // Cutlab 1.33.23: the rhythm zones of the big pad, back on the grid
+        // (ROLL, TRANS, GATER, GLITCH): five columns, 1/16 to 1 beat, the
+        // one under the finger lit in the deck color with its fraction.
+        // [AI-generated text, Claude (Anthropic) — end]
+        Row {
+            anchors.fill: parent
+            visible: root.rhythm
+
+            Repeater {
+                model: root.liveFractions
+
+                Item {
+                    required property var modelData
+                    required property int index
+                    readonly property bool live: root.playing && root.liveFraction === modelData
+
+                    width: surface.width / root.liveFractions.length
+                    height: surface.height
+
+                    Rectangle {
+                        anchors.fill: parent
+                        color: root.deckColor
+                        opacity: parent.live ? 0.18 : 0
+                        Behavior on opacity {
+                            NumberAnimation {
+                                duration: 90
+                            }
+                        }
+                    }
+                    Rectangle {
+                        anchors.right: parent.right
+                        width: 1
+                        height: parent.height
+                        color: Qt.rgba(1, 1, 1, 0.08)
+                        visible: parent.index < root.liveFractions.length - 1
+                    }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        anchors.verticalCenter: parent.verticalCenter
+                        color: parent.live ? "#f1f1f6" : "#5d6080"
+                        font.family: Style.font
+                        font.pixelSize: 13
+                        font.weight: Font.ExtraBold
+                        text: root.fractionText(parent.modelData)
+                    }
+                }
             }
         }
         FxVisuals {

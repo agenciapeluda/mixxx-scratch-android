@@ -1,10 +1,26 @@
 import "../Deck" as DeckComponent
 import Mixxx 1.0 as Mixxx
 import QtQuick
+import QtQuick.Shapes
 import Qt5Compat.GraphicalEffects
 
-// A turntable: the record turns with the track and scratches under the
-// finger; the cover is its label. − and + bend the tempo while held.
+// [AI-generated text, Claude (Anthropic) — start]
+// Cutlab 1.33.23: the turntable of the prototype (bandejaHTML), layer by
+// layer, all sizes from the diameter D:
+//  - a soft shadow and a 1 px #2a2b36 edge around it
+//  - the progress ring (r - 2, 3 px): #ffffff14 track, the play position in
+//    the deck color from the top, clockwise
+//  - the platter edge with the strobe dots (#d9dae2 every 6°, turning with
+//    the record) and the brushed metal ring inside it (85 %)
+//  - the record (88 % of D): grooves #101014 / #1b1b22 every 2.2 px, two
+//    faint rings, and the light on it, which stays still (it is the lamp)
+//  - the label (33 % of D) with the cover (or the deck colors), a white
+//    mark to see it turn and the deck letter, turning with the record
+//  - the straight tonearm: the pivot up and outside, the needle on the
+//    outer side of the record going in to the label as the track plays
+// The record scratches under the finger (TouchSpinny). The − / + of the
+// old one are gone: the prototype has none (the REV1 jog nudges).
+// [AI-generated text, Claude (Anthropic) — end]
 Item {
     id: root
 
@@ -14,7 +30,28 @@ Item {
     property var trackSections: null
     readonly property var deckPlayer: Mixxx.PlayerManager.getPlayer(group)
     readonly property var currentTrack: deckPlayer ? deckPlayer.currentTrack : null
-    readonly property real diameter: Math.min(width - 24, height - 8)
+    readonly property bool loaded: trackLoaded.value > 0
+    readonly property real diameter: Math.max(60, Math.min(width, height))
+    readonly property real r: diameter / 2
+    readonly property real vin: diameter * 0.88
+    readonly property real lab: diameter * 0.33
+    readonly property color deckColor: Style.deckColor(group)
+
+    // The play position, in half degree steps (read 15 times a second)
+    property real progress: 0
+    function read() {
+        const p = root.loaded ? Math.max(0, Math.min(1, Clock.position(root.group))) : 0;
+        root.progress = Math.round(p * 720) / 720;
+    }
+    Connections {
+        target: Clock
+        enabled: root.visible && root.loaded
+
+        function onTick() {
+            root.read();
+        }
+    }
+    onLoadedChanged: root.read()
 
     Mixxx.ControlProxy {
         id: trackLoaded
@@ -28,48 +65,149 @@ Item {
 
         width: root.diameter
         height: root.diameter
-        anchors.verticalCenter: parent.verticalCenter
-        x: (root.width - width) / 2 + (root.mirrored ? 8 : -8)
+        anchors.centerIn: parent
 
-        // Platter edge
+        // Shadow and edge
         Rectangle {
-            anchors.fill: parent
-            radius: width / 2
-            color: "#2e2e30"
-            border.color: "#4a4a4e"
-            border.width: 2
-        }
-        // The record
-        Rectangle {
-            id: record
+            id: shadowDisk
 
             anchors.centerIn: parent
-            width: parent.width * 0.94
+            width: parent.width + 4
             height: width
             radius: width / 2
-            color: "#121213"
+            color: "#06060a"
+            border.color: "#2a2b36"
+            border.width: 1
+            layer.enabled: true
+            layer.effect: DropShadow {
+                verticalOffset: 10
+                radius: 24
+                samples: 25
+                color: "#cc000000"
+                transparentBorder: true
+            }
+        }
 
-            Repeater {
-                model: 6
+        // Progress ring
+        Shape {
+            anchors.fill: parent
+            preferredRendererType: Shape.CurveRenderer
 
-                Rectangle {
-                    required property int index
+            ShapePath {
+                fillColor: "transparent"
+                strokeColor: "#14ffffff"
+                strokeWidth: 3
 
-                    anchors.centerIn: parent
-                    width: record.width * (0.94 - index * 0.085)
-                    height: width
-                    radius: width / 2
-                    color: "transparent"
-                    border.color: index % 2 ? "#1d1d1f" : "#232325"
-                    border.width: 1
+                PathAngleArc {
+                    centerX: root.r
+                    centerY: root.r
+                    radiusX: root.r - 2
+                    radiusY: root.r - 2
+                    startAngle: 0
+                    sweepAngle: 360
                 }
+            }
+            ShapePath {
+                capStyle: ShapePath.RoundCap
+                fillColor: "transparent"
+                strokeColor: root.deckColor
+                strokeWidth: root.loaded && root.progress > 0 ? 3 : 0
+
+                PathAngleArc {
+                    centerX: root.r
+                    centerY: root.r
+                    radiusX: root.r - 2
+                    radiusY: root.r - 2
+                    startAngle: -90
+                    sweepAngle: 360 * root.progress
+                }
+            }
+        }
+
+        // Metal ring, record, its rings and the still light
+        Canvas {
+            id: still
+
+            anchors.fill: parent
+            onWidthChanged: requestPaint()
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.reset();
+                const r = root.r, c = r;
+                // Brushed metal ring (inset 7, 5 px wide, 85 %)
+                const metal = ctx.createConicalGradient(c, c, -Math.PI / 2 + 20 * Math.PI / 180);
+                const stops = ["#9a9ca8", "#e6e7ee", "#7c7e8a", "#c9cad3", "#8a8c98", "#eef0f5", "#9a9ca8"];
+                for (let i = 0; i < stops.length; i++) {
+                    metal.addColorStop(i / (stops.length - 1), stops[i]);
+                }
+                ctx.globalAlpha = 0.85;
+                ctx.lineWidth = 5;
+                ctx.strokeStyle = metal;
+                ctx.beginPath();
+                ctx.arc(c, c, r - 7 - 2.5, 0, 2 * Math.PI);
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+                // The record and its grooves
+                const vr = root.vin / 2;
+                ctx.fillStyle = "#101014";
+                ctx.beginPath();
+                ctx.arc(c, c, vr, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.strokeStyle = "#1b1b22";
+                ctx.lineWidth = 1.1;
+                for (let g = 1.65; g < vr; g += 2.2) {
+                    ctx.beginPath();
+                    ctx.arc(c, c, g, 0, 2 * Math.PI);
+                    ctx.stroke();
+                }
+                // Inner shadow and the black edge
+                const shade = ctx.createRadialGradient(c, c, vr - 14, c, c, vr);
+                shade.addColorStop(0, "rgba(0, 0, 0, 0.000)");
+                shade.addColorStop(1, "rgba(0, 0, 0, 0.800)");
+                ctx.fillStyle = shade;
+                ctx.beginPath();
+                ctx.arc(c, c, vr, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.strokeStyle = "#000000";
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.arc(c, c, vr - 0.5, 0, 2 * Math.PI);
+                ctx.stroke();
+                // Two faint rings: by the label and at 31 % of the record
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.063)";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(c, c, root.lab / 2 + 5, 0, 2 * Math.PI);
+                ctx.stroke();
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.051)";
+                ctx.beginPath();
+                ctx.arc(c, c, root.vin * 0.31, 0, 2 * Math.PI);
+                ctx.stroke();
+                // The light: two soft wedges at 45° and 222° (from the top,
+                // clockwise), still while the record turns
+                const glare = ctx.createConicalGradient(c, c, -Math.PI / 2);
+                // QML's conical gradient runs counterclockwise: the stops
+                // are mirrored (1 - a / 360)
+                const wedge = (deg, col) => glare.addColorStop(Math.max(0, Math.min(1, 1 - deg / 360)), col);
+                wedge(0, "rgba(255, 255, 255, 0.000)");
+                wedge(30, "rgba(255, 255, 255, 0.000)");
+                wedge(45, "rgba(255, 255, 255, 0.149)");
+                wedge(62, "rgba(255, 255, 255, 0.000)");
+                wedge(205, "rgba(255, 255, 255, 0.000)");
+                wedge(222, "rgba(255, 255, 255, 0.122)");
+                wedge(240, "rgba(255, 255, 255, 0.000)");
+                wedge(360, "rgba(255, 255, 255, 0.000)");
+                ctx.fillStyle = glare;
+                ctx.beginPath();
+                ctx.arc(c, c, vr, 0, 2 * Math.PI);
+                ctx.fill();
             }
         }
 
         DeckComponent.TouchSpinny {
             id: spinny
 
-            anchors.fill: record
+            anchors.fill: parent
             group: root.group
             indicatorVisible: true
 
@@ -77,16 +215,55 @@ Item {
                 width: spinny.width
                 height: spinny.height
 
-                // The label: the cover of the track, turning with it
+                // The strobe dots on the edge of the platter (turning)
+                Canvas {
+                    anchors.fill: parent
+                    onWidthChanged: requestPaint()
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.reset();
+                        const c = root.r;
+                        ctx.lineWidth = 2;
+                        for (let a = 0; a < 360; a += 6) {
+                            const from = (a - 90) * Math.PI / 180;
+                            ctx.strokeStyle = "#d9dae2";
+                            ctx.beginPath();
+                            ctx.arc(c, c, root.r - 6, from, from + 1.6 * Math.PI / 180);
+                            ctx.stroke();
+                            ctx.strokeStyle = "#5b5d68";
+                            ctx.beginPath();
+                            ctx.arc(c, c, root.r - 6, from + 1.6 * Math.PI / 180, from + 6 * Math.PI / 180);
+                            ctx.stroke();
+                        }
+                    }
+                }
+                // The label (turning): the cover, or the deck colors
+                Rectangle {
+                    anchors.centerIn: parent
+                    width: root.lab + 4
+                    height: width
+                    radius: width / 2
+                    color: "#0a0a0e"
+                }
                 Rectangle {
                     id: label
 
                     anchors.centerIn: parent
-                    width: spinny.width * 0.4
+                    width: root.lab
                     height: width
                     radius: width / 2
-                    color: "#3a3a3d"
-                    clip: true
+                    gradient: Gradient {
+                        orientation: Gradient.Horizontal
+                        GradientStop {
+                            position: 0
+                            color: Style.deckDark(root.group)
+                        }
+                        GradientStop {
+                            position: 1
+                            color: root.deckColor
+                        }
+                    }
+                    rotation: 45
 
                     Image {
                         id: coverImage
@@ -94,7 +271,7 @@ Item {
                         anchors.fill: parent
                         asynchronous: true
                         fillMode: Image.PreserveAspectCrop
-                        source: trackLoaded.value > 0 && root.currentTrack ? root.currentTrack.coverArtUrl : ""
+                        source: root.loaded && root.currentTrack ? root.currentTrack.coverArtUrl : ""
                         visible: false
                     }
                     Rectangle {
@@ -106,121 +283,160 @@ Item {
                     }
                     OpacityMask {
                         anchors.fill: parent
+                        rotation: -45
                         source: coverImage
                         maskSource: coverMask
                         visible: coverImage.status === Image.Ready
                     }
-                    // A mark to see it turn when there is no cover
-                    Rectangle {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        y: 4
-                        width: 3
-                        height: parent.height * 0.3
-                        radius: 1.5
-                        color: Style.text
-                        visible: coverImage.status !== Image.Ready
+                }
+                // The shine on the label, the 1 px edge, the mark and the letter
+                Canvas {
+                    anchors.centerIn: parent
+                    width: root.lab
+                    height: width
+                    onWidthChanged: requestPaint()
+                    onPaint: {
+                        const ctx = getContext("2d");
+                        ctx.reset();
+                        const s = width;
+                        const shine = ctx.createRadialGradient(s * 0.35, s * 0.3, 0, s * 0.35, s * 0.3, s * 0.55);
+                        shine.addColorStop(0, "rgba(255, 255, 255, 0.188)");
+                        shine.addColorStop(1, "rgba(255, 255, 255, 0.000)");
+                        ctx.fillStyle = shine;
+                        ctx.beginPath();
+                        ctx.arc(s / 2, s / 2, s / 2, 0, 2 * Math.PI);
+                        ctx.fill();
+                        ctx.strokeStyle = "rgba(255, 255, 255, 0.133)";
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.arc(s / 2, s / 2, s / 2 - 0.5, 0, 2 * Math.PI);
+                        ctx.stroke();
                     }
                 }
-                // Spindle
                 Rectangle {
-                    anchors.centerIn: parent
-                    width: 7
-                    height: 7
-                    radius: 3.5
-                    color: "#d0d0d4"
+                    x: parent.width / 2 - 1
+                    y: root.r - root.lab / 2 + root.lab * 0.07
+                    width: 2
+                    height: root.lab * 0.22
+                    radius: 1
+                    color: "#ddffffff"
                 }
-                // Position mark on the edge
-                Rectangle {
+                Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    y: 2
-                    width: 3
-                    height: spinny.height * 0.08
-                    radius: 1.5
-                    color: Style.text
-                    opacity: 0.85
+                    y: root.r + root.lab / 2 - root.lab * 0.18 - height
+                    color: "#88000000"
+                    font.family: Style.font
+                    font.pixelSize: Math.max(6, Math.round(root.diameter * 0.04))
+                    font.weight: Font.ExtraBold
+                    font.letterSpacing: font.pixelSize * 0.12
+                    text: Style.deckLetter(root.group)
                 }
             }
         }
 
-        // Tonearm, just for the looks
-        Item {
+        // The straight tonearm (moves with the track, does not take touches)
+        Canvas {
             id: tonearm
 
             anchors.fill: parent
-            visible: root.diameter > 120
             enabled: false
-            // Deck 2 has its arm on the other side
-            transform: Scale {
-                origin.x: tonearm.width / 2
-                xScale: root.mirrored ? -1 : 1
-            }
-
-            Rectangle {
-                id: pivot
-
-                x: parent.width * 0.86
-                y: parent.width * 0.02
-                width: parent.width * 0.16
-                height: width
-                radius: width / 2
-                color: "#1d1d1f"
-                border.color: "#5c5c60"
-                border.width: 2
-
-                Rectangle {
-                    anchors.centerIn: parent
-                    width: parent.width * 0.45
-                    height: width
-                    radius: width / 2
-                    color: "#a8a8ad"
-                }
-            }
-            Rectangle {
-                x: pivot.x + pivot.width / 2 - width / 2
-                y: pivot.y + pivot.height / 2
-                width: Math.max(3, parent.width * 0.018)
-                height: parent.height * 0.72
-                radius: width / 2
-                color: "#b9b9be"
-                transformOrigin: Item.Top
-                rotation: 22
+            visible: root.diameter > 100
+            property real at: root.progress
+            onAtChanged: requestPaint()
+            onWidthChanged: requestPaint()
+            onPaint: {
+                const ctx = getContext("2d");
+                ctx.reset();
+                const D = root.diameter, r = root.r;
+                const sg = root.mirrored ? -1 : 1;
+                const pvx = r + sg * D * 0.44, pvy = D * 0.15;
+                const outer = root.vin / 2 - 4, inner = root.lab / 2 + 8;
+                const rr = outer - (outer - inner) * at;
+                const th = (root.mirrored ? 180 - 12 : 12) * Math.PI / 180;
+                const sx = r + rr * Math.cos(th), sy = r + rr * Math.sin(th);
+                const ang = Math.atan2(sy - pvy, sx - pvx);
+                const L = Math.hypot(sx - pvx, sy - pvy);
+                const round = (x, y, w, h, rad) => {
+                    ctx.beginPath();
+                    ctx.moveTo(x + rad, y);
+                    ctx.lineTo(x + w - rad, y);
+                    ctx.arcTo(x + w, y, x + w, y + rad, rad);
+                    ctx.lineTo(x + w, y + h - rad);
+                    ctx.arcTo(x + w, y + h, x + w - rad, y + h, rad);
+                    ctx.lineTo(x + rad, y + h);
+                    ctx.arcTo(x, y + h, x, y + h - rad, rad);
+                    ctx.lineTo(x, y + rad);
+                    ctx.arcTo(x, y, x + rad, y, rad);
+                    ctx.closePath();
+                };
+                const vertical = (y0, y1, colors) => {
+                    const grad = ctx.createLinearGradient(0, y0, 0, y1);
+                    for (let i = 0; i < colors.length; i++) {
+                        grad.addColorStop(colors[i][0], colors[i][1]);
+                    }
+                    return grad;
+                };
+                ctx.save();
+                ctx.shadowColor = "rgba(0, 0, 0, 0.667)";
+                ctx.shadowOffsetX = -sg * 3;
+                ctx.shadowOffsetY = 5;
+                ctx.shadowBlur = 4;
+                // Pivot base
+                ctx.fillStyle = "#15161c";
+                ctx.strokeStyle = "#33343f";
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(pvx, pvy, D * 0.085, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+                ctx.translate(pvx, pvy);
+                ctx.rotate(ang);
+                // Counterweight, stub and the tube
+                ctx.fillStyle = vertical(-5, 5, [[0, "#d4d6de"], [0.5, "#7d7f8b"], [1, "#3f414c"]]);
+                round(-D * 0.12, -5, D * 0.07, 10, 3);
+                ctx.fill();
+                ctx.fillStyle = "#55575f";
+                ctx.fillRect(-D * 0.06, -1.6, D * 0.06, 3.2);
+                ctx.fillStyle = vertical(-1.8, 1.8, [[0, "#f2f3f8"], [0.55, "#a5a7b3"], [1, "#6d6f7b"]]);
+                round(0, -1.8, Math.max(4, L - D * 0.06), 3.6, 1.8);
+                ctx.fill();
+                // Headshell, finger lift and the stylus
+                ctx.translate(L - D * 0.07, 0);
+                ctx.fillStyle = "#202129";
+                ctx.strokeStyle = "#5c5e6a";
+                ctx.lineWidth = 0.8;
+                ctx.beginPath();
+                ctx.moveTo(0, -4);
+                ctx.lineTo(D * 0.085, -5.5);
+                ctx.lineTo(D * 0.085, 5.5);
+                ctx.lineTo(0, 4);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.shadowColor = "transparent";
+                ctx.fillStyle = "#9a9ca8";
+                round(D * 0.085, sg > 0 ? -9 : 5, 2, 4, 1);
+                ctx.fill();
+                ctx.fillStyle = "#c9cad4";
+                round(D * 0.06, -2, 4, 4, 1);
+                ctx.fill();
+                ctx.restore();
+                // The pivot on top
+                const pv = ctx.createRadialGradient(pvx - D * 0.0135, pvy - D * 0.0135, 0, pvx, pvy, D * 0.045);
+                pv.addColorStop(0, "#f2f3f8");
+                pv.addColorStop(1, "#6c6e7a");
+                ctx.fillStyle = pv;
+                ctx.beginPath();
+                ctx.arc(pvx, pvy, D * 0.045, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.fillStyle = "#0d0d12";
+                ctx.beginPath();
+                ctx.arc(pvx, pvy, D * 0.014, 0, 2 * Math.PI);
+                ctx.fill();
             }
         }
     }
 
-    // Tempo bend, like nudging the record
-    Row {
-        anchors.right: root.mirrored ? undefined : parent.right
-        anchors.left: root.mirrored ? parent.left : undefined
-        anchors.bottom: parent.bottom
-        anchors.margins: Style.spaceSm
-        spacing: 4
-
-        CLControlButton {
-            width: 40
-            height: 34
-            group: root.group
-            key: "rate_temp_down"
-            mode: "push"
-            icon: "minus"
-            iconSize: 18
-            bordered: false
-            fillColor: "transparent"
-            lit: false
-        }
-        CLControlButton {
-            width: 40
-            height: 34
-            group: root.group
-            key: "rate_temp_up"
-            mode: "push"
-            icon: "plus"
-            iconSize: 18
-            bordered: false
-            fillColor: "transparent"
-            lit: false
-        }
-    }
     DropRadar {
         x: deck.x
         y: deck.y

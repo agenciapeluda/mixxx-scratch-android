@@ -74,6 +74,7 @@ Category {
         stemOutlineOpacityInput.value = Mixxx.Config.waveformStemOutlineOpacity;
         stemReorderInput.selected = Mixxx.Config.waveformStemReorderOnChange ? "on" : "off";
         stemDisplayModeInput.selected = Mixxx.Config.waveformStemSplitTracks ? "Apilados" : "Encimados";
+        overviewShapeInput.selected = Cutlab.Style.overviewFull ? "Completa" : "Media";
         cachingInput.selected = Mixxx.Config.waveformCachingEnabled ? "on" : "off";
         generateWithAnalysisInput.selected = Mixxx.Config.waveformGenerationWithAnalysisEnabled ? "on" : "off";
         root.dirty = false;
@@ -105,6 +106,7 @@ Category {
         stemOutlineOpacityInput.value = 0.15;
         stemReorderInput.selected = "on";
         stemDisplayModeInput.selected = "Encimados";
+        overviewShapeInput.selected = "Completa";
         cachingInput.selected = "on";
         generateWithAnalysisInput.selected = "off";
         root.dirty = true;
@@ -358,6 +360,30 @@ Category {
                 suffix: "x"
 
                 onValueChanged: root.markDirty()
+            }
+            // [AI-generated text, Claude (Anthropic) — start]
+            // Cutlab 1.33.23: the shape of the whole-track waveform on top
+            // of each deck, as djay offers it: half (from the foot up, all
+            // the height for the level) or full (mirrored, like the big
+            // waveform). Applies on the tap.
+            // [AI-generated text, Claude (Anthropic) — end]
+            FormRow {
+                Layout.fillWidth: true
+
+                WaveformSettingParameter {
+                    label: qsTr("Miniatura del tema")
+                }
+                RatioChoice {
+                    id: overviewShapeInput
+
+                    options: ["Media", "Completa"]
+
+                    onSelectedChanged: {
+                        if (selected !== "" && (selected === "Completa") !== Cutlab.Style.overviewFull) {
+                            Cutlab.Style.setOverviewFull(selected === "Completa");
+                        }
+                    }
+                }
             }
             Text {
                 font.capitalization: Font.AllUppercase

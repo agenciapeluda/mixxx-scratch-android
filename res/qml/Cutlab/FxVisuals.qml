@@ -31,6 +31,7 @@ Item {
         root.trail = points;
     }
     onActiveChanged: {
+        fxCanvas.requestPaint();
         if (!active) {
             fadeTrail.start();
         } else {
@@ -138,6 +139,135 @@ Item {
             height: step - 2
             color: root.color
             opacity: ((index * 37 + beatCounter.count * 11) % 10) / 14
+        }
+    }
+
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.23: one drawing of its own for each effect that only had
+    // the trail, so a glance says which one is pressed. One canvas, drawn
+    // about 30 times a second and only while the effect plays:
+    //  - phaser: soft bands that sweep across
+    //  - flanger: thin comb lines bending around the finger
+    //  - tremolo: the whole surface breathes on the beat
+    //  - autopan: a bar that swings left and right with the beat
+    //  - distortion: a jagged line through the finger
+    //  - ladder: the filter veil with a resonant peak at the finger
+    //  - noise: static that thickens with the height
+    //  - trans / gater: the surface cut in steps that blink on the beat
+    // [AI-generated text, Claude (Anthropic) — end]
+    readonly property bool drawn: ["phaser", "flanger", "tremolo", "autopan", "distortion", "ladder", "noise", "trans", "gater"].indexOf(root.effect) >= 0
+    property real clock: 0
+    Timer {
+        interval: 33
+        repeat: true
+        running: root.active && root.drawn && root.visible
+        onTriggered: {
+            root.clock += 0.033;
+            fxCanvas.requestPaint();
+        }
+    }
+    onEffectChanged: fxCanvas.requestPaint()
+    Canvas {
+        id: fxCanvas
+
+        anchors.fill: parent
+        visible: root.drawn
+        onPaint: {
+            const ctx = getContext("2d");
+            ctx.reset();
+            if (!root.active) {
+                return;
+            }
+            const w = width, h = height, t = root.clock;
+            const fx = root.fingerX, fy = root.fingerY;
+            const level = 1 - Math.max(0, Math.min(1, fy / Math.max(1, h)));
+            const c = root.color;
+            const rgba = a => "rgba(" + Math.round(c.r * 255) + "," + Math.round(c.g * 255) + "," + Math.round(c.b * 255) + "," + a + ")";
+            const e = root.effect;
+            if (e === "phaser") {
+                for (let i = 0; i < 4; i++) {
+                    const x = ((t * (0.25 + level * 0.6) + i / 4) % 1) * (w + 120) - 60;
+                    const g = ctx.createLinearGradient(x - 60, 0, x + 60, 0);
+                    g.addColorStop(0, rgba(0));
+                    g.addColorStop(0.5, rgba(0.22));
+                    g.addColorStop(1, rgba(0));
+                    ctx.fillStyle = g;
+                    ctx.fillRect(x - 60, 0, 120, h);
+                }
+            } else if (e === "flanger") {
+                ctx.strokeStyle = rgba(0.35);
+                ctx.lineWidth = 1.5;
+                for (let x = 8; x < w; x += 14) {
+                    const bend = 18 * Math.exp(-Math.pow((x - fx) / 70, 2)) * Math.sin(t * 6 + x * 0.05);
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.quadraticCurveTo(x + bend, fy, x, h);
+                    ctx.stroke();
+                }
+            } else if (e === "tremolo") {
+                const pulse = root.beat ? 1 : 0.5 + 0.5 * Math.sin(t * 8);
+                ctx.fillStyle = rgba(0.06 + 0.16 * pulse * (0.4 + level));
+                ctx.fillRect(0, 0, w, h);
+            } else if (e === "autopan") {
+                const x = w / 2 + Math.sin(t * Math.PI * 1.2) * (w / 2 - 20) * (0.3 + 0.7 * level);
+                const g = ctx.createLinearGradient(x - 50, 0, x + 50, 0);
+                g.addColorStop(0, rgba(0));
+                g.addColorStop(0.5, rgba(0.45));
+                g.addColorStop(1, rgba(0));
+                ctx.fillStyle = g;
+                ctx.fillRect(x - 50, 0, 100, h);
+                ctx.fillStyle = rgba(0.9);
+                ctx.fillRect(x - 1.5, 0, 3, h);
+            } else if (e === "distortion") {
+                ctx.strokeStyle = rgba(0.75);
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                const amp = 8 + 34 * level;
+                for (let x = 0; x <= w; x += 10) {
+                    const y = fy + ((Math.floor(x / 10) + Math.floor(t * 20)) % 2 ? -amp : amp) * (0.5 + 0.5 * Math.abs(Math.sin(x * 0.13 + t * 9)));
+                    if (x === 0) {
+                        ctx.moveTo(x, y);
+                    } else {
+                        ctx.lineTo(x, y);
+                    }
+                }
+                ctx.stroke();
+            } else if (e === "ladder") {
+                const g = ctx.createLinearGradient(0, 0, w, 0);
+                const at = Math.max(0.02, Math.min(0.98, fx / Math.max(1, w)));
+                g.addColorStop(0, "rgba(0,0,0,0)");
+                g.addColorStop(Math.max(0, at - 0.02), rgba(0.10));
+                g.addColorStop(at, rgba(0.55 * (0.4 + level)));
+                g.addColorStop(Math.min(1, at + 0.02), "rgba(0,0,0,0.35)");
+                g.addColorStop(1, "rgba(0,0,0,0.6)");
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, w, h);
+                ctx.strokeStyle = rgba(0.8);
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, h * 0.75);
+                ctx.lineTo(fx - 30, h * 0.75);
+                ctx.quadraticCurveTo(fx, h * 0.75 - (30 + 80 * level), fx + 30, h * 0.75);
+                ctx.lineTo(fx + 60, h);
+                ctx.stroke();
+            } else if (e === "noise") {
+                const n = Math.round(40 + 260 * level);
+                for (let i = 0; i < n; i++) {
+                    const a = (Math.sin(i * 12.9898 + t * 78.233) * 43758.5453) % 1;
+                    const b = (Math.sin(i * 39.3468 + t * 11.135) * 24634.6345) % 1;
+                    ctx.fillStyle = i % 3 ? rgba(0.55) : "rgba(255,255,255,0.45)";
+                    ctx.fillRect(Math.abs(a) * w, Math.abs(b) * h, 2, 2);
+                }
+            } else if (e === "trans" || e === "gater") {
+                const steps = 8;
+                const sw = w / steps;
+                const lit = Math.floor(t * 8) % steps;
+                for (let i = 0; i < steps; i++) {
+                    const on = e === "trans" ? (i % 2 === (root.beat ? 0 : 1)) : i === lit;
+                    ctx.fillStyle = on ? rgba(0.16 + 0.2 * level) : "rgba(0,0,0,0.25)";
+                    ctx.fillRect(i * sw + 1, h * 0.12, sw - 2, h * 0.76);
+                }
+            }
         }
     }
 

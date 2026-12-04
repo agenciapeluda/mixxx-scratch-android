@@ -260,10 +260,17 @@ Item {
 
             anchors.left: parent.left
             anchors.right: parent.right
-            anchors.top: title.bottom
+            // [AI-generated text, Claude (Anthropic) — start]
+            // Cutlab 1.33.23: on the grid, the strip of the prototype: 13 px
+            // high, its foot one gutter above the panel's edge (top at
+            // headerH - gutter - 13). Hung from the title it was left about
+            // 5 px high, under the drop flag, and looked hidden.
+            // [AI-generated text, Claude (Anthropic) — end]
+            anchors.top: root.grid ? undefined : title.bottom
             anchors.topMargin: Style.spaceXs
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: 8
+            anchors.bottomMargin: root.grid ? root.gutter : 8
+            height: root.grid ? 13 : undefined
 
             // The whole track in the same colors as the scrolling waveforms
             // (RGB Cutlab, the deck color or Clásico), drawn the way of their
@@ -285,7 +292,11 @@ Item {
                     renderer: type === Mixxx.WaveformDisplay.Type.RGB ? Mixxx.WaveformOverview.Renderer.RGB
                         : (type === Mixxx.WaveformDisplay.Type.HSV ? Mixxx.WaveformOverview.Renderer.HSV : Mixxx.WaveformOverview.Renderer.Filtered)
                     normalized: true
-                    stereo: false
+                    // [AI-generated text, Claude (Anthropic) — start]
+                    // Cutlab 1.33.23: full (mirrored around the middle, like
+                    // the scrolling waveforms) or half, from the settings.
+                    // [AI-generated text, Claude (Anthropic) — end]
+                    stereo: Style.overviewFull
                     minuteMarkers: false
                     colorLow: type === Mixxx.WaveformDisplay.Type.Simple ? colorSet.simple : colorSet.low
                     colorMid: type === Mixxx.WaveformDisplay.Type.Simple ? colorSet.simple : colorSet.mid

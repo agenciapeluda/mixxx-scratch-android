@@ -59,6 +59,8 @@ Rectangle {
 
     signal libraryRequested(string group)
     signal menuRequested
+    // 1.33.23: white ring on the logo (menu or library open) (AI-generated, Claude)
+    property bool markRing: false
 
     function sectionsOf(group) {
         return group === "[Channel2]" ? root.sections2 : root.sections1;
@@ -104,6 +106,16 @@ Rectangle {
                 source: root.recording ? "icons/cutlab_mark_rec.svg" : "icons/cutlab_mark.svg"
                 sourceSize.width: 192
                 sourceSize.height: 192
+            }
+            Rectangle {
+                visible: root.markRing
+                anchors.centerIn: parent
+                width: (root.grid ? root.gu(36) : Math.min(parent.width, parent.height) * 0.84) + 4
+                height: width
+                radius: root.grid ? root.gu(9) + 2 : width * 0.25
+                color: "transparent"
+                border.width: 2
+                border.color: "#ffffff"
             }
             MouseArea {
                 id: markMouse
