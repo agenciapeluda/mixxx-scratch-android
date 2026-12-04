@@ -190,10 +190,15 @@ Item {
                 }
             }
 
+            // 1.33.39 (Lui): a line around the playing one shows only if it
+            // fits whole in the panel; it used to just peek in, cut at the
+            // top and the foot (AI-generated, Claude)
+            readonly property real room: (syncedView.parent.height - nowLine.height) / 2 - 6
             DimLine {
                 id: prevLine
 
                 text: root.current > 0 ? parent.parent.lineText(root.current - 1) : " "
+                opacity: syncedView.room >= syncedView.spacing + height ? 1 : 0
             }
             Text {
                 id: nowLine
@@ -212,10 +217,14 @@ Item {
                 text: parent.parent.nowText
             }
             DimLine {
+                id: nextLine
+
                 text: parent.parent.lineText(root.current + 1)
+                opacity: syncedView.room >= syncedView.spacing + height ? 1 : 0
             }
             DimLine {
                 text: parent.parent.lineText(root.current + 2)
+                opacity: syncedView.room >= 2 * syncedView.spacing + nextLine.height + height ? 1 : 0
             }
         }
         // The fades at the top and at the foot
@@ -224,7 +233,7 @@ Item {
             x: 1
             y: 1
             width: parent.width - 2
-            height: parent.height * 0.22
+            height: parent.height * 0.08
             gradient: Gradient {
                 GradientStop {
                     position: 0
@@ -240,7 +249,7 @@ Item {
             visible: syncedView.visible
             x: 1
             width: parent.width - 2
-            height: parent.height * 0.22
+            height: parent.height * 0.08
             y: parent.height - 1 - height
             gradient: Gradient {
                 GradientStop {

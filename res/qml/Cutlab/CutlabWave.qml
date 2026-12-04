@@ -36,6 +36,9 @@ Skin.WaveformDisplay {
     deckColor: Style.deckColor(root.group)
     stemGain: root.trimScale
     property bool showLaneNames: true
+    // 1.33.39 (Lui): where the lane names go, past what covers the start of
+    // the wave (the dial on the grid) (AI-generated, Claude)
+    property real laneNameX: 4
     readonly property bool stemTrack: stemCount.value > 0
     readonly property var laneNames: root.stemTrack ? (Style.stemLaneNames[Style.stemLanes] || []) : []
 
@@ -52,7 +55,7 @@ Skin.WaveformDisplay {
             required property string modelData
             required property int index
 
-            x: 4
+            x: root.laneNameX
             y: (index + 0.5) * root.height / root.laneNames.length - height / 2
             z: 5
             color: Style.waveColors === "rgb" ? (Style.stemLaneColors[modelData] || "#ffffff") : "#e8e8ee"

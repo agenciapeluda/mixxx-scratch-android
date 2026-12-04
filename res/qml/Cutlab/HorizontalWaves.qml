@@ -13,6 +13,8 @@ Item {
     property bool showDvs: false
     // Cutlab 1.33.12: off on the grid (the chips go over the dials there)
     property bool deckChips: true
+    // 1.33.39: the x of the stem lane names (past the dial) (AI-generated, Claude)
+    property real laneNameX: 4
 
     // No beat bar between the lanes: the beats line up on the waveforms
     readonly property real barHeight: 0
@@ -52,6 +54,7 @@ Item {
                     group: lane.modelData
                     isTouchMode: true
                     showHud: false
+                    laneNameX: root.laneNameX
                 }
                 LiveOverlay {
                     anchors.fill: parent

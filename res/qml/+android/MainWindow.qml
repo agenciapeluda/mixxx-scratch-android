@@ -1092,8 +1092,11 @@ Item {
             }
         }
     }
+    // 1.33.39: built 10 s in, not 3: building it takes ~1.3 s of the UI
+    // thread (controller mappings, sound devices) and at 3 s it froze the
+    // screen just after it appeared (Lui's log) (AI-generated, Claude)
     Timer {
-        interval: 3000
+        interval: 10000
         running: true
         onTriggered: settingsLoader.active = true
     }

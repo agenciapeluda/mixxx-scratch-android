@@ -422,6 +422,9 @@ Rectangle {
                     showDvs: root.extended
                     // 1.33.12: on the grid the deck chips sit over the dials
                     deckChips: !root.grid
+                    // 1.33.39 (Lui): the stem lane names right after the dial
+                    // of deck A, not under it (AI-generated, Claude)
+                    laneNameX: area.wavesBehind && area.dialSize > 0 && !root.portrait && !root.tools1 && !root.tools2 ? area.dialPad + area.dialSize + 6 : 4
                 }
             }
 

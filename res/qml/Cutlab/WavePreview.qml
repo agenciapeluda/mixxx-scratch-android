@@ -220,11 +220,14 @@ Item {
                                     if (x < 0 || x >= w) {
                                         return undefined;
                                     }
-                                    let sum = 0;
+                                    // 1.33.39: the loudest leads, the rest add a little (AI-generated, Claude)
+                                    let sum = 0, top = 0;
                                     for (let m = 0; m < members.length; ++m) {
-                                        sum += Math.sqrt(data[x][members[m]]);
+                                        const v = data[x][members[m]];
+                                        sum += v;
+                                        top = Math.max(top, v);
                                     }
-                                    return Math.min(1, members.length > 1 ? sum * 0.6 : sum);
+                                    return Math.sqrt(Math.min(1, members.length > 1 ? top + 0.25 * (sum - top) : top));
                                 };
                                 const color = function(x) {
                                     let best = members[0], bv = -1;

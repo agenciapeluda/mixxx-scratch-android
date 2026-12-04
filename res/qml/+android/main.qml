@@ -122,6 +122,7 @@ ApplicationWindow {
     Connections {
         target: Mixxx.Core
         function onReadyChanged() {
+            console.info("CUTLAB-T core ready", Mixxx.Core.ready);
             root.updateVisibility();
             root.loadSkin();
         }
@@ -145,6 +146,7 @@ ApplicationWindow {
     }
 
     Component.onCompleted: {
+        console.info("CUTLAB-T window created, core ready:", Mixxx.Core.ready);
         root.updateVisibility();
         root.loadSkin();
     }
@@ -157,6 +159,8 @@ ApplicationWindow {
         active: Mixxx.Core.ready
         asynchronous: true
         onStatusChanged: {
+            // 1.33.39: startup timing marks, grep CUTLAB-T (AI-generated, Claude)
+            console.info("CUTLAB-T skin status", status);
             if (status === Loader.Ready) {
                 root.applySkinTheme(item.skinTheme);
             }
@@ -307,6 +311,7 @@ ApplicationWindow {
             interval: 100
             repeat: false
             onTriggered: {
+                console.info("CUTLAB-T splash out");
                 splash.fadingOut = true;
             }
         }

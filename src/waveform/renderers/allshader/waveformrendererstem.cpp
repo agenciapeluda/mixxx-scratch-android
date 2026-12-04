@@ -514,12 +514,13 @@ bool WaveformRendererStem::preprocessCutlab() {
         const int visualIndexStop =
                 std::min(std::max(visualFrameStop, visualFrameStart + 1) * 2, dataSize - 1);
         uchar stemMax[mixxx::kMaxSupportedStems]{};
-        uchar low = 0, mid = 0, high = 0;
+        uchar low = 0, mid = 0, high = 0, allMax = 0;
         for (int i = visualIndexStart; i <= visualIndexStop && i < dataSize; ++i) {
             const WaveformData& d = data[i];
             for (int stemIdx = 0; stemIdx < stemCount; ++stemIdx) {
                 stemMax[stemIdx] = math_max(stemMax[stemIdx], d.stems[stemIdx]);
             }
+            allMax = math_max(allMax, d.filtered.all);
             low = math_max(low, d.filtered.low);
             mid = math_max(mid, d.filtered.mid);
             high = math_max(high, d.filtered.high);
@@ -534,7 +535,11 @@ bool WaveformRendererStem::preprocessCutlab() {
             float best = -1.f;
             int bestStem = lanes[l][0];
             float levelSum = 0.f;
+            float rawSum = 0.f, rawTop = 0.f;
             for (int stemIdx : std::as_const(lanes[l])) {
+                const float raw = static_cast<float>(stemMax[stemIdx]) / m_maxValue;
+                rawSum += raw;
+                rawTop = std::max(rawTop, raw);
                 // A square-root curve keeps a lone stem readable (as in Mixxx)
                 const float v = std::sqrt(static_cast<float>(stemMax[stemIdx]) / m_maxValue);
                 sum += v;
@@ -544,7 +549,20 @@ bool WaveformRendererStem::preprocessCutlab() {
                     bestStem = stemIdx;
                 }
             }
-            const float a = std::min(1.f, (lanes[l].size() > 1 ? sum * 0.6f : sum) * eqGain);
+            // 1.33.39 (Lui): summed (x0.6) a lane of several stems filled up
+            // whole ("exploded"). A lane with every stem is the mix: its
+            // height is the mix's, like the normal wave. A lane with some
+            // of them: the loudest leads and the rest add a quarter, on the
+            // same square-root curve as a lone stem (AI-generated, Claude)
+            float a;
+            if (lanes[l].size() >= stemCount && stemCount > 1) {
+                a = static_cast<float>(allMax) / m_maxValue;
+            } else if (lanes[l].size() > 1) {
+                a = std::sqrt(std::min(1.f, rawTop + 0.25f * (rawSum - rawTop)));
+            } else {
+                a = sum;
+            }
+            a = std::min(1.f, a * eqGain);
             const size_t k = static_cast<size_t>(strip) * laneCount + l;
             amp[k] = a;
             color[k] = stemColor(stemRole[bestStem], m_cutlabColor, m_deckColor, tone, std::min(1.f, best * eqGain));
