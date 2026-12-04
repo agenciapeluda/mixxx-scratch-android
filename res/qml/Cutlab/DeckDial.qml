@@ -202,7 +202,8 @@ Item {
                         font.family: Style.font
                         font.pixelSize: Math.round(dial.width * 0.19)
                         font.weight: Font.Black
-                        font.letterSpacing: -font.pixelSize * 0.02
+                        // 1.33.31: no font inside font (binding loop) (AI-generated, Claude)
+                        font.letterSpacing: -Math.round(dial.width * 0.19) * 0.02
                         text: root.bpmNow > 0 ? Math.floor(root.bpmNow).toString() : "--"
                     }
                     Text {

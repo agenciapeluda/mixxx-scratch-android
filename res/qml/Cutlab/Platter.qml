@@ -328,7 +328,8 @@ Item {
                     font.family: Style.font
                     font.pixelSize: Math.max(6, Math.round(root.diameter * 0.04))
                     font.weight: Font.ExtraBold
-                    font.letterSpacing: font.pixelSize * 0.12
+                    // 1.33.31: no font inside font (binding loop) (AI-generated, Claude)
+                    font.letterSpacing: Math.max(6, Math.round(root.diameter * 0.04)) * 0.12
                     text: Style.deckLetter(root.group)
                 }
             }

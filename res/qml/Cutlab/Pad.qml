@@ -89,8 +89,11 @@ Rectangle {
         minimumPixelSize: 10
         font.family: Style.font
         // 1.33.12: the 13-15 px of the pads of the prototype (shrinks to fit)
-        font.pixelSize: root.fontPx > 0 ? root.fontPx : (root.large ? 15 : (root.text.length > 7 ? 11 : 14))
-        font.letterSpacing: font.pixelSize * 0.02
+        // 1.33.31: the spacing from the base size, not font.pixelSize (reading
+        // font inside font looped 285 times in Lui's log) (AI-generated, Claude)
+        readonly property int basePx: root.fontPx > 0 ? root.fontPx : (root.large ? 15 : (root.text.length > 7 ? 11 : 14))
+        font.pixelSize: basePx
+        font.letterSpacing: basePx * 0.02
         font.capitalization: Font.AllUppercase
         font.weight: Style.weightMedium
         text: root.keepCase ? root.text : root.text.toUpperCase()
