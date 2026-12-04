@@ -1,3 +1,10 @@
+#ifdef Q_OS_ANDROID
+#include <unistd.h>
+
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#endif
 #include "coreservices.h"
 
 #include <QApplication>
@@ -509,6 +516,40 @@ void CoreServices::initializeLogging() {
     mixxx::android::migrateLegacyPublicDirectory(m_pSettingsManager->settings());
     mixxx::android::installCrashReporter();
     mixxx::android::exportPreviousLog(m_pSettingsManager->settings()->getSettingsPath());
+    {
+        // [AI-generated text, Claude (Anthropic) — start]
+        // Cutlab 1.33.42: Lui counts ~23 s to open, the log only covers the
+        // last ~7. How long the process has been alive when the log starts
+        // tells how much goes before (loading the libraries, Android).
+        double uptime = 0;
+        unsigned long long startTicks = 0;
+        if (FILE* f = std::fopen("/proc/uptime", "r")) {
+            if (std::fscanf(f, "%lf", &uptime) != 1) {
+                uptime = 0;
+            }
+            std::fclose(f);
+        }
+        if (FILE* f = std::fopen("/proc/self/stat", "r")) {
+            char buf[1024];
+            const size_t n = std::fread(buf, 1, sizeof(buf) - 1, f);
+            std::fclose(f);
+            buf[n] = 0;
+            // after "(comm)" the fields go on from field 3; starttime is 22
+            const char* p = std::strrchr(buf, ')');
+            for (int field = 2; p && field < 22; ++field) {
+                p = std::strchr(p + 1, ' ');
+            }
+            if (p) {
+                startTicks = std::strtoull(p + 1, nullptr, 10);
+            }
+        }
+        const long ticks = sysconf(_SC_CLK_TCK);
+        if (uptime > 0 && startTicks > 0 && ticks > 0) {
+            qInfo() << "CUTLAB-T process age at log start (ms):"
+                    << qRound64((uptime - double(startTicks) / ticks) * 1000.0);
+        }
+        // [AI-generated text, Claude (Anthropic) — end]
+    }
 #endif
 }
 

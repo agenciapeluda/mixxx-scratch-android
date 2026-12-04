@@ -1075,16 +1075,19 @@ Item {
                 settingsLoader.item.activeCategoryIndex = activeCategoryIndex;
             }
         }
-        function ensure() {
-            settingsLoader.asynchronous = false;
-            settingsLoader.active = true;
-            return settingsLoader.item;
-        }
+        // 1.33.42 (Lui's crash log): opening Ajustes before it was built
+        // made the Loader build it right inside the tap (asynchronous
+        // switched off), and Qt crashed finishing a Connections in there
+        // (QQmlConnections::connectSignalsToMethods). Now it is always built
+        // in the background and opens as soon as it is ready (AI-generated, Claude)
+        property bool openWhenLoaded: false
         function open() {
-            const popup = ensure();
-            if (popup) {
-                popup.open();
+            if (settingsLoader.item) {
+                settingsLoader.item.open();
+                return;
             }
+            openWhenLoaded = true;
+            settingsLoader.active = true;
         }
         function close() {
             if (settingsLoader.item) {
@@ -1108,6 +1111,14 @@ Item {
         onLoaded: {
             if (settingsPopup.activeCategoryIndex >= 0) {
                 item.activeCategoryIndex = settingsPopup.activeCategoryIndex;
+            }
+            if (settingsPopup.openWhenLoaded) {
+                settingsPopup.openWhenLoaded = false;
+                Qt.callLater(() => {
+                    if (settingsLoader.item) {
+                        settingsLoader.item.open();
+                    }
+                });
             }
         }
         sourceComponent: Component {
