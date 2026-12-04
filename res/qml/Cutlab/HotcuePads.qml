@@ -2,10 +2,11 @@ import Mixxx 1.0 as Mixxx
 import QtQuick
 
 // Hot cues of a deck. [AI-generated text, Claude (Anthropic) — start]
-// Cutlab 1.33.25 (Lui): 8 cues and two pages of 4x2 that scroll sideways:
-// the first sets and fires them, the second is the same 8 with an X to
-// clear them. Holding a set cue no longer does anything (in the middle of a
-// scratch it got in the way). [AI-generated text, Claude (Anthropic) — end]
+// Cutlab 1.33.26 (Lui): 8 fixed cues, no sideways swipe (to swipe you
+// touched a pad and made a cue). Holding the side HOT CUE button enters the
+// edit mode: the same 8 with an X to clear them, the time only on the four
+// orange ones (5-8). Holding a set cue does nothing.
+// [AI-generated text, Claude (Anthropic) — end]
 // Before: 16 pads (A: 1-8, B: 9-16), with no buttons on top. The first
 // four are INTRO, VERSO, DROP and OUTRO, each with its color; from the
 // fifth on they are orange and carry no label. An empty pad sets the cue
@@ -17,6 +18,8 @@ Item {
 
     required property string group
     property int count: 8
+    // Edit mode, from the side HOT CUE button (AI-generated, Claude)
+    property bool editing: false
     readonly property int perPage: 8
     property real spacing: Style.padGap
     // Size of a color swatch: two rows of five that always fit the pads area
@@ -153,7 +156,8 @@ Item {
         readonly property real step: width + root.spacing
 
         anchors.fill: parent
-        contentWidth: step * 2 - root.spacing
+        contentWidth: width
+        interactive: false
         contentHeight: height
         flickableDirection: Flickable.HorizontalFlick
         boundsBehavior: Flickable.StopAtBounds
@@ -180,7 +184,7 @@ Item {
         Repeater {
             id: repeater
 
-            model: root.count * 2
+            model: root.count
 
             Pad {
                 id: pad
@@ -189,7 +193,7 @@ Item {
                 readonly property int number: index % root.perPage + 1
                 readonly property int page: Math.floor(index / root.perPage)
                 // The second page clears (AI-generated, Claude)
-                readonly property bool erase: page === 1
+                readonly property bool erase: root.editing
                 readonly property int slot: index % root.perPage
                 readonly property bool isSet: status.value !== 0
                 // Cutlab 1.33.12 (Lui): fixed colors, as in the prototype:
@@ -213,7 +217,7 @@ Item {
                 border.width: isSet ? 2 : 1
 
                 tag: erase ? "" : (isSet ? "" : (number === 3 && root.detectedDrop ? "AUTO" : ""))
-                detail: erase && isSet ? root.timeText(position.value) : ""
+                detail: erase && isSet && number > 4 ? root.timeText(position.value) : ""
 
                 // The X of the clearing page (AI-generated, Claude)
                 Image {

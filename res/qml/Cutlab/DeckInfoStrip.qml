@@ -190,7 +190,10 @@ Rectangle {
         x: root.mirrored ? root.width - root.pad - root.bpmW : root.pad + (root.grid ? 10 : 0)
         width: root.bpmW - (root.grid ? 10 : 0)
         anchors.verticalCenter: parent.verticalCenter
-        spacing: Math.round(2 * root.u)
+        // 1.33.26 (Lui): orig. right under the BPM, aligned with it; the
+        // lines are as tall as their type, without the mono font's air
+        // (AI-generated, Claude)
+        spacing: root.grid ? 1 : Math.round(2 * root.u)
 
         Row {
             anchors.left: root.mirrored ? undefined : parent.left
@@ -205,6 +208,8 @@ Rectangle {
                 font.family: Style.mono
                 font.pixelSize: root.grid ? 22 : Math.round(36 * root.u)
                 font.weight: Style.weightBold
+                lineHeightMode: Text.FixedHeight
+                lineHeight: Math.round(font.pixelSize * 0.86)
                 text: root.loaded && root.bpmNow > 0 ? root.bpmNow.toFixed(1) : "--"
             }
             Text {
@@ -225,6 +230,8 @@ Rectangle {
             font.family: Style.mono
             font.pixelSize: root.grid ? 9 : Math.round(13 * root.u)
             font.weight: Style.weightStrong
+            lineHeightMode: Text.FixedHeight
+            lineHeight: Math.round(font.pixelSize * 1.1)
             text: root.loaded && root.bpmFile > 0
                 ? qsTr("orig. %1 · %2%3%").arg(root.bpmFile.toFixed(1)).arg(root.pitch >= 0 ? "+" : "").arg(root.pitch.toFixed(1))
                 : ""

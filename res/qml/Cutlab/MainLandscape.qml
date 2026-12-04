@@ -268,12 +268,14 @@ Rectangle {
                     FastBlur {
                         anchors.fill: parent
                         source: blurSource
-                        radius: 10
+                        // 1.33.26 (Lui): much stronger (was 10 and 0.38)
+                        radius: 40
+                        transparentBorder: false
                     }
                     Rectangle {
                         anchors.fill: parent
                         color: "#000000"
-                        opacity: 0.38
+                        opacity: 0.5
                     }
                 }
                 Rectangle {

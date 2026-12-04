@@ -201,8 +201,9 @@ Rectangle {
         }
     }
     // The deck a track goes to: its header framed in its color
+    // 1.33.26 (Lui): gone, it looked bad (AI-generated, Claude)
     Item {
-        visible: root.grid
+        visible: false
         z: 20
         x: root.defaultGroup() === "[Channel1]" ? root.g(30) : root.width - root.g(30 + 384)
         width: root.g(384)
@@ -955,7 +956,9 @@ Rectangle {
         width: parent.width
         height: root.typing ? 0 : (root.wide ? Math.round(56 * root.dp) : Math.round(68 * root.u))
         // 1.33.13: in the grid the header of the decks shows through
-        visible: height > 0 && !root.grid
+        // 1.33.26 (Lui): back to the old one in the grid too: each deck with
+        // its track, BPM and SONANDO / PARADO (AI-generated, Claude)
+        visible: height > 0
         clip: true
         color: root.wide ? Style.panel : Style.background
 
@@ -1696,7 +1699,7 @@ Rectangle {
                 visible: root.wide || root.searchOpen
                 x: root.grid ? 0 : Math.round(14 * root.u)
                 anchors.verticalCenter: parent.verticalCenter
-                width: root.grid ? parent.width - root.g(84 + 76 + 92 + 66 + 4 * 7) : (root.wide ? parent.width - x - targetPicker.width - compatButton.width - orderButton.width - Math.round(40 * root.u) : parent.width - 24)
+                width: root.grid ? parent.width - root.g(76 + 92 + 66 + 3 * 7) : (root.wide ? parent.width - x - targetPicker.width - compatButton.width - orderButton.width - Math.round(40 * root.u) : parent.width - 24)
                 height: root.grid ? parent.height : Math.round(40 * root.u)
                 radius: root.grid ? root.g(9) : Math.round(10 * root.u)
                 color: Style.raised
@@ -1959,8 +1962,10 @@ Rectangle {
                 height: parent.height
                 spacing: root.g(7)
 
-                // 1.33.25: 96 wide, 6 of room inside (AI-generated, Claude)
+                // 1.33.26 (Lui): gone; the row of a track already says
+                // CARGAR EN A / B (AI-generated, Claude)
                 Rectangle {
+                    visible: false
                     width: root.g(96)
                     height: parent.height
                     radius: root.g(9)
@@ -2215,8 +2220,10 @@ Rectangle {
             }
             // Cutlab 1.33.12 (grid): the label cell of the prototype (a pad
             // wide, tinted in the color of the deck it loads to)
+            // 1.33.26 (Lui): the label cell is gone, the three cards take the
+            // row (AI-generated, Claude)
             Rectangle {
-                visible: root.grid && !suggestionStrip.queueRow
+                visible: false
                 y: root.g(7)
                 width: root.g(77)
                 height: root.g(44)
@@ -2332,7 +2339,7 @@ Rectangle {
 
                 // 1.33.12 (grid): three cards after the label cell
                 y: root.grid ? root.g(7) : suggestionHeader.y + suggestionHeader.height + Math.round(6 * root.u)
-                x: root.grid ? root.g(77 + 7) : Math.round(14 * root.u)
+                x: root.grid ? 0 : Math.round(14 * root.u)
                 width: root.grid ? parent.width - x : parent.width - 2 * x
                 height: root.grid ? root.g(44) : Math.round(52 * root.u)
                 orientation: ListView.Horizontal

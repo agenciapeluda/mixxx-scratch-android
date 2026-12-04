@@ -126,22 +126,25 @@ Rectangle {
         anchors.fill: parent
     }
 
-    Flickable {
-        anchors.fill: parent
-        anchors.bottomMargin: applyButton.height + 32
-        contentHeight: column.implicitHeight + 40
-        clip: true
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.26 (Lui: "it looks like a random screen"): two columns on
+    // the same grid. Left, the title, what it does, what stays out and the
+    // button, all aligned to the left; right, the folders. Upright, one
+    // above the other.
+    // [AI-generated text, Claude (Anthropic) — end]
+    readonly property bool wideLayout: width > height
+    readonly property real side: 32
 
-        Column {
-            id: column
+    Column {
+        id: intro
 
-            x: 20
-            y: 24
-            width: Math.min(parent.width - 40, 640)
-            spacing: 14
+        x: root.side
+        y: root.side
+        width: root.wideLayout ? Math.min(380, root.width * 0.36) : root.width - 2 * root.side - 44
+        spacing: 16
 
             Text {
-                width: parent.width
+                width: intro.width
                 color: Style.text
                 font.family: Style.font
                 font.weight: Style.weightBold
@@ -152,7 +155,7 @@ Rectangle {
                 text: qsTr("Tu música,\nen orden.")
             }
             Text {
-                width: parent.width
+                width: intro.width
                 color: Style.textSecondary
                 font.family: Style.font
                 font.pixelSize: Style.textBody
@@ -160,6 +163,86 @@ Rectangle {
                 wrapMode: Text.WordWrap
                 text: qsTr("Encontramos estas carpetas con música. Prendé las que tengan temas para pasar: cada subcarpeta se vuelve una caja que se actualiza sola.")
             }
+            Rectangle {
+                width: intro.width
+                height: excludedColumn.implicitHeight + 24
+                radius: Style.radiusPanel
+                color: Style.panel
+
+                Column {
+                    id: excludedColumn
+
+                    x: 12
+                    y: 12
+                    width: parent.width - 24
+                    spacing: 6
+
+                    Text {
+                        color: Style.textSecondary
+                        font.family: Style.font
+                        font.weight: Style.weightStrong
+                        font.pixelSize: Style.textLabel
+                        font.letterSpacing: 0.7
+                        text: qsTr("QUEDAN AFUERA SOLOS")
+                    }
+                    Text {
+                        width: parent.width
+                        color: Style.text
+                        font.family: Style.font
+                        font.pixelSize: Style.textBody
+                        lineHeight: 1.3
+                        wrapMode: Text.WordWrap
+                        text: qsTr("Audios de WhatsApp, grabaciones de voz, videos y todo lo que dure menos de 45 segundos.")
+                    }
+                }
+            }
+            Rectangle {
+                width: intro.width
+                height: usbText.implicitHeight + 24
+                radius: Style.radiusPanel
+                color: Style.panel
+
+                Text {
+                    id: usbText
+
+                    x: 44
+                    y: 12
+                    width: parent.width - 56
+                    color: Style.text
+                    font.family: Style.font
+                    font.pixelSize: Style.textBody
+                    lineHeight: 1.3
+                    wrapMode: Text.WordWrap
+                    text: qsTr("Un pendrive aparece solo en la biblioteca cuando lo conectás.")
+                }
+                Text {
+                    x: 14
+                    anchors.verticalCenter: parent.verticalCenter
+                    color: Style.deck2
+                    font.family: Style.mono
+                    font.weight: Style.weightBold
+                    font.pixelSize: Style.textTitle
+                    text: "⏏"
+                }
+            }
+    }
+
+    Flickable {
+        x: root.wideLayout ? intro.x + intro.width + root.side : 0
+        y: root.wideLayout ? 0 : intro.y + intro.height + 8
+        width: root.wideLayout ? root.width - x - 44 - root.side : root.width
+        height: root.wideLayout ? root.height : root.height - y - applyButton.height - 32
+        contentHeight: column.implicitHeight + 2 * root.side
+        clip: true
+
+        Column {
+            id: column
+
+            x: root.wideLayout ? 0 : root.side
+            y: root.side
+            width: parent.width - (root.wideLayout ? 0 : 2 * root.side)
+            spacing: 14
+
             // Restore the library of the last install
             Rectangle {
                 visible: root.restoreName !== "" && !root.restoreDismissed
@@ -254,8 +337,9 @@ Rectangle {
                     height: 66
                     radius: Style.radiusPanel
                     color: root.knobIndex === index ? Style.raised : Style.panel
-                    border.width: 2
-                    border.color: on ? Style.neutral : "transparent"
+                    // 1.33.26: a quiet frame when on, not a white one
+                    border.width: 1
+                    border.color: on ? Qt.rgba(1, 1, 1, 0.28) : "transparent"
 
                     Rectangle {
                         id: folderIcon
@@ -370,78 +454,17 @@ Rectangle {
                     onClicked: picker.openAt("/storage/emulated/0")
                 }
             }
-            Rectangle {
-                width: column.width
-                height: excludedColumn.implicitHeight + 24
-                radius: Style.radiusPanel
-                color: Style.panel
-
-                Column {
-                    id: excludedColumn
-
-                    x: 12
-                    y: 12
-                    width: parent.width - 24
-                    spacing: 6
-
-                    Text {
-                        color: Style.textSecondary
-                        font.family: Style.font
-                        font.weight: Style.weightStrong
-                        font.pixelSize: Style.textLabel
-                        font.letterSpacing: 0.7
-                        text: qsTr("QUEDAN AFUERA SOLOS")
-                    }
-                    Text {
-                        width: parent.width
-                        color: Style.text
-                        font.family: Style.font
-                        font.pixelSize: Style.textBody
-                        lineHeight: 1.3
-                        wrapMode: Text.WordWrap
-                        text: qsTr("Audios de WhatsApp, grabaciones de voz, videos y todo lo que dure menos de 45 segundos.")
-                    }
-                }
-            }
-            Rectangle {
-                width: column.width
-                height: usbText.implicitHeight + 24
-                radius: Style.radiusPanel
-                color: Style.panel
-
-                Text {
-                    id: usbText
-
-                    x: 44
-                    y: 12
-                    width: parent.width - 56
-                    color: Style.text
-                    font.family: Style.font
-                    font.pixelSize: Style.textBody
-                    lineHeight: 1.3
-                    wrapMode: Text.WordWrap
-                    text: qsTr("Un pendrive aparece solo en la biblioteca cuando lo conectás.")
-                }
-                Text {
-                    x: 14
-                    anchors.verticalCenter: parent.verticalCenter
-                    color: Style.deck2
-                    font.family: Style.mono
-                    font.weight: Style.weightBold
-                    font.pixelSize: Style.textTitle
-                    text: "⏏"
-                }
-            }
         }
     }
 
     CLButton {
         id: applyButton
 
+        // 1.33.26: under the left column, its width
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: Style.spaceLg
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: Math.min(parent.width - 40, 640)
+        anchors.bottomMargin: root.side
+        x: root.side
+        width: root.wideLayout ? intro.width : root.width - 2 * root.side
         height: 54
         radius: Style.radiusPanel
         fillColor: Style.accent

@@ -17,6 +17,10 @@ Item {
     // (1.31: DVS added; samples have Key Shift and Pitch Play)
     // [AI-generated text, Claude (Anthropic) — end]
     property int mode: 0
+    // 1.33.26 (Lui): holding the HOT CUE button edits the cues (clear them);
+    // any other tap or mode leaves it (AI-generated, Claude)
+    property bool cueEdit: false
+    onModeChanged: cueEdit = false
     // Cutlab 1.32.0: 6 LETRA, the lyrics of the track
     // Cutlab 1.33.10: 8 PAD FX, the one shots (they left the FX panel)
     readonly property var modes: [qsTr("HOT CUE"), qsTr("ROLL"), qsTr("LOOP"), qsTr("SCRATCH"), qsTr("STEMS"), qsTr("DVS"), qsTr("LETRA"), qsTr("CAPTURA"), qsTr("PAD FX")]
@@ -68,14 +72,14 @@ Item {
                 height: root.split ? 11 : 18
                 horizontalAlignment: Text.AlignHCenter
                 verticalAlignment: Text.AlignVCenter
-                color: Style.text
+                color: root.cueEdit ? Style.deckColor(root.group) : Style.text
                 font.family: Style.font
                 font.pixelSize: root.split ? 9 : Style.textSmall
                 font.weight: root.split ? Font.Bold : Style.weightMedium
                 fontSizeMode: Text.HorizontalFit
                 minimumPixelSize: 7
                 elide: Text.ElideNone
-                text: root.modes[root.mode]
+                text: root.cueEdit ? qsTr("EDITAR") : root.modes[root.mode]
             }
             // Where the mode is in the cycle
             Row {
@@ -107,13 +111,20 @@ Item {
             font.pixelSize: Style.textLabel
             font.weight: Style.weightBold
             font.letterSpacing: 0.6
-            text: root.modes[root.mode]
+            text: root.cueEdit ? qsTr("EDITAR") : root.modes[root.mode]
         }
         MouseArea {
             id: pickerMouse
 
             anchors.fill: parent
-            onClicked: root.mode = root.order[(root.order.indexOf(root.mode) + 1) % root.order.length]
+            onClicked: {
+                if (root.cueEdit) {
+                    root.cueEdit = false;
+                    return;
+                }
+                root.mode = root.order[(root.order.indexOf(root.mode) + 1) % root.order.length];
+            }
+            onPressAndHold: if (root.mode === 0) root.cueEdit = !root.cueEdit
         }
     }
 
@@ -149,6 +160,7 @@ Item {
 
             HotcuePads {
                 group: root.group
+                editing: root.cueEdit
                 spacing: root.gutter > 0 ? root.gutter : Style.padGap
             }
         }
