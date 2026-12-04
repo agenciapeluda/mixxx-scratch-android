@@ -179,7 +179,11 @@ Rectangle {
         // less 8 on each side, 8 from the side column; in the horizontal
         // view the waveforms run behind it (blurred there)
         readonly property real dialPad: root.grid ? root.gu(8) : 0
-        readonly property real dialSize: root.extended ? 0 : (root.grid ? stageHeight - 2 * dialPad : Math.min(stageHeight, Math.round(width * (root.portrait ? 0.27 : 0.25))))
+        // 1.33.42 (Lui, Tab A9): on a tablet the stage is taller than on the
+        // phone; the dial stays the phone's size (177) and centered, the
+        // extra height goes to the waves (no giant dials, wide vertical
+        // waves) (AI-generated, Claude)
+        readonly property real dialSize: root.extended ? 0 : (root.grid ? Math.min(stageHeight - 2 * dialPad, root.gu(180)) : Math.min(stageHeight, Math.round(width * (root.portrait ? 0.27 : 0.25))))
         readonly property real deckBlock: root.grid ? pitchWidth + root.gap + (root.extended ? 0 : dialPad + dialSize + root.gap) : pitchWidth + (root.extended ? 0 : dialSize + root.gap)
         readonly property bool wavesBehind: root.grid && root.waveMode === "horizontal"
         readonly property real wavesInner: wavesBehind ? pitchWidth + root.gap : deckBlock
@@ -330,7 +334,7 @@ Rectangle {
                 // [AI-generated text, Claude (Anthropic) — end]
                 Loader {
                     x: root.grid ? (deckStage.mirrored ? deckStage.width - area.pitchWidth - root.gap - area.dialPad - width : area.pitchWidth + root.gap + area.dialPad) : (deckStage.mirrored ? 0 : area.pitchWidth + root.gap)
-                    y: area.dialPad
+                    y: root.grid ? (area.stageHeight - area.dialSize) / 2 : area.dialPad
                     width: area.dialSize
                     height: root.grid ? area.dialSize : parent.height
                     active: area.dialSize > 0 && deckStage.visible
