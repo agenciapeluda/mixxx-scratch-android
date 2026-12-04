@@ -26,7 +26,16 @@ Item {
     property color cueColor: 'red'
     property color loopColor: '#00b400'
     property color loopRangeColor: '#312c9a'
-    readonly property int activeWaveformType: Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Simple || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Filtered || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.HSV || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.RGB || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Stacked ? Mixxx.Config.waveformType : Mixxx.WaveformDisplay.Type.RGB
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.37: the same Cutlab properties as the desktop file (1.33.35
+    // only added them there, and on the phone this file is the one used, so
+    // CutlabWave failed to load and the app did not open)
+    property int cutlabStyle: -1
+    property int cutlabColor: 0
+    property int stemLanes: 0
+    property real stemGain: 1
+    // [AI-generated text, Claude (Anthropic) — end]
+    readonly property int activeWaveformType: root.cutlabStyle >= 0 ? Mixxx.WaveformDisplay.Type.RGB : Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Simple || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Filtered || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.HSV || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.RGB || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Stacked ? Mixxx.Config.waveformType : Mixxx.WaveformDisplay.Type.RGB
     // Renderer factories are created once by QmlWaveformDisplay. Keep track
     // of the type that was used for the scene-graph stack so a change from
     // the legacy preferences dialog can recreate that stack explicitly.
@@ -36,7 +45,7 @@ Item {
     readonly property var currentTrack: deckPlayer?.currentTrack
     readonly property bool isDeck1: group === "[Channel1]"
     readonly property bool isDeck2: group === "[Channel2]"
-    readonly property color deckColor: isDeck1 ? "#837cff" : (isDeck2 ? "#ff7a3d" : (group === "[Channel3]" ? "#2bd67b" : "#e040fb"))
+    property color deckColor: isDeck1 ? "#837cff" : (isDeck2 ? "#ff7a3d" : (group === "[Channel3]" ? "#2bd67b" : "#e040fb"))
     readonly property color deckBgColor: isDeck1 ? "#332cb8" : (isDeck2 ? "#bf360c" : "#212121")
     readonly property string deckName: isDeck1 ? "Deck 1" : (isDeck2 ? "Deck 2" : (group === "[Channel3]" ? "Deck 3" : "Deck 4"))
 
@@ -260,6 +269,8 @@ Item {
         }
         Mixxx.WaveformRendererRGB {
             axesColor: root.axesColor
+            cutlabStyle: root.cutlabStyle
+            cutlabColor: root.cutlabColor
             enabled: root.activeWaveformType === Mixxx.WaveformDisplay.Type.RGB
             gainAll: Mixxx.Config.waveformVisualGainAll
             gainHigh: Mixxx.Config.waveformVisualGainHigh
@@ -270,7 +281,11 @@ Item {
             midColor: root.midColor
         }
         Mixxx.WaveformRendererStem {
-            gainAll: root.splitStemTracks ? 2.0 : 1.0
+            cutlabLanes: root.stemLanes
+            cutlabStyle: Math.max(0, root.cutlabStyle)
+            cutlabColor: root.cutlabColor
+            deckColor: root.deckColor
+            gainAll: root.stemLanes > 0 ? root.stemGain : (root.splitStemTracks ? 2.0 : 1.0)
             opacity: Mixxx.Config.waveformStemOpacity
             outlineOpacity: Mixxx.Config.waveformStemOutlineOpacity
             reorderOnChange: Mixxx.Config.waveformStemReorderOnChange

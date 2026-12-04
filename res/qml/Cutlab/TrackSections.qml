@@ -192,6 +192,9 @@ Item {
             }
             const set = cueSet.objectAt(slot - 1);
             const position = cuePosition.objectAt(slot - 1);
+            if (!set || !position) {
+                continue; // 1.33.37: not created yet (AI-generated, Claude)
+            }
             set.value = 1;
             set.value = 0;
             position.value = Math.round(placed[slot] * trackRate.value * 2);
