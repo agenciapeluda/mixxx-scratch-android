@@ -134,16 +134,36 @@ jobs:
           ccache --zero-stats
           ccache --max-size=2G
 
+      # 1.33.41: Maven Central answered 429 two builds in a row. Keep the .aar
+      # in the cache and fall back to Google's mirror of Maven Central.
+      - name: Cache ONNX Runtime
+        uses: actions/cache@v4
+        with:
+          path: ~/ort-cache
+          key: onnxruntime-android-${{ hashFiles('cmake/modules/MixxxAndroid.cmake') }}
+
       - name: Fetch ONNX Runtime (stem separation)
         # CMake downloads it too, but without retries; Maven Central fails now
         # and then. Pre-extracting it makes CMake skip the download.
         run: |
           set -e
           VERSION=$(grep -oP 'MIXXX_ONNXRUNTIME_VERSION \K[0-9.]+' cmake/modules/MixxxAndroid.cmake)
-          mkdir -p build/onnxruntime
-          curl -fsSL --retry 6 --retry-delay 10 --retry-all-errors -o /tmp/ort.aar \
-            "https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/$VERSION/onnxruntime-android-$VERSION.aar"
-          unzip -q -o /tmp/ort.aar 'headers/*' 'jni/arm64-v8a/libonnxruntime.so' -d build/onnxruntime
+          AAR=~/ort-cache/onnxruntime-android-$VERSION.aar
+          FILE=com/microsoft/onnxruntime/onnxruntime-android/$VERSION/onnxruntime-android-$VERSION.aar
+          mkdir -p ~/ort-cache build/onnxruntime
+          if [ ! -s "$AAR" ]; then
+            for i in 1 2 3 4; do
+              for base in https://repo1.maven.org/maven2 https://maven-central.storage-download.googleapis.com/maven2; do
+                if curl -fsSL --retry 2 --retry-delay 5 -o "$AAR.part" "$base/$FILE"; then
+                  mv "$AAR.part" "$AAR"; break 2
+                fi
+                echo "failed: $base"
+              done
+              sleep $((i * 20))
+            done
+          fi
+          test -s "$AAR"
+          unzip -q -o "$AAR" 'headers/*' 'jni/arm64-v8a/libonnxruntime.so' -d build/onnxruntime
           ls build/onnxruntime/headers | head
 
       - name: Configure
