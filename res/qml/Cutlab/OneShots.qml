@@ -8,6 +8,7 @@ import QtQuick
 //  5 trans 1/8, 6 trans 1/16, 7 gater, 8 glitch (held),
 //  9 filter down, 10 filter up, 11 reverb (held; 1.33.28, AI-generated, Claude)
 //  12 wash out, 13 riser (held) (1.33.44, AI-generated, Claude)
+//  14 build & brake (held) (1.33.46, AI-generated, Claude)
 // Backspin and brake drive the deck like a hand on the platter, so they do
 // nothing while the deck follows a timecode record.
 Item {
@@ -315,6 +316,79 @@ Item {
     }
     // [AI-generated text, Claude (Anthropic) — end]
 
+    // [AI-generated text, Claude (Anthropic) — start]
+    // ---- 1.33.46 Build & brake (transition, Lui): held, a loop roll that
+    // gets shorter, 4 beats for a bar, 2 for a bar, 1 for two beats, then
+    // ½ and ¼ for a beat each, while the filter opens; at the end, or on
+    // release, the roll lets go and the record brakes to a stop. The track
+    // ran on under the roll (slip), so it stops where it would be. Under a
+    // timecode record there is no brake: it just lets go. ----
+    readonly property var buildSteps: [[4, 4], [2, 4], [1, 2], [0.5, 1], [0.25, 1]]
+    property int buildStep: -1
+    property bool building: false
+    function rollKey(beats) {
+        return `beatlooproll_${beats}_activate`;
+    }
+    function setRoll(beats, on) {
+        rollControl.key = root.rollKey(beats);
+        rollControl.value = on ? 1 : 0;
+    }
+    function buildBrake(on) {
+        if (on) {
+            if (root.building) {
+                return;
+            }
+            root.building = true;
+            root.buildStep = 0;
+            root.setRoll(root.buildSteps[0][0], true);
+            buildTimer.interval = root.buildSteps[0][1] * root.beatSeconds() * 1000;
+            buildTimer.restart();
+            // 12 beats in all: the filter reaches the high pass at the end
+            root.filterSweep(true, 0.85, 12);
+            root.running = "build";
+            root.fired("build");
+        } else if (root.building) {
+            root.endBuild();
+        }
+    }
+    function endBuild() {
+        buildTimer.stop();
+        if (root.buildStep >= 0) {
+            root.setRoll(root.buildSteps[root.buildStep][0], false);
+        }
+        root.buildStep = -1;
+        root.building = false;
+        root.filterSweep(false, 0);
+        if (root.dvs) {
+            root.running = "";
+        } else {
+            root.brake(2);
+        }
+    }
+    Timer {
+        id: buildTimer
+
+        onTriggered: {
+            const next = root.buildStep + 1;
+            if (next >= root.buildSteps.length) {
+                root.endBuild();
+                return;
+            }
+            root.setRoll(root.buildSteps[root.buildStep][0], false);
+            root.buildStep = next;
+            root.setRoll(root.buildSteps[next][0], true);
+            interval = root.buildSteps[next][1] * root.beatSeconds() * 1000;
+            restart();
+        }
+    }
+    Mixxx.ControlProxy {
+        id: rollControl
+
+        group: root.group
+        key: "beatlooproll_4_activate"
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
+
     // ---- Trans, gater and glitch: tremolo or glitch on beat, held ----
     function loadEffect(effectId) {
         const slot = Mixxx.EffectsManager.getEffectSlot(root.unitNumber, 1);
@@ -396,6 +470,9 @@ Item {
             break;
         case 13:
             root.riser(on);
+            break;
+        case 14:
+            root.buildBrake(on);
             break;
         }
     }

@@ -7,7 +7,8 @@
 //  - the bass (LOW of the EQ) goes gradually from one track to the other,
 //    in a straight line along the crossfader;
 //  - the volume follows a linear curve (constant power mode with a straight
-//    transform: the gains are a straight line).
+//    transform: the gains are a straight line); 1.33.46: additive, both at
+//    full in the middle (AI-generated, Claude).
 //  - 1.32.4: with an effect chosen in Smart CFX (echo, reverb, flanger),
 //    the track that goes out takes it, more and more as it leaves, all of
 //    it from three quarters of the way on;
@@ -56,7 +57,12 @@ Item {
         root.savedCalibration = xCalibration.value;
         root.low1 = low1Control.value;
         root.low2 = low2Control.value;
-        xMode.value = 1;
+        // 1.33.46 (Lui): additive curve, so nothing dips in the middle:
+        // the incoming track is at full from the middle on, the outgoing
+        // one stays at full until the middle and then fades (both
+        // straight). The bass swap keeps the two basses from adding up
+        // (was constant power: both at -3 dB in the middle) (AI-generated, Claude)
+        xMode.value = 0;
         xCurve.value = 1;
         xCalibration.value = 0.5;
         root.incoming = 0;

@@ -302,7 +302,10 @@ Rectangle {
                         visible: false
                         live: true
                         sourceItem: blurBox.visible ? waves : null
-                        sourceRect: Qt.rect(deckStage.x + blurBox.x - waves.x, 0, blurBox.width, blurBox.height)
+                        // 1.33.46 (Lui): taken a bit inside the waves: their
+                        // very edge is dark, and the blur spread it as a dark
+                        // band along the outer side (AI-generated, Claude)
+                        sourceRect: Qt.rect(deckStage.x + blurBox.x - waves.x + (deckStage.mirrored ? -root.gu(16) : root.gu(16)), 0, blurBox.width, blurBox.height)
                     }
                     FastBlur {
                         anchors.fill: parent
@@ -499,15 +502,26 @@ Rectangle {
             }
             // [AI-generated text, Claude (Anthropic) — end]
 
-            LetsktchChip {
-                anchors.right: parent.right
-                anchors.rightMargin: Style.spaceSm
-                anchors.top: parent.top
-                anchors.topMargin: Style.spaceXs
-                group: root.host.letsktchGroup
-                onStopRequested: root.host.letsktchEngine.stop(group)
-            }
         }
+        // [AI-generated text, Claude (Anthropic) — start]
+        // 1.33.46 (Lui): the Letsktch chip was inside the waves, under the
+        // dial and its blur, and behind the B chip. Now over all of them:
+        // on the grid next to the chip of its own deck (right of A, left of
+        // B); elsewhere at the top right of the waves, as before.
+        LetsktchChip {
+            id: letsktchChip
+
+            readonly property bool deckA: group === "[Channel1]" || group === "[Channel3]"
+            x: root.grid && root.waveMode !== "vertical"
+                ? (deckA ? waves.x + root.gu(7) + root.gu(22) + root.gu(6)
+                         : waves.x + waves.width - root.gu(7) - root.gu(22) - root.gu(6) - width)
+                : waves.x + waves.width - Style.spaceSm - width
+            y: root.grid && root.waveMode !== "vertical" ? root.gu(7) + (root.gu(18) - height) / 2 : Style.spaceXs
+            z: 7
+            group: root.host.letsktchGroup
+            onStopRequested: root.host.letsktchEngine.stop(group)
+        }
+        // [AI-generated text, Claude (Anthropic) — end]
 
         // ----- The crossfader: under the waveforms, or its own row
         // upright (with ▲ for the big pads) -----

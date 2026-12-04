@@ -18,6 +18,7 @@ Grid {
     // SPIN 2 beats (was 1, too short), CENSOR, ECHO, STOP. Bottom (was the
     // same ones longer and STUTTER): FILTRO down, FILTRO up, REVERB, TRANS
     // (AI-generated, Claude)
+    // 1.33.46: BUILD (build & brake) in place of RISER (AI-generated, Claude)
     // 1.33.44 (Lui): the transitions on top, FILTRO ↓, FILTRO ↑, WASH
     // (reverb out, it did not sound) and RISER (noise build up, in place
     // of TRANS); the one shots below (AI-generated, Claude)
@@ -25,7 +26,7 @@ Grid {
         {code: 9, beats: 0, name: "FILTRO ↓", hand: false},
         {code: 10, beats: 0, name: "FILTRO ↑", hand: false},
         {code: 12, beats: 0, name: "WASH", hand: false},
-        {code: 13, beats: 0, name: "RISER", hand: false},
+        {code: 14, beats: 0, name: "BUILD", hand: false},
         {code: 1, beats: 2, name: "SPIN", hand: true},
         {code: 3, beats: 0, name: "CENSOR", hand: false},
         {code: 4, beats: 1, name: "ECHO", hand: false},
@@ -53,7 +54,7 @@ Grid {
             readonly property bool blocked: modelData.hand && root.dvs
             // Held ones end when let go (censor, stutter)
             // 1.33.28: and the filters, the reverb and trans (AI-generated, Claude)
-            readonly property bool held: [3, 5, 8, 9, 10, 11, 13].indexOf(modelData.code) >= 0
+            readonly property bool held: [3, 5, 8, 9, 10, 11, 13, 14].indexOf(modelData.code) >= 0
 
             width: (root.width - (root.columns - 1) * root.spacing) / root.columns
             height: (root.height - (root.rows - 1) * root.spacing) / root.rows
