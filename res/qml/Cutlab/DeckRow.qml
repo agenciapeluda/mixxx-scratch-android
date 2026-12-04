@@ -311,7 +311,7 @@ Row {
     // The tabs of the open panel (grid): tint and border in the deck color
     Repeater {
         model: [
-            {tool: 4, title: "FADER"},
+            {tool: 4, title: "EQ"},  // 1.33.24: EQ with two knobs (Lui, prototype)
             {tool: 3, title: "FX"},
             {tool: 1, title: "▦"}
         ]
@@ -328,7 +328,9 @@ Row {
             height: root.height
             radius: root.buttonRadius
             text: modelData.title
-            fontSize: modelData.tool === 1 ? 18 : 13
+            icon: modelData.tool === 4 ? "knobs" : ""
+            iconSize: 22
+            fontSize: modelData.tool === 1 ? 18 : (modelData.tool === 4 ? 12 : 13)
             fontWeight: Font.Bold
             lit: on
             litColor: deckColor

@@ -17,6 +17,9 @@ Rectangle {
     // The mixer first: the tools button of a deck opens it
     property int tool1: 4
     property int tool2: 4
+    // [AI-generated text, Claude (Anthropic)] 1.33.24: the last tool of the side button (FADER, FX, samples; never DVS), to come back to it
+    property int sideTool1: 4
+    property int sideTool2: 4
     // The deck whose tools opened last (upright only one is shown)
     property string lastTools: ""
     // What the 8 pads of each deck do: 0 hot cues, 1 rolls, 2 samples,
@@ -332,11 +335,13 @@ Rectangle {
         if (open && tool !== 6) {
             root.closeTools(group);
         } else {
-            root.openTool(group, 4);
+            // 1.33.24: back where it was left (FX stays FX), not always FADER
+            root.openTool(group, group === "[Channel2]" ? root.sideTool2 : root.sideTool1);
         }
         // [AI-generated text, Claude (Anthropic) — end]
     }
     function setTool(group, tool) {
+        root.rememberSideTool(group, tool);
         if (group === "[Channel2]") {
             root.tool2 = tool;
         } else {
@@ -729,7 +734,18 @@ Rectangle {
     // Scratch pads
     readonly property string letsktchGroup: letsktch.group
     readonly property var letsktchEngine: letsktch
+    function rememberSideTool(group, tool) {
+        if (tool === 6) {
+            return;
+        }
+        if (group === "[Channel2]") {
+            root.sideTool2 = tool;
+        } else {
+            root.sideTool1 = tool;
+        }
+    }
     function openTool(group, tool) {
+        root.rememberSideTool(group, tool);
         // Upright, the tools come up from below
         root.lastTools = group;
         root.padsBig = false;
