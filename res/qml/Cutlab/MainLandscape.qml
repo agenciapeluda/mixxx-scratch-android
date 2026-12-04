@@ -186,8 +186,23 @@ Rectangle {
         // [AI-generated text, Claude (Anthropic) — end]
         // Where the waveforms go, between what is on each side
         // 1.33.32: the free side's dial slides out, so its waves go to the strip (AI-generated, Claude)
-        readonly property real wavesLeft: root.tools1 && !root.portrait ? halfWidth + root.gap : (root.tools2 && root.grid && !root.portrait && !root.extended ? pitchWidth + root.gap : wavesInner)
-        readonly property real wavesRight: root.tools2 && !root.portrait ? halfWidth + root.gap : (root.tools1 && root.grid && !root.portrait && !root.extended ? pitchWidth + root.gap : wavesInner)
+        property real wavesLeft: root.tools1 && !root.portrait ? halfWidth + root.gap : (root.tools2 && root.grid && !root.portrait && !root.extended ? pitchWidth + root.gap : wavesInner)
+        property real wavesRight: root.tools2 && !root.portrait ? halfWidth + root.gap : (root.tools1 && root.grid && !root.portrait && !root.extended ? pitchWidth + root.gap : wavesInner)
+        // 1.33.32 (Lui): the waves settle animated, with the dial (AI-generated, Claude)
+        Behavior on wavesLeft {
+            enabled: root.grid
+            NumberAnimation {
+                duration: 260
+                easing.type: Easing.InOutCubic
+            }
+        }
+        Behavior on wavesRight {
+            enabled: root.grid
+            NumberAnimation {
+                duration: 260
+                easing.type: Easing.InOutCubic
+            }
+        }
         readonly property real wavesHeight: stageHeight
 
         // ----- The stage: each deck -----
