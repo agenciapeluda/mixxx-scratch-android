@@ -18,6 +18,7 @@ NodeRow 1.0 NodeRow.qml
 Pad 1.0 Pad.qml
 Platter 1.0 Platter.qml
 RollPads 1.0 RollPads.qml
+GridPads 1.0 GridPads.qml
 SamplePads 1.0 SamplePads.qml
 ToolPanel 1.0 ToolPanel.qml
 VerticalWave 1.0 VerticalWave.qml
