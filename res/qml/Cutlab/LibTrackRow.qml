@@ -426,10 +426,10 @@ Rectangle {
                 visible: root.stemmed
                 width: visible ? stemsBars.width + stemsLabel.implicitWidth + Math.round(14 * root.u) : 0
                 height: stemsLabel.implicitHeight + 4
-                radius: 4
-                color: Style.raised
-                border.width: 1
-                border.color: Style.neutralDark
+                // 1.33.25 (Lui): a solid pill that stands out next to any
+                // cover, the four colors inside (AI-generated, Claude)
+                radius: 5
+                color: "#f1f1f6"
 
                 Row {
                     id: stemsBars
@@ -457,9 +457,9 @@ Rectangle {
                     anchors.left: stemsBars.right
                     anchors.leftMargin: Math.round(4 * root.u)
                     anchors.verticalCenter: parent.verticalCenter
-                    color: Style.text
+                    color: "#14151f"
                     font.family: Style.font
-                    font.weight: Style.weightBold
+                    font.weight: Font.ExtraBold
                     font.pixelSize: root.fs(root.compact ? 9 : 10)
                     text: qsTr("STEMS")
                 }

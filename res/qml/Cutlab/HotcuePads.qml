@@ -1,8 +1,12 @@
 import Mixxx 1.0 as Mixxx
 import QtQuick
 
-// Hot cues of a deck (Cutlab 1.33.6): 16 pads in two pages of 4x2 that
-// scroll sideways (A: 1-8, B: 9-16), with no buttons on top. The first
+// Hot cues of a deck. [AI-generated text, Claude (Anthropic) — start]
+// Cutlab 1.33.25 (Lui): 8 cues and two pages of 4x2 that scroll sideways:
+// the first sets and fires them, the second is the same 8 with an X to
+// clear them. Holding a set cue no longer does anything (in the middle of a
+// scratch it got in the way). [AI-generated text, Claude (Anthropic) — end]
+// Before: 16 pads (A: 1-8, B: 9-16), with no buttons on top. The first
 // four are INTRO, VERSO, DROP and OUTRO, each with its color; from the
 // fifth on they are orange and carry no label. An empty pad sets the cue
 // where the deck is; holding an empty pad fills the empty ones from the
@@ -12,7 +16,7 @@ Item {
     id: root
 
     required property string group
-    property int count: 16
+    property int count: 8
     readonly property int perPage: 8
     property real spacing: Style.padGap
     // Size of a color swatch: two rows of five that always fit the pads area
@@ -176,14 +180,16 @@ Item {
         Repeater {
             id: repeater
 
-            model: root.count
+            model: root.count * 2
 
             Pad {
                 id: pad
 
                 required property int index
-                readonly property int number: index + 1
+                readonly property int number: index % root.perPage + 1
                 readonly property int page: Math.floor(index / root.perPage)
+                // The second page clears (AI-generated, Claude)
+                readonly property bool erase: page === 1
                 readonly property int slot: index % root.perPage
                 readonly property bool isSet: status.value !== 0
                 // Cutlab 1.33.12 (Lui): fixed colors, as in the prototype:
@@ -206,7 +212,21 @@ Item {
                 border.color: isSet ? cueColor : Style.buttonBorder
                 border.width: isSet ? 2 : 1
 
-                tag: isSet ? "" : (number === 3 && root.detectedDrop ? "AUTO" : "")
+                tag: erase ? "" : (isSet ? "" : (number === 3 && root.detectedDrop ? "AUTO" : ""))
+                detail: erase && isSet ? root.timeText(position.value) : ""
+
+                // The X of the clearing page (AI-generated, Claude)
+                Image {
+                    visible: pad.erase && pad.isSet
+                    anchors.top: parent.top
+                    anchors.right: parent.right
+                    anchors.margins: 5
+                    width: Math.max(14, Math.round(parent.height * 0.24))
+                    height: width
+                    source: "icons/close.svg"
+                    sourceSize.width: 64
+                    sourceSize.height: 64
+                }
                 // A hold on a set pad opens its colors and the clear
                 // button; a hold on an empty one fills the empty pads
                 // An empty DROP goes where the track has its drop, not where
@@ -215,6 +235,13 @@ Item {
                 property bool fresh: false
                 property bool held: false
                 onPressedDown: {
+                    if (pad.erase) {
+                        if (isSet) {
+                            clearControl.value = 1;
+                            clearControl.value = 0;
+                        }
+                        return;
+                    }
                     pad.held = true;
                     if (!isSet) {
                         pad.fresh = true;
@@ -222,7 +249,7 @@ Item {
                         if (drop >= 0) {
                             // Sets the cue on the drop and goes there, like a
                             // tap on a cue that is set
-                            position.value = drop;
+                            pad.assign(drop);
                             Qt.callLater(() => {
                                 if (pad.held) {
                                     activate.value = 1;
@@ -238,10 +265,11 @@ Item {
                     activate.value = 0;
                 }
                 onPressAndHold: {
+                    if (pad.erase) {
+                        return;
+                    }
                     activate.value = 0;
-                    if (isSet) {
-                        root.picking = number;
-                    } else {
+                    if (!isSet) {
                         root.autoCues();
                     }
                 }
@@ -265,8 +293,16 @@ Item {
                 onIsSetChanged: Qt.callLater(pad.stamp)
                 Component.onCompleted: Qt.callLater(pad.stamp)
 
+                // Mixxx ignores a position given to an empty cue, so the cue
+                // is made first (where the deck is) and then moved there;
+                // before 1.33.25 the DROP pad and the auto cues stayed where
+                // the deck was (AI-generated, Claude)
                 function assign(samples) {
                     pad.fresh = true;
+                    if (!isSet) {
+                        setControl.value = 1;
+                        setControl.value = 0;
+                    }
                     position.value = samples;
                 }
 
@@ -281,6 +317,18 @@ Item {
 
                     group: root.group
                     key: `hotcue_${pad.number}_position`
+                }
+                Mixxx.ControlProxy {
+                    id: setControl
+
+                    group: root.group
+                    key: `hotcue_${pad.number}_set`
+                }
+                Mixxx.ControlProxy {
+                    id: clearControl
+
+                    group: root.group
+                    key: `hotcue_${pad.number}_clear`
                 }
                 Mixxx.ControlProxy {
                     id: colorControl

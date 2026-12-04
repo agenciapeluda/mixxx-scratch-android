@@ -107,15 +107,16 @@ Rectangle {
                 sourceSize.width: 192
                 sourceSize.height: 192
             }
+            // 1.33.25 (Lui): a white dot under the logo, like an open tab,
+            // instead of the white ring (AI-generated, Claude)
             Rectangle {
                 visible: root.markRing
-                anchors.centerIn: parent
-                width: (root.grid ? root.gu(36) : Math.min(parent.width, parent.height) * 0.84) + 4
+                anchors.horizontalCenter: parent.horizontalCenter
+                y: parent.height / 2 + (root.grid ? root.gu(36) : Math.min(parent.width, parent.height) * 0.84) / 2 + (root.grid ? root.gu(3) : 2)
+                width: root.grid ? root.gu(5) : 5
                 height: width
-                radius: root.grid ? root.gu(9) + 2 : width * 0.25
-                color: "transparent"
-                border.width: 2
-                border.color: "#ffffff"
+                radius: width / 2
+                color: "#ffffff"
             }
             MouseArea {
                 id: markMouse

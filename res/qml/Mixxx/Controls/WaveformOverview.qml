@@ -8,6 +8,7 @@ Mixxx.WaveformOverview {
     property color cueMarkerColor: "red"
     property color introOutroMarkerColor: "blue"
     property bool interactive: true
+    property bool hotcueFlags: false
     property color loopMarkerColor: "green"
     property string playPositionMarkerColor: "white"
     property color analyzerStatusColor: "orangered"
@@ -86,6 +87,7 @@ Mixxx.WaveformOverview {
             loopStartText: "LOOP"
             outroStartText: "OUT"
             showHotcueLabels: false
+            hotcueFlags: root.hotcueFlags
             showIntroOutroLabels: false
             showLoopLabel: false
         }

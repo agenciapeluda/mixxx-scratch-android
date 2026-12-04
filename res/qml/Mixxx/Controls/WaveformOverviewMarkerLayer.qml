@@ -29,6 +29,9 @@ Item {
     property real loopRangeOpacity: 0.7
     property real introOutroRangeOpacity: 0.6
     property int markerWidth: 1
+    // Cutlab 1.33.25: each hot cue as a small flag of its color hung from
+    // the top edge (7x5, as djay), with no line (AI-generated, Claude)
+    property bool hotcueFlags: false
     property int labelTopMargin: 2
     property int labelHorizontalMargin: 2
 
@@ -131,11 +134,32 @@ Item {
             z: 1
 
             Rectangle {
+                visible: !root.hotcueFlags
                 x: root.clampedX(hotcueMarker.markerX, width)
                 y: 0
                 width: root.markerWidth
                 height: parent.height
                 color: hotcueMarker.markerColor
+            }
+            Canvas {
+                visible: root.hotcueFlags
+                x: Math.max(0, Math.min(root.width - width, hotcueMarker.markerX - width / 2))
+                y: 0
+                width: 7
+                height: 5
+                readonly property color fill: hotcueMarker.markerColor
+                onFillChanged: requestPaint()
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.reset();
+                    ctx.fillStyle = fill;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(7, 0);
+                    ctx.lineTo(3.5, 5);
+                    ctx.closePath();
+                    ctx.fill();
+                }
             }
 
             Text {

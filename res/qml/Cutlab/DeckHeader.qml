@@ -27,6 +27,14 @@ Item {
     // Cutlab 1.33.12: the type of the prototype on the grid (t-artist 10 px
     // #9a9cb0, t-title 13 px #f1f1f6, t-key 10 px 500 #d8dc5a, t-time 13 px)
     readonly property bool grid: root.coverSize > 0
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.25: the grid of the text block, as the prototype (Guías):
+    // row 1 artist | key (12 high), row 2 title | DROP | time (15 high), 1
+    // free, the strip (13), a gutter to the edge. Nothing overlaps.
+    // [AI-generated text, Claude (Anthropic) — end]
+    readonly property real stripY: root.height - root.gutter - 13
+    readonly property real row2Y: root.stripY - 1 - 15
+    readonly property real row1Y: root.row2Y - 13
 
     signal browseRequested
 
@@ -141,7 +149,9 @@ Item {
             anchors.left: parent.left
             anchors.right: keyText.left
             anchors.rightMargin: Style.spaceSm
-            y: root.grid ? root.gutter - 1 : parent.height * 0.08
+            y: root.grid ? root.row1Y : parent.height * 0.08
+            height: root.grid ? 12 : implicitHeight
+            verticalAlignment: Text.AlignVCenter
             color: root.grid ? "#9a9cb0" : Style.textSecondary
             elide: Text.ElideRight
             font.family: Style.font
@@ -156,7 +166,10 @@ Item {
             // time), so the badge never covers it
             anchors.right: dropBadge.visible ? dropBadge.left : timeText.left
             anchors.rightMargin: Style.spaceSm
-            anchors.top: artist.bottom
+            anchors.top: root.grid ? undefined : artist.bottom
+            y: root.grid ? root.row2Y : 0
+            height: root.grid ? 15 : implicitHeight
+            verticalAlignment: Text.AlignVCenter
             color: root.grid ? "#f1f1f6" : Style.text
             elide: Text.ElideRight
             font.family: Style.font
@@ -237,10 +250,12 @@ Item {
             // [AI-generated text, Claude (Anthropic) — start]
             // 1.33.12 (grid): the pill of the prototype, 68x18 and 38 in from
             // the right edge of the text block
+            // 1.33.25: 62x15 in row 2, 6 before the time (40 wide)
             anchors.right: root.grid ? parent.right : timeText.left
-            anchors.rightMargin: root.grid ? 38 : Style.spaceSm
+            anchors.rightMargin: root.grid ? 46 : Style.spaceSm
+            compact: root.grid
             // [AI-generated text, Claude (Anthropic) — end]
-            anchors.verticalCenter: timeText.verticalCenter
+            anchors.verticalCenter: root.grid ? title.verticalCenter : timeText.verticalCenter
             bars: trackSections.barsToDrop
             beat: beatActive.value > 0
         }
@@ -248,7 +263,7 @@ Item {
             id: timeText
 
             anchors.right: parent.right
-            anchors.baseline: title.baseline
+            anchors.verticalCenter: title.verticalCenter
             color: endOfTrack.value > 0 ? Style.danger : (root.grid ? "#f1f1f6" : Style.text)
             font.family: Style.mono
             font.pixelSize: title.font.pixelSize
@@ -271,6 +286,8 @@ Item {
             anchors.bottom: parent.bottom
             anchors.bottomMargin: root.grid ? root.gutter : 8
             height: root.grid ? 13 : undefined
+            // 1.33.25: the flags and marks stay inside the strip
+            clip: true
 
             // The whole track in the same colors as the scrolling waveforms
             // (RGB Cutlab, the deck color or Clásico), drawn the way of their
@@ -297,6 +314,7 @@ Item {
                     // the scrolling waveforms) or half, from the settings.
                     // [AI-generated text, Claude (Anthropic) — end]
                     stereo: Style.overviewFull
+                    hotcueFlags: true
                     minuteMarkers: false
                     colorLow: type === Mixxx.WaveformDisplay.Type.Simple ? colorSet.simple : colorSet.low
                     colorMid: type === Mixxx.WaveformDisplay.Type.Simple ? colorSet.simple : colorSet.mid

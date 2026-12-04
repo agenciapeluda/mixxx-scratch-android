@@ -116,6 +116,11 @@ Item {
     property bool breaking: false
     readonly property var breakLabels: ["Drums", "Bass", "Other"]
     function setBrake(on) {
+        // 1.33.25 (Lui): the brake takes half a beat of the track (it was
+        // 800 ms, about a beat and a quarter at 90) (AI-generated, Claude)
+        if (on) {
+            brakeMillis.value = 30000 / Math.max(40, bpmControl.value || 90);
+        }
         root.stemsOf(root.breakLabels).forEach(stem => {
             stem.setBraking(on);
         });
@@ -136,6 +141,18 @@ Item {
         }
     }
     onRevisionChanged: root.clearEchoesOnce()
+    // 1.33.25: the pads are made when STEMS opens, with the stems already
+    // there, so hasStems never changed and the echoes stayed lit from the
+    // last session: clear them on opening too (AI-generated, Claude)
+    Component.onCompleted: Qt.callLater(root.clearEchoesNow)
+    function clearEchoesNow() {
+        for (let i = 0; i < fxRepeater.count; ++i) {
+            const pad = fxRepeater.itemAt(i);
+            if (pad && !pad.isBreak && pad.rack !== "") {
+                pad.clearEcho();
+            }
+        }
+    }
     // Cutlab 1.33.6: the echoes of the stems start off on every track: the
     // racks keep what the last session left (on, with the knob up)
     function clearEchoesOnce() {
@@ -269,6 +286,7 @@ Item {
                     dimmed: !echoPad.on
                     enabled: root.hasStems && root.stemsOf(modelData.labels).length > 0
 
+                    onRackChanged: if (rack !== "" && !isBreak) Qt.callLater(root.clearEchoesOnce)
                     function clearEcho() {
                         echoSuper.value = 0;
                         echoEnabled.value = 0;
@@ -319,6 +337,18 @@ Item {
         group: root.group
     }
 
+    Mixxx.ControlProxy {
+        id: brakeMillis
+
+        group: root.group
+        key: "stem_brake_ms"
+    }
+    Mixxx.ControlProxy {
+        id: bpmControl
+
+        group: root.group
+        key: "bpm"
+    }
     Mixxx.ControlProxy {
         id: trackLoaded
 

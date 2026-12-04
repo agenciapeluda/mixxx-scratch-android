@@ -36,50 +36,34 @@ Item {
                     color: mark.modelData.type === "pause" ? Style.sectionPause : Style.sectionBreak
                 }
             }
+            // [AI-generated text, Claude (Anthropic) — start]
+            // Cutlab 1.33.25: as djay and the prototype, everything inside
+            // the strip: the drop is its zone tinted plus the same small red
+            // flag (7x5) as the DROP cue; no lines over the waveform (the
+            // intro and outro are their cues' flags)
+            // [AI-generated text, Claude (Anthropic) — end]
             Rectangle {
-                width: 2
-                height: parent.height
-                visible: mark.modelData.type === "intro" || mark.modelData.type === "outro"
-                x: mark.modelData.type === "intro" ? parent.width - 1 : 0
-                color: Style.sectionIntro
-                opacity: 0.8
-            }
-            // The drop: only the mark, still (the platter pulses for it)
-            Item {
                 visible: mark.drop
-                width: 1
-                height: parent.height
-
-                Rectangle {
-                    x: -1.5
-                    width: 3
-                    height: parent.height
-                    color: Style.sectionDrop
-                }
-                Rectangle {
-                    x: -5
-                    width: 10
-                    height: parent.height
-                    color: Style.sectionDrop
-                    opacity: 0.18
-                }
-                // The mark on top
-                Canvas {
-                    x: -7
-                    y: -1
-                    width: 14
-                    height: 10
-                    onPaint: {
-                        const ctx = getContext("2d");
-                        ctx.reset();
-                        ctx.fillStyle = Style.sectionDrop;
-                        ctx.beginPath();
-                        ctx.moveTo(0, 0);
-                        ctx.lineTo(14, 0);
-                        ctx.lineTo(7, 10);
-                        ctx.closePath();
-                        ctx.fill();
-                    }
+                anchors.fill: parent
+                color: Style.sectionDrop
+                opacity: 0.18
+            }
+            Canvas {
+                visible: mark.drop
+                x: -3.5
+                y: 0
+                width: 7
+                height: 5
+                onPaint: {
+                    const ctx = getContext("2d");
+                    ctx.reset();
+                    ctx.fillStyle = Style.sectionDrop;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(7, 0);
+                    ctx.lineTo(3.5, 5);
+                    ctx.closePath();
+                    ctx.fill();
                 }
             }
         }

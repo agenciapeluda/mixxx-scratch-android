@@ -1041,7 +1041,9 @@ Rectangle {
                         color: "transparent"
                         border.width: 2
                         border.color: Style.deckColor(miniDeck.modelData)
-                        visible: root.defaultGroup() === miniDeck.modelData
+                        // 1.33.25 (Lui): no frame; the deck it goes to is
+                        // said by CARGAR EN alone (AI-generated, Claude)
+                        visible: false
                     }
                 }
             }
@@ -1957,8 +1959,9 @@ Rectangle {
                 height: parent.height
                 spacing: root.g(7)
 
+                // 1.33.25: 96 wide, 6 of room inside (AI-generated, Claude)
                 Rectangle {
-                    width: root.g(84)
+                    width: root.g(96)
                     height: parent.height
                     radius: root.g(9)
                     color: Style.button
@@ -1967,7 +1970,7 @@ Rectangle {
 
                     Text {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        y: 4
+                        y: 5
                         color: "#8b8da6"
                         font.family: Style.font
                         font.pixelSize: 8
@@ -1976,12 +1979,12 @@ Rectangle {
                         text: qsTr("CARGAR EN")
                     }
                     Row {
-                        x: 4
+                        x: 6
                         anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 4
-                        width: parent.width - 8
-                        height: 20
-                        spacing: 4
+                        anchors.bottomMargin: 5
+                        width: parent.width - 12
+                        height: Math.min(20, parent.height - 22)
+                        spacing: 5
 
                         Repeater {
                             model: ["[Channel1]", "[Channel2]"]
@@ -2223,19 +2226,28 @@ Rectangle {
                 border.width: 1
                 border.color: Qt.rgba(deck.r, deck.g, deck.b, 0.4)
 
+                // 1.33.25: fixed line boxes (11 + 13 + 11), centered with
+                // room around them (AI-generated, Claude)
                 Column {
-                    x: 8
+                    x: 9
+                    width: parent.width - 18
                     anchors.verticalCenter: parent.verticalCenter
 
                     Text {
+                        width: parent.width
+                        height: 11
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
                         color: "#8b8da6"
                         font.family: Style.font
-                        font.pixelSize: 9
+                        font.pixelSize: 8
                         font.weight: Font.Bold
-                        font.letterSpacing: 0.5
+                        font.letterSpacing: 0.4
                         text: qsTr("SUGERIDOS")
                     }
                     Text {
+                        height: 13
+                        verticalAlignment: Text.AlignVCenter
                         color: root.defaultGroup() === "[Channel1]" ? "#8f84f5" : "#45bfd4"
                         font.family: Style.font
                         font.pixelSize: 11
@@ -2243,9 +2255,13 @@ Rectangle {
                         text: qsTr("PARA %1").arg(Style.deckLetter(root.defaultGroup()))
                     }
                     Text {
+                        width: parent.width
+                        height: 11
+                        verticalAlignment: Text.AlignVCenter
+                        elide: Text.ElideRight
                         color: "#8b8da6"
                         font.family: Style.font
-                        font.pixelSize: 9
+                        font.pixelSize: 8
                         font.weight: Font.DemiBold
                         text: qsTr("pegan con %1").arg(Style.deckLetter(root.versusGroup))
                     }
