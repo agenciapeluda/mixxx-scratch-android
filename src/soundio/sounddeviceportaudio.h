@@ -5,6 +5,7 @@
 #include <QString>
 #include <condition_variable>
 #include <memory>
+#include <vector>
 
 #include "control/pollingcontrolproxy.h"
 #include "soundio/sounddevice.h"
@@ -57,6 +58,24 @@ class SoundDevicePortAudio : public SoundDevice {
                             : SoundManagerConfig::kMixxxDefaultSampleRate;
     }
 
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.47: what the callbacks of one opened stream get. When a
+    // stream does not stop on close (Android, changing the latency: the
+    // finish callback timed out), its callback kept running the engine
+    // next to the new stream's, two threads in the engine at once, and it
+    // crashed in RubberBand. A stream whose generation is not the current
+    // one only writes silence and asks to abort.
+    struct StreamContext {
+        SoundDevicePortAudio* pDevice;
+        int generation;
+        int outputChannels;
+    };
+    bool isCurrentStream(const StreamContext* pContext) const {
+        return pContext->generation ==
+                m_streamGeneration.load(std::memory_order_acquire);
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
+
   private:
     void updateCallbackEntryToDacTime(
             SINT framesPerBuffer, const PaStreamCallbackTimeInfo* timeInfo);
@@ -94,4 +113,8 @@ class SoundDevicePortAudio : public SoundDevice {
     std::mutex m_finishedMutex;
     std::condition_variable m_finishedCV;
     bool m_bFinished;
+    // Cutlab 1.33.47 (AI-generated, Claude): kept for the life of the
+    // device, a stalled stream may still call back with its own
+    std::atomic<int> m_streamGeneration{0};
+    std::vector<std::unique_ptr<StreamContext>> m_streamContexts;
 };

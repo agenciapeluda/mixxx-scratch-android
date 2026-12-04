@@ -506,17 +506,20 @@ Rectangle {
         // [AI-generated text, Claude (Anthropic) — start]
         // 1.33.46 (Lui): the Letsktch chip was inside the waves, under the
         // dial and its blur, and behind the B chip. Now over all of them:
-        // on the grid next to the chip of its own deck (right of A, left of
-        // B); elsewhere at the top right of the waves, as before.
+        // on the grid between the dial of its deck and its play button; elsewhere at the top right of the waves, as before.
         LetsktchChip {
             id: letsktchChip
 
             readonly property bool deckA: group === "[Channel1]" || group === "[Channel3]"
-            x: root.grid && root.waveMode !== "vertical"
-                ? (deckA ? waves.x + root.gu(7) + root.gu(22) + root.gu(6)
-                         : waves.x + waves.width - root.gu(7) - root.gu(22) - root.gu(6) - width)
+            // 1.33.47 (Lui): between the dial and the play/pause button,
+            // centered under the dial (it covered the dial a bit)
+            readonly property bool underDial: root.grid && root.waveMode !== "vertical" && area.dialSize > 0
+            readonly property real dialCenterX: area.pitchWidth + root.gap + area.dialPad + area.dialSize / 2
+            readonly property real dialBottom: (area.stageHeight + area.dialSize) / 2
+            x: underDial
+                ? (deckA ? dialCenterX : area.width - dialCenterX) - width / 2
                 : waves.x + waves.width - Style.spaceSm - width
-            y: root.grid && root.waveMode !== "vertical" ? root.gu(7) + (root.gu(18) - height) / 2 : Style.spaceXs
+            y: underDial ? dialBottom + (area.controlsY - dialBottom - height) / 2 : Style.spaceXs
             z: 7
             group: root.host.letsktchGroup
             onStopRequested: root.host.letsktchEngine.stop(group)

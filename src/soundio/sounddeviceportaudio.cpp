@@ -14,6 +14,7 @@
 #include <QThread>
 #include <QtDebug>
 #include <cstddef>
+#include <cstring>
 
 #include "control/controlobject.h"
 #include "sounddevicenetwork.h"
@@ -58,12 +59,29 @@ constexpr int kCpuUsageUpdateRate = 30; // in 1/s, fits to display frame rate
 // callbacks can be always wrong due to a setup/open jitter
 constexpr int m_invalidTimeInfoWarningCount = 3;
 
+// Cutlab 1.33.47 (AI-generated, Claude): a stream that was closed but kept
+// calling back: silence, and stop
+int staleStreamCallback(const SoundDevicePortAudio::StreamContext* pContext,
+        void* outputBuffer,
+        unsigned long framesPerBuffer) {
+    if (outputBuffer && pContext->outputChannels > 0) {
+        std::memset(outputBuffer,
+                0,
+                sizeof(CSAMPLE) * framesPerBuffer * pContext->outputChannels);
+    }
+    return paAbort;
+}
+
 int paV19Callback(const void *inputBuffer, void *outputBuffer,
                   unsigned long framesPerBuffer,
                   const PaStreamCallbackTimeInfo *timeInfo,
                   PaStreamCallbackFlags statusFlags,
                   void *soundDevice) {
-    return ((SoundDevicePortAudio*) soundDevice)->callbackProcess(
+    auto* pContext = static_cast<SoundDevicePortAudio::StreamContext*>(soundDevice);
+    if (!pContext->pDevice->isCurrentStream(pContext)) {
+        return staleStreamCallback(pContext, outputBuffer, framesPerBuffer);
+    }
+    return pContext->pDevice->callbackProcess(
             (SINT) framesPerBuffer, (CSAMPLE*) outputBuffer,
             (const CSAMPLE*) inputBuffer, timeInfo, statusFlags);
 }
@@ -73,7 +91,11 @@ int paV19CallbackDrift(const void *inputBuffer, void *outputBuffer,
                        const PaStreamCallbackTimeInfo *timeInfo,
                        PaStreamCallbackFlags statusFlags,
                        void *soundDevice) {
-    return ((SoundDevicePortAudio*) soundDevice)->callbackProcessDrift(
+    auto* pContext = static_cast<SoundDevicePortAudio::StreamContext*>(soundDevice);
+    if (!pContext->pDevice->isCurrentStream(pContext)) {
+        return staleStreamCallback(pContext, outputBuffer, framesPerBuffer);
+    }
+    return pContext->pDevice->callbackProcessDrift(
             (SINT) framesPerBuffer, (CSAMPLE*) outputBuffer,
             (const CSAMPLE*) inputBuffer, timeInfo, statusFlags);
 }
@@ -83,7 +105,11 @@ int paV19CallbackClkRef(const void *inputBuffer, void *outputBuffer,
                         const PaStreamCallbackTimeInfo *timeInfo,
                         PaStreamCallbackFlags statusFlags,
                         void *soundDevice) {
-    return ((SoundDevicePortAudio*) soundDevice)->callbackProcessClkRef(
+    auto* pContext = static_cast<SoundDevicePortAudio::StreamContext*>(soundDevice);
+    if (!pContext->pDevice->isCurrentStream(pContext)) {
+        return staleStreamCallback(pContext, outputBuffer, framesPerBuffer);
+    }
+    return pContext->pDevice->callbackProcessClkRef(
             (SINT) framesPerBuffer, (CSAMPLE*) outputBuffer,
             (const CSAMPLE*) inputBuffer, timeInfo, statusFlags);
 }
@@ -380,6 +406,12 @@ SoundDeviceStatus SoundDevicePortAudio::open(bool isClkRefDevice, int syncBuffer
         }
     }
 
+    // Cutlab 1.33.47: a new generation for this stream (AI-generated, Claude)
+    const int generation = m_streamGeneration.fetch_add(1, std::memory_order_acq_rel) + 1;
+    m_streamContexts.push_back(std::make_unique<StreamContext>(StreamContext{
+            this, generation, pOutputParams ? pOutputParams->channelCount : 0}));
+    StreamContext* pContext = m_streamContexts.back().get();
+
     PaStream *pStream;
     // Try open device using iChannelMax
     err = Pa_OpenStream(&pStream,
@@ -389,7 +421,7 @@ SoundDeviceStatus SoundDevicePortAudio::open(bool isClkRefDevice, int syncBuffer
             framesPerBuffer,
             paClipOff, // Stream flags
             pCallback,
-            (void*)this); // pointer passed to the callback function
+            pContext); // passed to the callback function
 
     if (err != paNoError) {
         qWarning() << "Error opening stream:" << Pa_GetErrorText(err);
@@ -460,7 +492,11 @@ void paFinishedCallback(void* soundDevice) {
     // This is triggered when Mixxx sets the return value from the process callback
     // to paAbort to indicate the stream has to finish. The return value is set in
     // the SoundDevicePortAudio::close() method.
-    return ((SoundDevicePortAudio*)soundDevice)->finishedCallback();
+    // Cutlab 1.33.47: only the stream being closed counts (AI-generated, Claude)
+    auto* pContext = static_cast<SoundDevicePortAudio::StreamContext*>(soundDevice);
+    if (pContext->pDevice->isCurrentStream(pContext)) {
+        pContext->pDevice->finishedCallback();
+    }
 }
 
 void SoundDevicePortAudio::finishedCallback() {
@@ -515,6 +551,9 @@ SoundDeviceStatus SoundDevicePortAudio::close() {
             // Tell the process callback to return paAbort and wait for the
             // callback set with Pa_SetStreamFinishedCallback to be called.
             makeStreamInactiveAndWait();
+            // Cutlab 1.33.47: from here on its callback, if it still
+            // runs, only writes silence (AI-generated, Claude)
+            m_streamGeneration.fetch_add(1, std::memory_order_acq_rel);
 
             // We can now safely call Pa_StopStream, which should not block as the
             // stream has become inactive.
