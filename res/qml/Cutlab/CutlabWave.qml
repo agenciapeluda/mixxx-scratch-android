@@ -75,11 +75,10 @@ Skin.WaveformDisplay {
     // line, the lane clips what goes over. 1 is the trim at noon.
     readonly property real trimScale: Math.min(2.2, Math.max(0.25, trim.value > 0 ? trim.value : 1))
 
-    transform: Scale {
-        origin.y: root.height / 2
-        // With stems in lanes the trim grows each lane inside its own place
-        yScale: root.stemTrack && root.laneNames.length > 1 ? 1 : root.trimScale
-    }
+    // 1.33.43 (Lui): no more scaling the whole display with the trim (it
+    // stretched the beatgrid, the cue marks and the labels too): the trim
+    // goes to the gain of the signal renderers only (stemGain), so just
+    // the wave grows, like Mixxx with its gain (AI-generated, Claude)
 
     Mixxx.ControlProxy {
         id: trim

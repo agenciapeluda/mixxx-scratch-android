@@ -272,7 +272,9 @@ Item {
             cutlabStyle: root.cutlabStyle
             cutlabColor: root.cutlabColor
             enabled: root.activeWaveformType === Mixxx.WaveformDisplay.Type.RGB
-            gainAll: Mixxx.Config.waveformVisualGainAll
+            // 1.33.43 (Lui): the trim grows only the signal, like Mixxx does
+            // with total_gain; stemGain carries the trim (CutlabWave)
+            gainAll: Mixxx.Config.waveformVisualGainAll * root.stemGain
             gainHigh: Mixxx.Config.waveformVisualGainHigh
             gainLow: Mixxx.Config.waveformVisualGainLow
             gainMid: Mixxx.Config.waveformVisualGainMedium
@@ -285,7 +287,7 @@ Item {
             cutlabStyle: Math.max(0, root.cutlabStyle)
             cutlabColor: root.cutlabColor
             deckColor: root.deckColor
-            gainAll: root.stemLanes > 0 ? root.stemGain : (root.splitStemTracks ? 2.0 : 1.0)
+            gainAll: root.stemLanes > 0 ? root.stemGain : (root.splitStemTracks ? 2.0 : 1.0) * root.stemGain
             opacity: Mixxx.Config.waveformStemOpacity
             outlineOpacity: Mixxx.Config.waveformStemOutlineOpacity
             reorderOnChange: Mixxx.Config.waveformStemReorderOnChange
