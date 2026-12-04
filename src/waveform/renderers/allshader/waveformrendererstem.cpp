@@ -66,6 +66,9 @@ bool WaveformRendererStem::init() {
     if (m_waveformRenderer->getGroup().isEmpty()) {
         return true;
     }
+    // 1.33.38: the EQ knobs of the deck, for the Cutlab lanes (getGains)
+    // (AI-generated, Claude)
+    ::WaveformRendererSignalBase::init();
     for (int stemIdx = 0; stemIdx < mixxx::kMaxSupportedStems; stemIdx++) {
         QString stemGroup = EngineDeck::getGroupForStem(m_waveformRenderer->getGroup(), stemIdx);
         m_pStemGain.emplace_back(
@@ -418,7 +421,11 @@ bool WaveformRendererStem::preprocessCutlab() {
         return false;
     }
     float allGain(1.0);
-    getGains(&allGain, nullptr, nullptr, nullptr);
+    // 1.33.38 (Lui): the lanes follow the EQ knobs too, like the other waves:
+    // the bands of the mix, weighed by the knobs, set the tone and how tall
+    // each instant is (a kill takes its band out) (AI-generated, Claude)
+    float lowGain(1.0), midGain(1.0), highGain(1.0);
+    getGains(&allGain, &lowGain, &midGain, &highGain);
 
     // The stems of each lane
     const int stemCount = std::min(static_cast<int>(stemInfo.size()), mixxx::kMaxSupportedStems);
@@ -517,8 +524,11 @@ bool WaveformRendererStem::preprocessCutlab() {
             mid = math_max(mid, d.filtered.mid);
             high = math_max(high, d.filtered.high);
         }
-        const float bands = static_cast<float>(low) + mid + high;
-        const float tone = bands > 0.f ? (high + 0.5f * mid) / bands : 0.5f;
+        const float rawBands = static_cast<float>(low) + mid + high;
+        const float gLow = low * lowGain, gMid = mid * midGain, gHigh = high * highGain;
+        const float bands = gLow + gMid + gHigh;
+        const float tone = bands > 0.f ? (gHigh + 0.5f * gMid) / bands : 0.5f;
+        const float eqGain = rawBands > 0.f ? bands / rawBands : 1.f;
         for (int l = 0; l < laneCount; ++l) {
             float sum = 0.f;
             float best = -1.f;
@@ -534,10 +544,10 @@ bool WaveformRendererStem::preprocessCutlab() {
                     bestStem = stemIdx;
                 }
             }
-            const float a = std::min(1.f, lanes[l].size() > 1 ? sum * 0.6f : sum);
+            const float a = std::min(1.f, (lanes[l].size() > 1 ? sum * 0.6f : sum) * eqGain);
             const size_t k = static_cast<size_t>(strip) * laneCount + l;
             amp[k] = a;
-            color[k] = stemColor(stemRole[bestStem], m_cutlabColor, m_deckColor, tone, best);
+            color[k] = stemColor(stemRole[bestStem], m_cutlabColor, m_deckColor, tone, std::min(1.f, best * eqGain));
             alpha[k] = 0.25f + 0.75f * (levelSum / lanes[l].size());
         }
         xVisualFrame += visualIncrementPerPixel;
