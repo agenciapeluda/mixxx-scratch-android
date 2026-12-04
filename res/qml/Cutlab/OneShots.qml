@@ -7,6 +7,7 @@ import QtQuick
 //  1 backspin, 2 brake, 3 censor (held), 4 echo out,
 //  5 trans 1/8, 6 trans 1/16, 7 gater, 8 glitch (held),
 //  9 filter down, 10 filter up, 11 reverb (held; 1.33.28, AI-generated, Claude)
+//  12 wash out, 13 riser (held) (1.33.44, AI-generated, Claude)
 // Backspin and brake drive the deck like a hand on the platter, so they do
 // nothing while the deck follows a timecode record.
 Item {
@@ -145,7 +146,7 @@ Item {
     property real filterMs: 1
     property real filterElapsed: 0
     property bool filterHeld: false
-    function filterSweep(on, target) {
+    function filterSweep(on, target, beats) {
         if (on) {
             if (!root.filterHeld) {
                 root.filterBefore = quickSuper.value;
@@ -153,7 +154,7 @@ Item {
             root.filterHeld = true;
             root.filterFrom = quickSuper.value;
             root.filterTarget = target;
-            root.filterMs = 2 * root.beatSeconds() * 1000;
+            root.filterMs = (beats > 0 ? beats : 2) * root.beatSeconds() * 1000;
             root.running = "filter";
             root.fired("filter");
         } else {
@@ -192,6 +193,10 @@ Item {
         if (on) {
             reverbTail.stop();
             root.loadEffect("org.mixxx.effects.reverb");
+            // 1.33.44: the send of the reverb follows the meta knob, which
+            // was at 0, so the pad made no sound (AI-generated, Claude)
+            parameter1.value = 0.85;
+            slotMeta.value = 1;
             unitEnabled.value = 1;
             routing.value = 1;
             unitMix.value = 1;
@@ -209,6 +214,103 @@ Item {
         onTriggered: {
             slotEnabled.value = 0;
             root.running = "";
+        }
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
+
+    // [AI-generated text, Claude (Anthropic) — start]
+    // ---- 1.33.44 Wash out (transition): the reverb grows while the deck
+    // fades out over 4 beats, then it stops and the tail rings; the deck is
+    // put back as it was. Like the echo out, with a reverb ----
+    property real washVolume: 1
+    function washOut() {
+        washTail.stop();
+        root.washVolume = volume.value;
+        root.loadEffect("org.mixxx.effects.reverb");
+        parameter1.value = 0.92;
+        slotMeta.value = 0;
+        unitEnabled.value = 1;
+        routing.value = 1;
+        unitMix.value = 1;
+        slotEnabled.value = 1;
+        root.running = "wash";
+        root.washElapsed = 0;
+        root.washMs = 4 * root.beatSeconds() * 1000;
+        washTimer.restart();
+        root.fired("wash");
+    }
+    property real washElapsed: 0
+    property real washMs: 1
+    Timer {
+        id: washTimer
+
+        interval: 16
+        repeat: true
+        onTriggered: {
+            root.washElapsed += interval;
+            const t = Math.min(1, root.washElapsed / Math.max(1, root.washMs));
+            // The reverb comes in fast, the deck goes slower
+            slotMeta.value = Math.min(1, t * 2);
+            volume.value = root.washVolume * (1 - t);
+            if (t >= 1) {
+                stop();
+                play.value = 0;
+                washTail.restart();
+            }
+        }
+    }
+    Timer {
+        id: washTail
+
+        interval: 3500
+        onTriggered: {
+            slotEnabled.value = 0;
+            slotMeta.value = 0;
+            volume.value = root.washVolume;
+            root.running = "";
+        }
+    }
+
+    // ---- 1.33.44 Riser (transition): held, white noise grows and the
+    // deck's filter opens to the high pass over 8 beats, the build up; on
+    // release both go back at once, the drop ----
+    property real riserElapsed: 0
+    property real riserMs: 1
+    function riser(on) {
+        if (on) {
+            root.loadEffect("org.mixxx.effects.whitenoise");
+            slotMeta.value = 0;
+            unitEnabled.value = 1;
+            routing.value = 1;
+            unitMix.value = 1;
+            slotEnabled.value = 1;
+            root.riserElapsed = 0;
+            root.riserMs = 8 * root.beatSeconds() * 1000;
+            riserTimer.restart();
+            root.filterSweep(true, 0.85, 8);
+            root.running = "riser";
+            root.fired("riser");
+        } else {
+            riserTimer.stop();
+            slotMeta.value = 0;
+            slotEnabled.value = 0;
+            root.filterSweep(false, 0);
+            root.running = "";
+        }
+    }
+    Timer {
+        id: riserTimer
+
+        interval: 16
+        repeat: true
+        onTriggered: {
+            root.riserElapsed += interval;
+            const t = Math.min(1, root.riserElapsed / Math.max(1, root.riserMs));
+            // The noise replaces the signal: at most a third, it is loud
+            slotMeta.value = 0.32 * t * t;
+            if (t >= 1) {
+                stop();
+            }
         }
     }
     // [AI-generated text, Claude (Anthropic) — end]
@@ -286,6 +388,14 @@ Item {
             break;
         case 11:
             root.reverb(on);
+            break;
+        case 12:
+            if (on) {
+                root.washOut();
+            }
+            break;
+        case 13:
+            root.riser(on);
             break;
         }
     }
@@ -384,6 +494,12 @@ Item {
 
         group: root.slotGroup
         key: "enabled"
+    }
+    Mixxx.ControlProxy {
+        id: slotMeta
+
+        group: root.slotGroup
+        key: "meta"
     }
     Mixxx.ControlProxy {
         id: parameter1

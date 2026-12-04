@@ -378,7 +378,34 @@ Item {
             anchors.right: parent.right
             anchors.top: parent.top
             anchors.bottom: overview.top
+            // 1.33.44 (Lui): with a track loaded the title no longer opens
+            // the library (it got in the way of seeking on the overview):
+            // the cover, the dial and the platter do (AI-generated, Claude)
+            enabled: !root.loaded
             onClicked: root.browseRequested()
         }
+
+        // [AI-generated text, Claude (Anthropic) — start]
+        // 1.33.44 (Lui): the overview is thin, so its touch zone reaches a
+        // bit above and below the drawing: seeking never lands on the title
+        MouseArea {
+            x: overview.x
+            width: overview.width
+            y: overview.y - 12
+            height: overview.height + 18
+            enabled: root.loaded
+            preventStealing: true
+
+            function seek(mouseX) {
+                overviewPosition.value = Math.max(0, Math.min(1, mouseX / Math.max(1, width)));
+            }
+            onPressed: mouse => seek(mouse.x)
+            onPositionChanged: mouse => {
+                if (pressed) {
+                    seek(mouse.x);
+                }
+            }
+        }
+        // [AI-generated text, Claude (Anthropic) — end]
     }
 }

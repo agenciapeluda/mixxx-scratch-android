@@ -12,6 +12,7 @@ Item {
     id: root
 
     required property string group
+    signal libraryRequested
     property bool mirrored: false
     // The sections of the track (TrackSections), for the drop radar
     property var trackSections: null
@@ -253,6 +254,21 @@ Item {
 
             group: root.group
             key: "beat_active"
+        }
+        // [AI-generated text, Claude (Anthropic) — end]
+
+        // [AI-generated text, Claude (Anthropic) — start]
+        // 1.33.44 (Lui): a short tap, without dragging, on the centre opens
+        // the library to load this deck; the rest stays for the scratch
+        TapHandler {
+            gesturePolicy: TapHandler.DragThreshold
+            onTapped: eventPoint => {
+                const p = eventPoint.position;
+                const c = spinny.width / 2;
+                if (Math.hypot(p.x - c, p.y - c) < c * 0.4) {
+                    root.libraryRequested();
+                }
+            }
         }
         // [AI-generated text, Claude (Anthropic) — end]
 

@@ -164,6 +164,7 @@ Rectangle {
 
                         DeckDial {
                             group: dial.modelData
+                            onLibraryRequested: root.libraryRequested(dial.modelData)
                             mirrored: dial.index === 1
                             trackSections: dial.index === 0 ? root.sections1 : root.sections2
                         }
@@ -173,6 +174,7 @@ Rectangle {
 
                         Platter {
                             group: dial.modelData
+                            onLibraryRequested: root.libraryRequested(dial.modelData)
                             mirrored: dial.index === 1
                             trackSections: dial.index === 0 ? root.sections1 : root.sections2
                         }

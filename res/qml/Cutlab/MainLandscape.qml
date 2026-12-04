@@ -350,6 +350,7 @@ Rectangle {
 
                         DeckDial {
                             group: deckStage.modelData
+                            onLibraryRequested: root.libraryRequested(deckStage.modelData)
                             mirrored: deckStage.mirrored
                             trackSections: root.sectionsOf(deckStage.modelData)
                         }
@@ -359,6 +360,7 @@ Rectangle {
 
                         Platter {
                             group: deckStage.modelData
+                            onLibraryRequested: root.libraryRequested(deckStage.modelData)
                             mirrored: deckStage.mirrored
                             trackSections: root.sectionsOf(deckStage.modelData)
                         }
