@@ -1,6 +1,10 @@
 #include "waveform/renderers/allshader/waveformrendererstem.h"
 
+#include <algorithm>
 #include <cmath>
+#include <vector>
+
+#include <QVector4D>
 
 #include <QFont>
 #include <QImage>
@@ -117,6 +121,9 @@ void WaveformRendererStem::preprocess() {
 }
 
 bool WaveformRendererStem::preprocessInner() {
+    if (m_cutlabLanes > 0) {
+        return preprocessCutlab();
+    }
     TrackPointer pTrack = m_waveformRenderer->getTrackInfo();
 
     if (!pTrack || (m_isSlipRenderer && !m_waveformRenderer->isSlipActive())) {
@@ -294,5 +301,338 @@ bool WaveformRendererStem::preprocessInner() {
 
     return true;
 }
+
+// [AI-generated text, Claude (Anthropic) — start]
+// Cutlab 1.33.35: the stems in lanes, like djay Neural Mix.
+//  1 lane: all together · 2: voice / the rest · 3: voice / instruments (with
+//  the bass) / drums · 4: voice / instruments / bass / drums.
+// A lane that joins stems adds them up and takes, at each instant, the color
+// of the stem that sounds the most there. Each stem has its own scale (voice
+// sea green to blue, instruments blue to teal, bass red to orange, drums
+// violet to pink and white) and moves inside it with the tone of that instant
+// (taken from the lows, mids and highs of the whole track: the stems only
+// store their level) and with its level (louder = brighter). In the deck
+// scale and in grays the same, in those colors. A muted or lowered stem is
+// drawn faint.
+namespace {
+enum StemRole { kVoice = 0, kInst = 1, kBass = 2, kDrums = 3 };
+
+int roleOf(const QString& label, int index) {
+    const QString l = label.toLower();
+    if (l.contains(QStringLiteral("voc")) || l.contains(QStringLiteral("voz"))) {
+        return kVoice;
+    }
+    if (l.contains(QStringLiteral("drum")) || l.contains(QStringLiteral("bat"))) {
+        return kDrums;
+    }
+    if (l.contains(QStringLiteral("bass")) || l.contains(QStringLiteral("bajo"))) {
+        return kBass;
+    }
+    if (!l.isEmpty()) {
+        return kInst;
+    }
+    // The order of the separators: drums, bass, other, vocals
+    constexpr int kByIndex[4] = {kDrums, kBass, kInst, kVoice};
+    return kByIndex[std::clamp(index, 0, 3)];
+}
+
+// hue (degrees), saturation and lightness (0..1) at the low, middle and high tone
+constexpr float kStemScale[4][3][3] = {
+        {{168, .70f, .52f}, {200, .80f, .58f}, {232, .75f, .62f}}, // voice
+        {{205, .70f, .48f}, {188, .65f, .52f}, {150, .55f, .55f}}, // instruments
+        {{8, .72f, .46f}, {22, .80f, .52f}, {38, .85f, .58f}},     // bass
+        {{250, .55f, .60f}, {330, .70f, .66f}, {210, .25f, .92f}}, // drums
+};
+
+QColor stemColor(int role, int mode, const QColor& deck, float tone, float level) {
+    tone = std::clamp(tone, 0.f, 1.f);
+    level = std::clamp(level, 0.f, 1.f);
+    if (mode == 2) {
+        return QColor::fromHslF(0, 0, std::min(0.94f, (0.30f + 0.50f * tone) * (0.6f + 0.5f * level)));
+    }
+    if (mode == 1) {
+        float h = deck.hslHueF();
+        if (h < 0) {
+            h = 0;
+        }
+        h = std::fmod(h + (18.f * (tone - 0.5f) + 4.f * role) / 360.f + 1.f, 1.f);
+        return QColor::fromHslF(h,
+                std::clamp(deck.hslSaturationF() * (0.6f + 0.3f * level), 0.f, 1.f),
+                std::min(0.90f, (0.30f + 0.45f * tone) * (0.65f + 0.5f * level)));
+    }
+    const float u = tone * 2.f;
+    const int i = std::min(1, static_cast<int>(u));
+    const float f = u - i;
+    const float* a = kStemScale[role][i];
+    const float* b = kStemScale[role][i + 1];
+    float hue = a[0] + (b[0] - a[0]) * f;
+    hue = std::fmod(hue + 360.f, 360.f) / 360.f;
+    const float sat = (a[1] + (b[1] - a[1]) * f) * (0.7f + 0.35f * level);
+    const float light = (a[2] + (b[2] - a[2]) * f) * (0.6f + 0.55f * level);
+    return QColor::fromHslF(hue, std::clamp(sat, 0.f, 1.f), std::min(0.92f, light));
+}
+} // namespace
+
+bool WaveformRendererStem::preprocessCutlab() {
+    TrackPointer pTrack = m_waveformRenderer->getTrackInfo();
+    if (!pTrack || (m_isSlipRenderer && !m_waveformRenderer->isSlipActive())) {
+        return false;
+    }
+    auto stemInfo = pTrack->getStemInfo();
+    if (stemInfo.isEmpty()) {
+        return false;
+    }
+    auto positionType = m_isSlipRenderer ? ::WaveformRendererAbstract::Slip
+                                         : ::WaveformRendererAbstract::Play;
+    ConstWaveformPointer waveform = pTrack->getWaveform();
+    if (waveform.isNull()) {
+        return false;
+    }
+    const int dataSize = waveform->getDataSize();
+    if (dataSize <= 1) {
+        return false;
+    }
+    const WaveformData* data = waveform->data();
+    if (data == nullptr || !waveform->hasStem()) {
+        return false;
+    }
+    const uint selectedStems = m_waveformRenderer->getSelectedStems();
+
+    const float devicePixelRatio = m_waveformRenderer->getDevicePixelRatio();
+    const int length = static_cast<int>(m_waveformRenderer->getLength());
+    const int pixelLength = static_cast<int>(m_waveformRenderer->getLength() * devicePixelRatio);
+    const int stripLength = static_cast<int>(static_cast<float>(pixelLength) / kPixelPerStrip);
+    if (stripLength <= 0) {
+        return false;
+    }
+    const float stripWidth = kPixelPerStrip / devicePixelRatio;
+
+    const int visualFramesSize = dataSize / 2;
+    const double firstVisualFrame =
+            m_waveformRenderer->getFirstDisplayedPosition(positionType) * visualFramesSize;
+    const double lastVisualFrame =
+            m_waveformRenderer->getLastDisplayedPosition(positionType) * visualFramesSize;
+    const double visualIncrementPerPixel =
+            (lastVisualFrame - firstVisualFrame) / static_cast<double>(stripLength);
+    if (visualIncrementPerPixel == 0.0) {
+        return false;
+    }
+    float allGain(1.0);
+    getGains(&allGain, nullptr, nullptr, nullptr);
+
+    // The stems of each lane
+    const int stemCount = std::min(static_cast<int>(stemInfo.size()), mixxx::kMaxSupportedStems);
+    int roleStem[4] = {-1, -1, -1, -1};
+    for (int stemIdx = 0; stemIdx < stemCount; ++stemIdx) {
+        const int role = roleOf(stemInfo[stemIdx].getLabel(), stemIdx);
+        if (roleStem[role] < 0) {
+            roleStem[role] = stemIdx;
+        }
+    }
+    QVector<QVector<int>> lanes;
+    auto lane = [&](std::initializer_list<int> roles) {
+        QVector<int> stems;
+        for (int role : roles) {
+            if (roleStem[role] >= 0) {
+                stems.append(roleStem[role]);
+            }
+        }
+        if (!stems.isEmpty()) {
+            lanes.append(stems);
+        }
+    };
+    switch (std::clamp(m_cutlabLanes, 1, 4)) {
+    case 1:
+        lane({kVoice, kInst, kBass, kDrums});
+        break;
+    case 2:
+        lane({kVoice});
+        lane({kInst, kBass, kDrums});
+        break;
+    case 3:
+        lane({kVoice});
+        lane({kInst, kBass});
+        lane({kDrums});
+        break;
+    default:
+        lane({kVoice});
+        lane({kInst});
+        lane({kBass});
+        lane({kDrums});
+        break;
+    }
+    if (lanes.isEmpty()) {
+        return false;
+    }
+    QVector<int> stemRole(stemCount, kInst);
+    for (int role = 0; role < 4; ++role) {
+        if (roleStem[role] >= 0) {
+            stemRole[roleStem[role]] = role;
+        }
+    }
+
+    // How much each stem sounds in the mix (mute, volume, selection)
+    float stemLevel[mixxx::kMaxSupportedStems];
+    for (int stemIdx = 0; stemIdx < mixxx::kMaxSupportedStems; ++stemIdx) {
+        float level = 1.f;
+        if (stemIdx < stemCount) {
+            if (selectedStems) {
+                level = (selectedStems & 1 << stemIdx) ? 1.f : 0.f;
+            } else if (!m_pStemMute.empty() && m_pStemMute[stemIdx]->toBool()) {
+                level = 0.f;
+            } else if (!m_pStemGain.empty()) {
+                level = std::clamp(static_cast<float>(m_pStemGain[stemIdx]->get()), 0.f, 1.f);
+            }
+        }
+        stemLevel[stemIdx] = level;
+    }
+
+    const float breadth = static_cast<float>(m_waveformRenderer->getBreadth());
+    const int laneCount = static_cast<int>(lanes.size());
+    const float gap = laneCount > 1 ? 1.f : 0.f;
+    const float laneBreadth = (breadth - gap * (laneCount - 1)) / laneCount;
+    const float halfLane = laneBreadth / 2.f;
+
+    // Per strip and lane: level (0..1) and color
+    std::vector<float> amp(static_cast<size_t>(stripLength) * laneCount);
+    std::vector<QColor> color(static_cast<size_t>(stripLength) * laneCount);
+    std::vector<float> alpha(static_cast<size_t>(stripLength) * laneCount);
+    double xVisualFrame = qRound(firstVisualFrame / visualIncrementPerPixel) *
+            visualIncrementPerPixel;
+    const double maxSamplingRange = visualIncrementPerPixel / 2.0;
+    for (int strip = 0; strip < stripLength; ++strip) {
+        const int visualFrameStart = std::lround(xVisualFrame - maxSamplingRange);
+        const int visualFrameStop = std::lround(xVisualFrame + maxSamplingRange);
+        const int visualIndexStart = std::max(visualFrameStart * 2, 0);
+        const int visualIndexStop =
+                std::min(std::max(visualFrameStop, visualFrameStart + 1) * 2, dataSize - 1);
+        uchar stemMax[mixxx::kMaxSupportedStems]{};
+        uchar low = 0, mid = 0, high = 0;
+        for (int i = visualIndexStart; i <= visualIndexStop && i < dataSize; ++i) {
+            const WaveformData& d = data[i];
+            for (int stemIdx = 0; stemIdx < stemCount; ++stemIdx) {
+                stemMax[stemIdx] = math_max(stemMax[stemIdx], d.stems[stemIdx]);
+            }
+            low = math_max(low, d.filtered.low);
+            mid = math_max(mid, d.filtered.mid);
+            high = math_max(high, d.filtered.high);
+        }
+        const float bands = static_cast<float>(low) + mid + high;
+        const float tone = bands > 0.f ? (high + 0.5f * mid) / bands : 0.5f;
+        for (int l = 0; l < laneCount; ++l) {
+            float sum = 0.f;
+            float best = -1.f;
+            int bestStem = lanes[l][0];
+            float levelSum = 0.f;
+            for (int stemIdx : std::as_const(lanes[l])) {
+                // A square-root curve keeps a lone stem readable (as in Mixxx)
+                const float v = std::sqrt(static_cast<float>(stemMax[stemIdx]) / m_maxValue);
+                sum += v;
+                levelSum += stemLevel[stemIdx];
+                if (v > best) {
+                    best = v;
+                    bestStem = stemIdx;
+                }
+            }
+            const float a = std::min(1.f, lanes[l].size() > 1 ? sum * 0.6f : sum);
+            const size_t k = static_cast<size_t>(strip) * laneCount + l;
+            amp[k] = a;
+            color[k] = stemColor(stemRole[bestStem], m_cutlabColor, m_deckColor, tone, best);
+            alpha[k] = 0.25f + 0.75f * (levelSum / lanes[l].size());
+        }
+        xVisualFrame += visualIncrementPerPixel;
+    }
+
+    struct Rect {
+        float x0, y0, x1, y1;
+        QVector4D color;
+    };
+    std::vector<Rect> rects;
+    rects.reserve(static_cast<size_t>(stripLength) * laneCount * 2 + 1);
+    const float heightFactor = std::min(2.f, allGain) * (halfLane - 0.5f);
+    auto rgba = [](const QColor& c, float a) {
+        return QVector4D(c.redF(), c.greenF(), c.blueF(), a);
+    };
+    const float edge = 1.f;
+    for (int l = 0; l < laneCount; ++l) {
+        const float center = l * (laneBreadth + gap) + halfLane;
+        // Contorno and Suave are smoothed
+        std::vector<float> a(stripLength);
+        for (int strip = 0; strip < stripLength; ++strip) {
+            a[strip] = amp[static_cast<size_t>(strip) * laneCount + l];
+        }
+        if (m_cutlabStyle == 1 || m_cutlabStyle == 2) {
+            const int radius = m_cutlabStyle == 1 ? 2 : 1;
+            std::vector<float> s(stripLength);
+            for (int strip = 0; strip < stripLength; ++strip) {
+                float sum = 0.f;
+                int count = 0;
+                for (int j = std::max(0, strip - radius); j <= std::min(stripLength - 1, strip + radius); ++j) {
+                    sum += a[j];
+                    ++count;
+                }
+                s[strip] = sum / count;
+            }
+            a.swap(s);
+        }
+        if (m_cutlabStyle == 3) { // Barras: 1.6 wide every 2.2
+            for (float x = 0.f; x < static_cast<float>(length); x += 2.2f) {
+                const int from = std::clamp(static_cast<int>(x / stripWidth), 0, stripLength - 1);
+                const int to = std::clamp(static_cast<int>((x + 2.2f) / stripWidth), from + 1, stripLength);
+                int peak = from;
+                for (int strip = from; strip < to; ++strip) {
+                    if (a[strip] > a[peak]) {
+                        peak = strip;
+                    }
+                }
+                const size_t k = static_cast<size_t>(peak) * laneCount + l;
+                const float h = std::max(0.5f, heightFactor * a[peak]);
+                rects.push_back({x, center - h, x + 1.6f,
+                        m_isSlipRenderer ? center : center + h, rgba(color[k], alpha[k])});
+            }
+            continue;
+        }
+        for (int strip = 0; strip < stripLength; ++strip) {
+            const size_t k = static_cast<size_t>(strip) * laneCount + l;
+            const float h = heightFactor * a[strip];
+            if (h <= 0.f) {
+                continue;
+            }
+            const float x0 = strip * stripWidth;
+            const float x1 = x0 + stripWidth;
+            rects.push_back({x0, center - h, x1, m_isSlipRenderer ? center : center + h,
+                    rgba(color[k], alpha[k] * (m_cutlabStyle == 1 ? 0.9f : 1.f))});
+            if (m_cutlabStyle == 2 && h > edge) { // the light edge of Contorno
+                const QVector4D light(0.92f, 0.92f, 0.95f, 0.55f * alpha[k]);
+                rects.push_back({x0, center - h, x1, center - h + edge, light});
+                if (!m_isSlipRenderer) {
+                    rects.push_back({x0, center + h - edge, x1, center + h, light});
+                }
+            } else if (m_cutlabStyle == 1) { // Suave: a light core on the high tones
+                const QColor& c = color[k];
+                const float core = h * 0.7f * std::clamp(c.lightnessF(), 0.f, 1.f);
+                if (core > 0.5f) {
+                    rects.push_back({x0, center - core, x1,
+                            m_isSlipRenderer ? center : center + core,
+                            QVector4D(1.f, 1.f, 1.f, 0.30f * alpha[k])});
+                }
+            }
+        }
+    }
+
+    geometry().setDrawingMode(Geometry::DrawingMode::Triangles);
+    geometry().allocate(static_cast<int>(std::max<size_t>(rects.size(), 1)) * 6);
+    markDirtyGeometry();
+    RGBAVertexUpdater vertexUpdater{geometry().vertexDataAs<Geometry::RGBAColoredPoint2D>()};
+    if (rects.empty()) {
+        vertexUpdater.addRectangle({0.f, 0.f}, {0.f, 0.f}, {0.f, 0.f, 0.f, 0.f});
+    }
+    for (const Rect& r : rects) {
+        vertexUpdater.addRectangle({r.x0, r.y0}, {r.x1, r.y1}, r.color);
+    }
+    markDirtyMaterial();
+    return true;
+}
+// [AI-generated text, Claude (Anthropic) — end]
 
 } // namespace allshader

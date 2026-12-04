@@ -214,14 +214,42 @@ QtObject {
     // The type of waveform always comes from the settings. The scrolling
     // waveforms, the bar of the track on top and the preview in the
     // settings all take their colors from waveColorSet().
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.35: three colors for every shape: "rgb" (Cutlab RGB: red
+    // lows, green mids, blue highs, mixed by how much each band weighs, like
+    // Serato and djay), "deck" (the scale of the color of each deck) and
+    // "gray". The colors of before (Diablo, Violeta, Clásico) are now RGB.
     property string waveColors: {
         const stored = Mixxx.Application.configValue("[Cutlab]", "wave_colors", "rgb");
-        return stored === "cutlab" ? "deck" : (["rgb", "diablo", "violeta", "deck", "config"].indexOf(stored) >= 0 ? stored : "rgb");
+        return stored === "cutlab" || stored === "deck" ? "deck" : (stored === "gray" ? "gray" : "rgb");
     }
+    readonly property int waveColorIndex: ["rgb", "deck", "gray"].indexOf(waveColors)
     function setWaveColors(colors) {
         waveColors = colors;
         Mixxx.Application.setConfigValue("[Cutlab]", "wave_colors", colors);
     }
+    // The shape of the waves: "default" (a thin line per instant), "suave"
+    // (the bands filled one over the other), "contorno" (a filled shape with
+    // a light edge) or "barras" (thin bars)
+    property string waveStyle: {
+        const stored = Mixxx.Application.configValue("[Cutlab]", "wave_style", "default");
+        return ["default", "suave", "contorno", "barras"].indexOf(stored) >= 0 ? stored : "default";
+    }
+    readonly property int waveStyleIndex: ["default", "suave", "contorno", "barras"].indexOf(waveStyle)
+    function setWaveStyle(style) {
+        waveStyle = style;
+        Mixxx.Application.setConfigValue("[Cutlab]", "wave_style", style);
+    }
+    // The lanes of a track with stems, like djay Neural Mix: 1 all together,
+    // 2 voice / the rest, 3 voice / instruments / drums, 4 one per stem
+    property int stemLanes: Math.max(1, Math.min(4, parseInt(Mixxx.Application.configValue("[Cutlab]", "stem_lanes", "3")) || 3))
+    function setStemLanes(lanes) {
+        stemLanes = lanes;
+        Mixxx.Application.setConfigValue("[Cutlab]", "stem_lanes", String(lanes));
+    }
+    readonly property var stemLaneNames: ({1: [], 2: ["VOZ", "RESTO"], 3: ["VOZ", "INST", "BAT"], 4: ["VOZ", "INST", "BAJO", "BAT"]})
+    readonly property var stemLaneColors: ({"VOZ": "#45b5e8", "INST": "#3aa6c8", "RESTO": "#3aa6c8", "BAJO": "#e0701c", "BAT": "#c58ae0"})
+    // [AI-generated text, Claude (Anthropic) — end]
     // [AI-generated text, Claude (Anthropic) — start]
     // Cutlab 1.33.23: the whole-track waveform on top of each deck, full
     // (mirrored, the default) or half (from the foot up), as in djay.
@@ -244,6 +272,12 @@ QtObject {
     // The colors of the waveform of `group` for the colors `mode` and the
     // waveform `type` (Mixxx.WaveformDisplay.Type): {low, mid, high, simple}
     function waveColorSet(mode, type, group) {
+        if (mode === "gray") {
+            return {low: "#4a4a52", mid: "#8a8a94", high: "#e8e8ee", simple: "#c8c8d0"};
+        }
+        if (mode === "rgb") {
+            return {low: "#ff3c28", mid: "#46e15a", high: "#3c96ff", simple: "#46e15a"};
+        }
         if (mode === "violeta") {
             return {low: waveLow, mid: waveMid, high: violetaHigh, simple: violetaHigh};
         }

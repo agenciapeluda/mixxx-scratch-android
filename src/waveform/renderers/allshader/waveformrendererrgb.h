@@ -33,6 +33,8 @@ class allshader::WaveformRendererRGB final
     ::WaveformRendererSignalBase::Options m_options;
 
     bool preprocessInner();
+    // Cutlab 1.33.35: the shapes Default, Suave, Contorno and Barras
+    bool preprocessCutlab();
 
     DISALLOW_COPY_AND_ASSIGN(WaveformRendererRGB);
 };

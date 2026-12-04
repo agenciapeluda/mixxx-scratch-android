@@ -11,8 +11,23 @@ import "../Cutlab" as Cutlab
 Category {
     id: root
 
-    readonly property var waveColorNames: [qsTr("RGB Cutlab"), qsTr("Cutlab Diablo"), qsTr("Cutlab Violeta"), qsTr("Color del deck"), qsTr("Clásico")]
-    readonly property var waveColorKeys: ["rgb", "diablo", "violeta", "deck", "config"]
+    // [AI-generated text, Claude (Anthropic)] 1.33.35: 4 shapes × 3 colors, as in the prototype
+    readonly property var waveColorNames: [qsTr("Cutlab RGB"), qsTr("Deck A / B"), qsTr("Grises")]
+    readonly property var waveColorKeys: ["rgb", "deck", "gray"]
+    readonly property var waveStyleNames: [qsTr("Default"), qsTr("Suave"), qsTr("Contorno"), qsTr("Barras")]
+    readonly property var waveStyleKeys: ["default", "suave", "contorno", "barras"]
+    function applyWaveStyle() {
+        const key = root.waveStyleKeys[Math.max(0, root.waveStyleNames.indexOf(waveStyleInput.selected))];
+        if (key !== Cutlab.Style.waveStyle) {
+            Cutlab.Style.setWaveStyle(key);
+        }
+    }
+    function applyStemLanes() {
+        const lanes = parseInt(stemLanesInput.selected) || 3;
+        if (lanes !== Cutlab.Style.stemLanes) {
+            Cutlab.Style.setStemLanes(lanes);
+        }
+    }
     // The colors apply on the tap, with the preview; the rest on Save
     function applyWaveColors() {
         const key = root.waveColorKeys[Math.max(0, root.waveColorNames.indexOf(waveColorsInput.selected))];
@@ -54,7 +69,9 @@ Category {
         waveformTypeInput.currentIndex = root.waveformTypes.indexOf(Mixxx.Config.waveformType);
         if (waveformTypeInput.currentIndex < 0)
             waveformTypeInput.currentIndex = 3;
-        waveColorsInput.selected = root.waveColorNames[["rgb", "diablo", "violeta", "deck", "config"].indexOf(Cutlab.Style.waveColors)];
+        waveColorsInput.selected = root.waveColorNames[Math.max(0, root.waveColorKeys.indexOf(Cutlab.Style.waveColors))];
+        waveStyleInput.selected = root.waveStyleNames[Math.max(0, root.waveStyleKeys.indexOf(Cutlab.Style.waveStyle))];
+        stemLanesInput.selected = String(Cutlab.Style.stemLanes);
         zoomSynchronizationInput.selected = Mixxx.Config.waveformZoomSynchronization ? "on" : "off";
         var options = Mixxx.Config.waveformOptions;
         splitStereoSignalInput.selected = (options & Mixxx.WaveformDisplay.Option.SplitStereoSignal) ? "on" : "off";
@@ -73,7 +90,6 @@ Category {
         stemOpacityInput.value = Mixxx.Config.waveformStemOpacity;
         stemOutlineOpacityInput.value = Mixxx.Config.waveformStemOutlineOpacity;
         stemReorderInput.selected = Mixxx.Config.waveformStemReorderOnChange ? "on" : "off";
-        stemDisplayModeInput.selected = Mixxx.Config.waveformStemSplitTracks ? "Apilados" : "Encimados";
         overviewShapeInput.selected = Cutlab.Style.overviewFull ? "Completa" : "Media";
         cachingInput.selected = Mixxx.Config.waveformCachingEnabled ? "on" : "off";
         generateWithAnalysisInput.selected = Mixxx.Config.waveformGenerationWithAnalysisEnabled ? "on" : "off";
@@ -86,6 +102,8 @@ Category {
     function reset() {
         waveformTypeInput.currentIndex = 3;
         waveColorsInput.selected = root.waveColorNames[0];
+        waveStyleInput.selected = root.waveStyleNames[0];
+        stemLanesInput.selected = "3";
         zoomSynchronizationInput.selected = "on";
         waveformEnabledInput.selected = "on";
         frameRateInput.value = 60;
@@ -105,19 +123,18 @@ Category {
         stemOpacityInput.value = 0.75;
         stemOutlineOpacityInput.value = 0.15;
         stemReorderInput.selected = "on";
-        stemDisplayModeInput.selected = "Encimados";
         overviewShapeInput.selected = "Completa";
         cachingInput.selected = "on";
         generateWithAnalysisInput.selected = "off";
         root.dirty = true;
     }
     function save() {
-        Mixxx.Config.waveformType = root.waveformTypes[waveformTypeInput.currentIndex];
+        Mixxx.Config.waveformType = Mixxx.WaveformDisplay.Type.RGB;
         Mixxx.Config.waveformEnabled = waveformEnabledInput.selected === "on";
         Mixxx.Config.waveformZoomSynchronization = zoomSynchronizationInput.selected === "on";
         Mixxx.Config.waveformFrameRate = frameRateInput.value;
         var options = 0;
-        if (waveformTypeInput.currentIndex === 3 && splitStereoSignalInput.selected === "on")
+        if (splitStereoSignalInput.selected === "on")
             options |= Mixxx.WaveformDisplay.Option.SplitStereoSignal;
         Mixxx.Config.waveformOptions = options;
         Mixxx.Config.waveformDefaultZoom = defaultZoomInput.value;
@@ -135,7 +152,6 @@ Category {
         Mixxx.Config.waveformStemOpacity = stemOpacityInput.value;
         Mixxx.Config.waveformStemOutlineOpacity = stemOutlineOpacityInput.value;
         Mixxx.Config.waveformStemReorderOnChange = stemReorderInput.selected === "on";
-        Mixxx.Config.waveformStemSplitTracks = stemDisplayModeInput.selected === "Apilados";
         Mixxx.Config.waveformCachingEnabled = cachingInput.selected === "on";
         Mixxx.Config.waveformGenerationWithAnalysisEnabled = generateWithAnalysisInput.selected === "on";
         root.load();
@@ -188,6 +204,22 @@ Category {
                 Layout.fillWidth: true
 
                 WaveformSettingParameter {
+                    label: qsTr("Estilo")
+                }
+                RatioChoice {
+                    id: waveStyleInput
+
+                    options: root.waveStyleNames
+
+                    onSelectedChanged: root.applyWaveStyle()
+                }
+            }
+            FormRow {
+                // 1.33.35: the shapes of Cutlab always draw on RGB (AI-generated, Claude)
+                visible: false
+                Layout.fillWidth: true
+
+                WaveformSettingParameter {
                     label: qsTr("Tipo")
                 }
                 Skin.ComboBox {
@@ -203,7 +235,7 @@ Category {
                 Layout.fillWidth: true
 
                 WaveformSettingParameter {
-                    label: qsTr("Colores")
+                    label: qsTr("Color")
                 }
                 RatioChoice {
                     id: waveColorsInput
@@ -220,7 +252,7 @@ Category {
                 Layout.preferredHeight: 52
                 sideBySide: true
                 colors: root.waveColorKeys[Math.max(0, root.waveColorNames.indexOf(waveColorsInput.selected))]
-                waveformType: root.waveformTypes[Math.max(0, waveformTypeInput.currentIndex)]
+                waveStyle: root.waveStyleKeys[Math.max(0, root.waveStyleNames.indexOf(waveStyleInput.selected))]
             }
             FormRow {
                 Layout.fillWidth: true
@@ -402,15 +434,32 @@ Category {
                 Layout.fillWidth: true
 
                 WaveformSettingParameter {
-                    label: qsTr("Cómo se ven")
+                    label: qsTr("Pistas de stems")
                 }
                 RatioChoice {
-                    id: stemDisplayModeInput
+                    id: stemLanesInput
 
-                    options: ["Encimados", "Apilados"]  // 1.33.21: the words of the prototype (AI-generated, Claude)
+                    // 1.33.35, like djay Neural Mix (AI-generated, Claude)
+                    options: ["1", "2", "3", "4"]
 
-                    onSelectedChanged: root.markDirty()
+                    onSelectedChanged: root.applyStemLanes()
                 }
+            }
+            Text {
+                Layout.fillWidth: true
+                color: "#7c7f98"
+                font.pixelSize: 10
+                wrapMode: Text.WordWrap
+                text: qsTr("1 todo junto · 2 voz y resto · 3 voz, instrumentos y batería · 4 un carril por stem")
+            }
+            Cutlab.WavePreview {
+                Layout.fillWidth: true
+                Layout.topMargin: 6
+                Layout.bottomMargin: 6
+                Layout.preferredHeight: 96
+                colors: root.waveColorKeys[Math.max(0, root.waveColorNames.indexOf(waveColorsInput.selected))]
+                waveStyle: root.waveStyleKeys[Math.max(0, root.waveStyleNames.indexOf(waveStyleInput.selected))]
+                stemLanes: parseInt(stemLanesInput.selected) || 3
             }
             WaveformSliderRow {
                 id: stemOpacityInput
@@ -544,7 +593,6 @@ Category {
                 RatioChoice {
                     id: splitStereoSignalInput
 
-                    enabled: waveformTypeInput.currentIndex === 3
                     options: ["on", "off"]
 
                     onSelectedChanged: root.markDirty()

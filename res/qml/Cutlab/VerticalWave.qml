@@ -29,6 +29,7 @@ Rectangle {
         group: root.group
         isTouchMode: true
         showHud: false
+        showLaneNames: false
     }
 
     // The playhead

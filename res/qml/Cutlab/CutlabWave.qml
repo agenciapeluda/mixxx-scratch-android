@@ -27,6 +27,46 @@ Skin.WaveformDisplay {
 
     onColorsChanged: Qt.callLater(root.rebuild)
 
+    // [AI-generated text, Claude (Anthropic) — start]
+    // 1.33.35: the shape and colors of Ajustes > Formas de onda, and the
+    // stems in lanes like djay Neural Mix, with their names on the left
+    cutlabStyle: Math.max(0, Style.waveStyleIndex)
+    cutlabColor: Math.max(0, Style.waveColorIndex)
+    stemLanes: Style.stemLanes
+    deckColor: Style.deckColor(root.group)
+    stemGain: root.trimScale
+    property bool showLaneNames: true
+    readonly property bool stemTrack: stemCount.value > 0
+    readonly property var laneNames: root.stemTrack ? (Style.stemLaneNames[Style.stemLanes] || []) : []
+
+    Mixxx.ControlProxy {
+        id: stemCount
+
+        group: root.group
+        key: "stem_count"
+    }
+    Repeater {
+        model: root.showLaneNames ? root.laneNames : []
+
+        Text {
+            required property string modelData
+            required property int index
+
+            x: 4
+            y: (index + 0.5) * root.height / root.laneNames.length - height / 2
+            z: 5
+            color: Style.waveColors === "rgb" ? (Style.stemLaneColors[modelData] || "#ffffff") : "#e8e8ee"
+            font.family: Style.font
+            font.pixelSize: 8
+            font.weight: Font.ExtraBold
+            font.letterSpacing: 0.4
+            style: Text.Outline
+            styleColor: "#0b0b14"
+            text: modelData
+        }
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
+
     // 1.33.6: the wave grows and shrinks with the trim of the deck, like it
     // does in djay: its height (the amplitude) is scaled around the center
     // line, the lane clips what goes over. 1 is the trim at noon.
@@ -34,7 +74,8 @@ Skin.WaveformDisplay {
 
     transform: Scale {
         origin.y: root.height / 2
-        yScale: root.trimScale
+        // With stems in lanes the trim grows each lane inside its own place
+        yScale: root.stemTrack && root.laneNames.length > 1 ? 1 : root.trimScale
     }
 
     Mixxx.ControlProxy {

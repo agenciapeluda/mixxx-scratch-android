@@ -149,6 +149,16 @@ void QmlWaveformRendererSignal::setup(
             &QmlWaveformRendererSignal::ignoreStemChanged,
             pRenderer,
             &allshader::WaveformRendererSignalBase::setIgnoreStem);
+    pRenderer->setCutlabStyle(m_cutlabStyle);
+    pRenderer->setCutlabColor(m_cutlabColor);
+    connect(this,
+            &QmlWaveformRendererSignal::cutlabStyleChanged,
+            pRenderer,
+            [pRenderer](int value) { pRenderer->setCutlabStyle(value); });
+    connect(this,
+            &QmlWaveformRendererSignal::cutlabColorChanged,
+            pRenderer,
+            [pRenderer](int value) { pRenderer->setCutlabColor(value); });
 }
 
 QmlWaveformRendererFactory::Renderer QmlWaveformRendererRGB::create(
@@ -347,6 +357,26 @@ QmlWaveformRendererFactory::Renderer QmlWaveformRendererStem::create(
             &QmlWaveformRendererStem::splitStemTracksChanged,
             pRenderer.get(),
             &allshader::WaveformRendererStem::setSplitStemTracks);
+    pRenderer->setCutlabLanes(m_cutlabLanes);
+    pRenderer->setCutlabStyle(m_cutlabStyle);
+    pRenderer->setCutlabColor(m_cutlabColor);
+    pRenderer->setDeckColor(m_deckColor);
+    connect(this,
+            &QmlWaveformRendererStem::cutlabLanesChanged,
+            pRenderer.get(),
+            [renderer = pRenderer.get()](int value) { renderer->setCutlabLanes(value); });
+    connect(this,
+            &QmlWaveformRendererStem::cutlabStyleChanged,
+            pRenderer.get(),
+            [renderer = pRenderer.get()](int value) { renderer->setCutlabStyle(value); });
+    connect(this,
+            &QmlWaveformRendererStem::cutlabColorChanged,
+            pRenderer.get(),
+            [renderer = pRenderer.get()](int value) { renderer->setCutlabColor(value); });
+    connect(this,
+            &QmlWaveformRendererStem::deckColorChanged,
+            pRenderer.get(),
+            [renderer = pRenderer.get()](const QColor& value) { renderer->setDeckColor(value); });
     return QmlWaveformRendererFactory::Renderer{pRenderer.get(), std::move(pRenderer)};
 }
 #endif

@@ -27,7 +27,17 @@ Item {
     property color cueColor: 'red'
     property color loopColor: '#00b400'
     property color loopRangeColor: '#312c9a'
-    readonly property int activeWaveformType: Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Simple || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Filtered || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.HSV || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.RGB || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Stacked ? Mixxx.Config.waveformType : Mixxx.WaveformDisplay.Type.RGB
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.35: the shape (-1 = Mixxx; 0 Default, 1 Suave, 2 Contorno,
+    // 3 Barras) and the colors (0 Cutlab RGB, 1 deck, 2 grays) of the waves,
+    // and the lanes of the stems (0 = Mixxx, 1 to 4 like djay Neural Mix)
+    property int cutlabStyle: -1
+    property int cutlabColor: 0
+    property int stemLanes: 0
+    property real stemGain: 1
+    property color deckColor: "#7f71f6"
+    // [AI-generated text, Claude (Anthropic) — end]
+    readonly property int activeWaveformType: root.cutlabStyle >= 0 ? Mixxx.WaveformDisplay.Type.RGB : Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Simple || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Filtered || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.HSV || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.RGB || Mixxx.Config.waveformType === Mixxx.WaveformDisplay.Type.Stacked ? Mixxx.Config.waveformType : Mixxx.WaveformDisplay.Type.RGB
     // Renderer factories are created once by QmlWaveformDisplay. Keep track
     // of the type that was used for the scene-graph stack so a change from
     // the legacy preferences dialog can recreate that stack explicitly.
@@ -151,6 +161,8 @@ Item {
         }
         Mixxx.WaveformRendererRGB {
             axesColor: root.axesColor
+            cutlabStyle: root.cutlabStyle
+            cutlabColor: root.cutlabColor
             enabled: root.activeWaveformType === Mixxx.WaveformDisplay.Type.RGB
             gainAll: Mixxx.Config.waveformVisualGainAll
             gainHigh: Mixxx.Config.waveformVisualGainHigh
@@ -161,7 +173,11 @@ Item {
             midColor: root.midColor
         }
         Mixxx.WaveformRendererStem {
-            gainAll: root.splitStemTracks ? 2.0 : 1.0
+            cutlabLanes: root.stemLanes
+            cutlabStyle: Math.max(0, root.cutlabStyle)
+            cutlabColor: root.cutlabColor
+            deckColor: root.deckColor
+            gainAll: root.stemLanes > 0 ? root.stemGain : (root.splitStemTracks ? 2.0 : 1.0)
             opacity: Mixxx.Config.waveformStemOpacity
             outlineOpacity: Mixxx.Config.waveformStemOutlineOpacity
             reorderOnChange: Mixxx.Config.waveformStemReorderOnChange

@@ -2,6 +2,8 @@
 
 #include <vector>
 
+#include <QColor>
+
 #include "rendergraph/geometrynode.h"
 #include "util/class.h"
 #include "waveform/renderers/allshader/waveformrenderersignalbase.h"
@@ -55,6 +57,20 @@ class allshader::WaveformRendererStem final
         m_opacity = value;
         markDirtyGeometry();
     }
+    // Cutlab 1.33.35: 1 to 4 lanes like djay Neural Mix (0 = the stems of
+    // Mixxx), the shape and colors of Ajustes > Formas de onda
+    void setCutlabLanes(int value) {
+        m_cutlabLanes = value;
+    }
+    void setCutlabStyle(int value) {
+        m_cutlabStyle = value;
+    }
+    void setCutlabColor(int value) {
+        m_cutlabColor = value;
+    }
+    void setDeckColor(const QColor& value) {
+        m_deckColor = value;
+    }
 
   private:
     bool m_isSlipRenderer;
@@ -69,7 +85,13 @@ class allshader::WaveformRendererStem final
 
     QVarLengthArray<int, mixxx::kMaxSupportedStems> m_stackOrder;
 
+    int m_cutlabLanes{0};
+    int m_cutlabStyle{0};
+    int m_cutlabColor{0};
+    QColor m_deckColor{QColor(0x7f, 0x71, 0xf6)};
+
     bool preprocessInner();
+    bool preprocessCutlab();
 
     DISALLOW_COPY_AND_ASSIGN(WaveformRendererStem);
 };

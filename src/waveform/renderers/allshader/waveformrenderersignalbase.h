@@ -36,9 +36,22 @@ class allshader::WaveformRendererSignalBase : public ::WaveformRendererSignalBas
     void setIgnoreStem(bool value) {
         m_ignoreStem = value;
     }
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.35: the shape of the wave (-1 = the one of Mixxx, 0 Default,
+    // 1 Suave, 2 Contorno, 3 Barras) and its colors (0 Cutlab RGB, 1 the
+    // scale of the deck, 2 grays), from Ajustes > Formas de onda.
+    // [AI-generated text, Claude (Anthropic) — end]
+    void setCutlabStyle(int value) {
+        m_cutlabStyle = value;
+    }
+    void setCutlabColor(int value) {
+        m_cutlabColor = value;
+    }
 
   protected:
     bool m_ignoreStem;
+    int m_cutlabStyle{-1};
+    int m_cutlabColor{0};
 
     DISALLOW_COPY_AND_ASSIGN(WaveformRendererSignalBase);
 };

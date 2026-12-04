@@ -114,6 +114,8 @@ class QmlWaveformRendererSignal
         : public QmlWaveformRendererFactory {
     Q_OBJECT
     Q_PROPERTY(bool ignoreStem MEMBER m_ignoreStem NOTIFY ignoreStemChanged)
+    Q_PROPERTY(int cutlabStyle MEMBER m_cutlabStyle NOTIFY cutlabStyleChanged)
+    Q_PROPERTY(int cutlabColor MEMBER m_cutlabColor NOTIFY cutlabColorChanged)
     Q_PROPERTY(QColor axesColor MEMBER m_axesColor NOTIFY axesColorChanged REQUIRED)
     Q_PROPERTY(QColor lowColor MEMBER m_lowColor NOTIFY lowColorChanged REQUIRED)
     Q_PROPERTY(QColor midColor MEMBER m_midColor NOTIFY midColorChanged REQUIRED)
@@ -187,8 +189,12 @@ class QmlWaveformRendererSignal
     void gainMidChanged(double);
     void gainHighChanged(double);
     void ignoreStemChanged(bool);
+    void cutlabStyleChanged(int);
+    void cutlabColorChanged(int);
 
   protected:
+    int m_cutlabStyle{-1};
+    int m_cutlabColor{0};
     QColor m_axesColor;
     QColor m_lowColor;
     QColor m_midColor;
@@ -645,6 +651,12 @@ class QmlWaveformRendererStem
     Q_PROPERTY(bool reorderOnChange MEMBER m_reorderOnChange NOTIFY
                     reorderOnChangeChanged)
     Q_PROPERTY(bool splitStemTracks MEMBER m_splitStemTracks NOTIFY splitStemTracksChanged)
+    // Cutlab 1.33.35: lanes like djay Neural Mix (0 = the stems of Mixxx,
+    // 1 to 4 lanes), the shape and colors of the wave and the deck color
+    Q_PROPERTY(int cutlabLanes MEMBER m_cutlabLanes NOTIFY cutlabLanesChanged)
+    Q_PROPERTY(int cutlabStyle MEMBER m_cutlabStyle NOTIFY cutlabStyleChanged)
+    Q_PROPERTY(int cutlabColor MEMBER m_cutlabColor NOTIFY cutlabColorChanged)
+    Q_PROPERTY(QColor deckColor MEMBER m_deckColor NOTIFY deckColorChanged)
     QML_NAMED_ELEMENT(WaveformRendererStem)
 
   public:
@@ -674,8 +686,16 @@ class QmlWaveformRendererStem
     void outlineOpacityChanged(double);
     void reorderOnChangeChanged(bool);
     void splitStemTracksChanged(bool);
+    void cutlabLanesChanged(int);
+    void cutlabStyleChanged(int);
+    void cutlabColorChanged(int);
+    void deckColorChanged(const QColor&);
 
   private:
+    int m_cutlabLanes{0};
+    int m_cutlabStyle{0};
+    int m_cutlabColor{0};
+    QColor m_deckColor{QColor(0x7f, 0x71, 0xf6)};
     double gainAll() const {
         return m_gainAll;
     }
