@@ -123,7 +123,9 @@ Item {
                     // The color of an instant, like the RGB renderer of Cutlab
                     function sliceColor(b) {
                         const l = b[0] * b[0] * 1.8, m = b[1] * b[1], h = b[2] * b[2] * 1.6, t = l + m + h || 1;
-                        const lc = canvas.set.low, mc = canvas.set.mid, hc = canvas.set.high;
+                        // 1.33.41: the set has strings ("#ff3c28"), not colors; without Qt.color .r was
+                        // undefined and the preview came out black in Default, Contorno and Barras
+                        const lc = Qt.color(String(canvas.set.low)), mc = Qt.color(String(canvas.set.mid)), hc = Qt.color(String(canvas.set.high));
                         let r = (l * lc.r + m * mc.r + h * hc.r) / t;
                         let g = (l * lc.g + m * mc.g + h * hc.g) / t;
                         let bl = (l * lc.b + m * mc.b + h * hc.b) / t;

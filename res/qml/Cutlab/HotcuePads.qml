@@ -241,7 +241,9 @@ Item {
                 // and name
                 property bool fresh: false
                 property bool held: false
+                property bool wasEmpty: false
                 onPressedDown: {
+                    pad.wasEmpty = !isSet;
                     if (pad.erase) {
                         if (isSet) {
                             clearControl.value = 1;
@@ -275,8 +277,12 @@ Item {
                     if (pad.erase) {
                         return;
                     }
-                    activate.value = 0;
-                    if (!isSet) {
+                    // 1.33.41 (Lui): a set cue keeps playing while held (the
+                    // preview of a stopped deck, like a sampler); the hold
+                    // used to let go of it after ~0.5 s, about a beat. Only
+                    // a pad that was empty fills the others (AI-generated, Claude)
+                    if (pad.wasEmpty) {
+                        activate.value = 0;
                         root.autoCues();
                     }
                 }
