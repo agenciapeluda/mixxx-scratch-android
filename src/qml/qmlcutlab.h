@@ -214,6 +214,16 @@ class QmlCutlab : public QObject {
     /// empty when it isn't a key
     Q_INVOKABLE QString camelot(const QString& keyText) const;
 
+    // [AI-generated text, Claude (Anthropic) — start]
+    /// Cutlab 1.33.45: the player notification (lock screen and shade)
+    /// shows the track on `group` (the one that sounds, chosen in QML):
+    /// cover, title, artist, deck, BPM, position, play/pause and, with
+    /// `canNext`, "mix now" to the next track of the Auto DJ queue.
+    Q_INVOKABLE void showNowPlaying(const QString& group, bool canNext);
+    /// Hides it (nothing loaded or playing)
+    Q_INVOKABLE void hideNowPlaying();
+    // [AI-generated text, Claude (Anthropic) — end]
+
     /// Where the first beat of the grid of the track on `group` is, in
     /// seconds, -1 without a grid: the beat lights count the bar from it
     Q_INVOKABLE double firstBeat(const QString& group) const;
@@ -288,6 +298,11 @@ class QmlCutlab : public QObject {
 
   private:
     QNetworkAccessManager* m_pNetwork = nullptr;
+    // Cutlab 1.33.45: the player notification (AI-generated, Claude)
+    QString m_nowPlayingGroup;
+    QString m_nowPlayingLocation;
+    QByteArray m_nowPlayingCover;
+    bool m_nowPlayingShown = false;
     struct LyricsJob {
         QString location;
         QString artist;

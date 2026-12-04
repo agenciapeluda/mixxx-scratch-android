@@ -198,6 +198,11 @@ Rectangle {
     CutlabBridge {
         host: root
     }
+
+    // 1.33.45: the player notification with the track that sounds
+    // (AI-generated, Claude)
+    NowPlaying {
+    }
     // [AI-generated text, Claude (Anthropic) — end]
     // A music record on the turntable: EN VIVO (passthrough) and Capturar
     LiveCapture {

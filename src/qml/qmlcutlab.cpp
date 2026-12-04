@@ -2,7 +2,9 @@
 
 #include "qml/asyncimageprovider.h"
 
+#include <QBuffer>
 #include <QDateTime>
+#include <QImage>
 #include <QElapsedTimer>
 #include <QPointer>
 #include <QSGRendererInterface>
@@ -13,6 +15,7 @@
 #include <QtConcurrentRun>
 #include <atomic>
 #ifdef Q_OS_ANDROID
+#include <QJniEnvironment>
 #include <QJniObject>
 #endif
 #include <QDir>
@@ -74,6 +77,7 @@
 #include "track/beats.h"
 #include "track/keyutils.h"
 #include "track/track.h"
+#include "library/coverart.h"
 #include "util/db/dbconnectionpooled.h"
 #include "waveform/waveform.h"
 
@@ -301,6 +305,18 @@ QmlCutlab::QmlCutlab(QObject* pParent)
         }
     });
 #ifdef Q_OS_ANDROID
+    // Cutlab 1.33.45: the buttons of the player notification act on the
+    // deck it shows (AI-generated, Claude)
+    mixxx::android::setNowPlayingCommand([this](int command) {
+        if (command == 1 && !m_nowPlayingGroup.isEmpty()) {
+            const ConfigKey play(m_nowPlayingGroup, QStringLiteral("play"));
+            ControlObject::set(play, ControlObject::get(play) > 0 ? 0.0 : 1.0);
+        } else if (command == 2) {
+            ControlObject::set(ConfigKey(QStringLiteral("[AutoDJ]"),
+                                       QStringLiteral("fade_now")),
+                    1.0);
+        }
+    });
     // Cutlab 1.32.0: the show mode as it was left; off, Do Not Disturb
     // back as it was if a crash left it changed
     QTimer::singleShot(0, this, [this]() {
@@ -2225,6 +2241,108 @@ QString QmlCutlab::deckKey(const QString& group) const {
     }
     return KeyUtils::keyToString(key, KeyUtils::KeyNotation::Lancelot);
 }
+
+// [AI-generated text, Claude (Anthropic) — start]
+void QmlCutlab::showNowPlaying(const QString& group, bool canNext) {
+#ifdef Q_OS_ANDROID
+    const TrackPointer pTrack = PlayerInfo::instance().getTrackInfo(group);
+    if (!pTrack) {
+        hideNowPlaying();
+        return;
+    }
+    m_nowPlayingGroup = group;
+    const QString location = pTrack->getLocation();
+    bool newCover = false;
+    if (location != m_nowPlayingLocation) {
+        m_nowPlayingLocation = location;
+        m_nowPlayingCover.clear();
+        newCover = true;
+        // The cover, small, as PNG for Android (an empty array: none)
+        const auto loaded = CoverInfo(pTrack->getCoverInfo(), location).loadImage(pTrack);
+        if (loaded.result == CoverInfo::LoadedImage::Result::Ok && !loaded.image.isNull()) {
+            const QImage image = loaded.image.scaled(
+                    256, 256, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+            QBuffer buffer(&m_nowPlayingCover);
+            buffer.open(QIODevice::WriteOnly);
+            image.save(&buffer, "PNG");
+        }
+    }
+    auto value = [&group](const char* key) {
+        return ControlObject::get(ConfigKey(group, QString::fromLatin1(key)));
+    };
+    const bool playing = value("play") > 0;
+    const double duration = pTrack->getDuration();
+    const double position = std::clamp(value("playposition"), 0.0, 1.0) * duration;
+    const double rate = value("rate_ratio");
+    const double bpm = value("bpm");
+    const QString deck = group == QStringLiteral("[Channel1]")
+            ? QStringLiteral("A")
+            : (group == QStringLiteral("[Channel2]") ? QStringLiteral("B")
+                                                    : group.mid(8, 1));
+    const QString detail = bpm > 0
+            ? QStringLiteral("Deck %1 · %2 BPM").arg(deck, QString::number(bpm, 'f', 1))
+            : QStringLiteral("Deck %1").arg(deck);
+    QString title = pTrack->getTitle();
+    if (title.isEmpty()) {
+        title = QFileInfo(location).completeBaseName();
+    }
+    if (!m_nowPlayingShown) {
+        // Android 13+ asks once for the permission to show it
+        QNativeInterface::QAndroidApplication::runOnAndroidMainThread([]() {
+            QJniObject::callStaticMethod<void>("org/mixxx/StemsService",
+                    "requestNotificationPermission",
+                    "(Landroid/content/Context;)V",
+                    QNativeInterface::QAndroidApplication::context().object());
+        });
+    }
+    QJniEnvironment env;
+    jbyteArray cover = nullptr;
+    if (newCover) {
+        cover = env->NewByteArray(static_cast<jsize>(m_nowPlayingCover.size()));
+        env->SetByteArrayRegion(cover,
+                0,
+                static_cast<jsize>(m_nowPlayingCover.size()),
+                reinterpret_cast<const jbyte*>(m_nowPlayingCover.constData()));
+    }
+    QJniObject::callStaticMethod<void>("org/mixxx/NowPlayingService",
+            "update",
+            "(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;"
+            "Ljava/lang/String;[BZZJJF)V",
+            QNativeInterface::QAndroidApplication::context().object(),
+            QJniObject::fromString(title).object<jstring>(),
+            QJniObject::fromString(pTrack->getArtist()).object<jstring>(),
+            QJniObject::fromString(detail).object<jstring>(),
+            cover,
+            static_cast<jboolean>(playing),
+            static_cast<jboolean>(canNext),
+            static_cast<jlong>(position * 1000),
+            static_cast<jlong>(duration * 1000),
+            static_cast<jfloat>(rate > 0 ? rate : 1.0));
+    if (cover) {
+        env->DeleteLocalRef(cover);
+    }
+    m_nowPlayingShown = true;
+#else
+    Q_UNUSED(group);
+    Q_UNUSED(canNext);
+#endif
+}
+
+void QmlCutlab::hideNowPlaying() {
+#ifdef Q_OS_ANDROID
+    m_nowPlayingGroup.clear();
+    m_nowPlayingLocation.clear();
+    if (!m_nowPlayingShown) {
+        return;
+    }
+    m_nowPlayingShown = false;
+    QJniObject::callStaticMethod<void>("org/mixxx/NowPlayingService",
+            "stop",
+            "(Landroid/content/Context;)V",
+            QNativeInterface::QAndroidApplication::context().object());
+#endif
+}
+// [AI-generated text, Claude (Anthropic) — end]
 
 QString QmlCutlab::camelot(const QString& keyText) const {
     if (keyText.trimmed().isEmpty()) {

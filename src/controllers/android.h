@@ -28,6 +28,13 @@ bool takeDeviceRemoved();
 /// What has to be saved before the process ends, called on the main thread
 /// when the activity closes (see MainActivity.onDestroy()). Empty to unset.
 void setSaveBeforeExit(std::function<void()> save);
+// [AI-generated text, Claude (Anthropic) — start]
+/// Cutlab 1.33.45: what the buttons of the player notification
+/// (org.mixxx.NowPlayingService) do, 1 play/pause, 2 next. Called on the
+/// main thread.
+void setNowPlayingCommand(std::function<void(int)> command);
+void nowPlayingCommand(int command);
+// [AI-generated text, Claude (Anthropic) — end]
 /// Cutlab 1.32.0: saves what saveBeforeExit() saves, from the main thread,
 /// and restarts the app cleanly (org.mixxx.Restarter)
 void restartApp();

@@ -200,6 +200,34 @@ std::function<void()> s_saveBeforeExit;
 constexpr int kSaveBeforeExitTimeoutMillis = 4000;
 } // namespace
 
+// [AI-generated text, Claude (Anthropic) — start]
+std::mutex s_nowPlayingLock;
+std::function<void(int)> s_nowPlayingCommand;
+void setNowPlayingCommand(std::function<void(int)> command) {
+    std::lock_guard lock(s_nowPlayingLock);
+    s_nowPlayingCommand = std::move(command);
+}
+void nowPlayingCommand(int command) {
+    auto* pApp = QCoreApplication::instance();
+    if (!pApp) {
+        return;
+    }
+    QMetaObject::invokeMethod(
+            pApp,
+            [command]() {
+                std::function<void(int)> run;
+                {
+                    std::lock_guard lock(s_nowPlayingLock);
+                    run = s_nowPlayingCommand;
+                }
+                if (run) {
+                    run(command);
+                }
+            },
+            Qt::QueuedConnection);
+}
+// [AI-generated text, Claude (Anthropic) — end]
+
 void setSaveBeforeExit(std::function<void()> save) {
     std::lock_guard lock(s_saveBeforeExitLock);
     s_saveBeforeExit = std::move(save);
@@ -251,6 +279,7 @@ void restartApp() {
 Q_DECLARE_JNI_CLASS(UsbPermissionClass, "org/mixxx/UsbPermission")
 Q_DECLARE_JNI_CLASS(MidiHelperClass, "org/mixxx/MidiHelper")
 Q_DECLARE_JNI_CLASS(MainActivityClass, "org/mixxx/MainActivity")
+Q_DECLARE_JNI_CLASS(NowPlayingServiceClass, "org/mixxx/NowPlayingService")
 
 void usbDeviceAccessResult(JNIEnv*, jclass, jobject device, jboolean granted) {
     mixxx::android::usbDeviceAccessResult(device, granted);
@@ -272,6 +301,12 @@ void saveBeforeExit(JNIEnv*, jclass) {
 }
 Q_DECLARE_JNI_NATIVE_METHOD(saveBeforeExit)
 
+// Cutlab 1.33.45: the buttons of the player notification (AI-generated, Claude)
+void nowPlayingCommand(JNIEnv*, jclass, jint command) {
+    mixxx::android::nowPlayingCommand(static_cast<int>(command));
+}
+Q_DECLARE_JNI_NATIVE_METHOD(nowPlayingCommand)
+
 JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM*, void*) {
     QJniEnvironment env;
     env.registerNativeMethods<QtJniTypes::UsbPermissionClass>({
@@ -283,6 +318,9 @@ JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM*, void*) {
     });
     env.registerNativeMethods<QtJniTypes::MainActivityClass>({
             Q_JNI_NATIVE_METHOD(saveBeforeExit),
+    });
+    env.registerNativeMethods<QtJniTypes::NowPlayingServiceClass>({
+            Q_JNI_NATIVE_METHOD(nowPlayingCommand),
     });
     return JNI_VERSION_1_6;
 }
