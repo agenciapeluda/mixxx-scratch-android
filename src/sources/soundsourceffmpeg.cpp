@@ -661,9 +661,20 @@ SoundSource::OpenResult SoundSourceFFmpeg::tryOpen(
             pDecoder->id == AV_CODEC_ID_AAC_LATM) {
         if (std::strcmp(pDecoder->name, "libfdk_aac") == 0) {
             if (!isAvcodecPatchedForPr24528()) {
-                qWarning()
-                        << "Using libfdk_aac without FFmpeg fix #24528. This "
-                           "may cause crackling and timing offsets after seek.";
+                // [AI-generated text, Claude (Anthropic) — start]
+                // Cutlab 1.33.32: FFmpeg's own AAC decoder seeks cleanly;
+                // libfdk_aac without the fix crackled after every seek, x4
+                // on stems (Lui's log, S23). Only if it is in the build.
+                const AVCodec* pNative = avcodec_find_decoder_by_name("aac");
+                if (pNative && pNative->id == pDecoder->id) {
+                    kLogger.info() << "Using FFmpeg's aac decoder instead of libfdk_aac";
+                    pDecoder = const_cast<decltype(pDecoder)>(pNative);
+                } else {
+                    // [AI-generated text, Claude (Anthropic) — end]
+                    qWarning()
+                            << "Using libfdk_aac without FFmpeg fix #24528. This "
+                               "may cause crackling and timing offsets after seek.";
+                }
             }
         }
     }

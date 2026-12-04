@@ -287,8 +287,10 @@ ApplicationWindow {
                         splash.progress = Math.min(0.35, splash.progress + 0.045);
                     } else if (splash.progress < 0.75) {
                         splash.progress = Math.min(0.75, splash.progress + 0.025);
-                    } else if (splash.progress < 0.94) {
-                        splash.progress = Math.min(0.94, splash.progress + 0.012);
+                    } else {
+                        // 1.33.32: closes in on 98 % and never stops, it used
+                        // to sit still at 94 % for the real load (AI-generated, Claude)
+                        splash.progress += (0.98 - splash.progress) * 0.025;
                     }
                 } else if (splash.introDone) {
                     splash.progress = 1.0;

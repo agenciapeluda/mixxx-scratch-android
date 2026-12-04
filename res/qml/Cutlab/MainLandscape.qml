@@ -185,8 +185,9 @@ Rectangle {
         readonly property real wavesInner: wavesBehind ? pitchWidth + root.gap : deckBlock
         // [AI-generated text, Claude (Anthropic) — end]
         // Where the waveforms go, between what is on each side
-        readonly property real wavesLeft: root.tools1 && !root.portrait ? halfWidth + root.gap : wavesInner
-        readonly property real wavesRight: root.tools2 && !root.portrait ? halfWidth + root.gap : wavesInner
+        // 1.33.32: the free side's dial slides out, so its waves go to the strip (AI-generated, Claude)
+        readonly property real wavesLeft: root.tools1 && !root.portrait ? halfWidth + root.gap : (root.tools2 && root.grid && !root.portrait && !root.extended ? pitchWidth + root.gap : wavesInner)
+        readonly property real wavesRight: root.tools2 && !root.portrait ? halfWidth + root.gap : (root.tools1 && root.grid && !root.portrait && !root.extended ? pitchWidth + root.gap : wavesInner)
         readonly property real wavesHeight: stageHeight
 
         // ----- The stage: each deck -----
@@ -199,6 +200,20 @@ Rectangle {
                 required property string modelData
                 required property int index
                 readonly property bool mirrored: index === 1
+                // [AI-generated text, Claude (Anthropic) — start]
+                // 1.33.32 (Lui): with the side panel of the other deck open
+                // the dial (and its blur) slides out to its edge, so the
+                // waves and the needle are free; it slides back on close
+                readonly property bool slideAway: root.grid && !root.portrait && !root.extended && (mirrored ? root.tools1 && !root.tools2 : root.tools2 && !root.tools1)
+                property real slide: slideAway ? 1 : 0
+                Behavior on slide {
+                    NumberAnimation {
+                        duration: 260
+                        easing.type: Easing.InOutCubic
+                    }
+                }
+                readonly property real slideX: (mirrored ? 1 : -1) * slide * (area.dialPad + area.dialSize + root.gu(40))
+                // [AI-generated text, Claude (Anthropic) — end]
 
                 x: mirrored ? area.width - width : 0
                 width: area.deckBlock
@@ -248,7 +263,11 @@ Rectangle {
 
                     readonly property real fade: root.gu(24)
 
-                    visible: area.wavesBehind && deckStage.visible
+                    visible: area.wavesBehind && deckStage.visible && deckStage.slide < 1
+                    opacity: 1 - deckStage.slide
+                    transform: Translate {
+                        x: deckStage.slideX
+                    }
                     x: deckStage.mirrored ? deckStage.width - area.pitchWidth - root.gap - width : area.pitchWidth + root.gap
                     width: area.dialPad + area.dialSize + fade
                     height: parent.height
@@ -273,11 +292,7 @@ Rectangle {
                         radius: 40
                         transparentBorder: false
                     }
-                    Rectangle {
-                        anchors.fill: parent
-                        color: "#000000"
-                        opacity: 0.5
-                    }
+                    // 1.33.32 (Lui): only blur, no black layer on top (AI-generated, Claude)
                 }
                 Rectangle {
                     id: blurMask
@@ -304,6 +319,11 @@ Rectangle {
                     width: area.dialSize
                     height: root.grid ? area.dialSize : parent.height
                     active: area.dialSize > 0 && deckStage.visible
+                    visible: deckStage.slide < 1
+                    opacity: 1 - deckStage.slide
+                    transform: Translate {
+                        x: deckStage.slideX
+                    }
                     sourceComponent: root.turntables ? platterComponent : dialComponent
 
                     Component {

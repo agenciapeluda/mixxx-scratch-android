@@ -1033,45 +1033,97 @@ Item {
         onLoadSelectedTrack: (group, play) => settingsPopup.close()
         onLoadSelectedTrackIntoNextAvailableDeck: play => settingsPopup.close()
     }
-    Skin.Settings {
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.32: Ajustes is built after the main screen (it was built
+    // at startup with every page, the streaming one going online: most of
+    // the wait at 95 % of the splash). settingsPopup is a stand-in with
+    // what the rest of the window uses; the popup is created in the
+    // background 3 s after startup, or right away when opened first.
+    QtObject {
         id: settingsPopup
 
-        // [AI-generated text, Claude (Anthropic) — start]
-        // Cutlab 1.33.11: Diagnóstico is switched in Ajustes › Acerca de;
-        // the main screen picks it up when the settings close
-        onClosed: {
-            if (cutlabView.item) {
-                cutlabView.item.showDiagnostics = Mixxx.Application.configValue("[Cutlab]", "diagnostics", "0") === "1";
+        readonly property bool opened: settingsLoader.item ? settingsLoader.item.opened : false
+        property int activeCategoryIndex: -1
+        onActiveCategoryIndexChanged: {
+            if (settingsLoader.item && activeCategoryIndex >= 0) {
+                settingsLoader.item.activeCategoryIndex = activeCategoryIndex;
             }
         }
-        // [AI-generated text, Claude (Anthropic) — end]
-
-        height: root.applicationWindow.isMobile ? parent.height : Math.min(840, parent.height)
-        modal: true
-        width: root.applicationWindow.isMobile ? parent.width : Math.min(1400, parent.width)
-        x: root.applicationWindow.isMobile ? 0 : Math.round((parent.width - width) / 2)
-        y: root.applicationWindow.isMobile ? 0 : Math.round((parent.height - height) / 2)
-
-        Overlay.modal: Rectangle {
-            id: overlayModal
-
-            readonly property bool hasHardwareAcceleration: Mixxx.Config.useAcceleration
-            property real radius: 12
-
-            anchors.fill: parent
-            color: Qt.alpha('#00080808', hasHardwareAcceleration ? 1.0 : 0.6)
-
-            Repeater {
-                model: hasHardwareAcceleration ? 1 : 0
-
-                GaussianBlur {
-                    anchors.fill: overlayModal
-                    deviation: 4
-                    radius: Math.max(0, overlayModal.radius)
-                    samples: 16
-                    source: content
-                }
+        function ensure() {
+            settingsLoader.asynchronous = false;
+            settingsLoader.active = true;
+            return settingsLoader.item;
+        }
+        function open() {
+            const popup = ensure();
+            if (popup) {
+                popup.open();
             }
+        }
+        function close() {
+            if (settingsLoader.item) {
+                settingsLoader.item.close();
+            }
+        }
+    }
+    Timer {
+        interval: 3000
+        running: true
+        onTriggered: settingsLoader.active = true
+    }
+    Loader {
+        id: settingsLoader
+
+        active: false
+        asynchronous: true
+        onLoaded: {
+            if (settingsPopup.activeCategoryIndex >= 0) {
+                item.activeCategoryIndex = settingsPopup.activeCategoryIndex;
+            }
+        }
+        sourceComponent: Component {
+            Skin.Settings {
+                parent: root
+                // (AI-generated, Claude: created on demand, see above)
+                id: settingsPopupItem
+
+                // [AI-generated text, Claude (Anthropic) — start]
+                // Cutlab 1.33.11: Diagnóstico is switched in Ajustes › Acerca de;
+                // the main screen picks it up when the settings close
+                onClosed: {
+                    if (cutlabView.item) {
+                        cutlabView.item.showDiagnostics = Mixxx.Application.configValue("[Cutlab]", "diagnostics", "0") === "1";
+                    }
+                }
+                // [AI-generated text, Claude (Anthropic) — end]
+
+                height: root.applicationWindow.isMobile ? parent.height : Math.min(840, parent.height)
+                modal: true
+                width: root.applicationWindow.isMobile ? parent.width : Math.min(1400, parent.width)
+                x: root.applicationWindow.isMobile ? 0 : Math.round((parent.width - width) / 2)
+                y: root.applicationWindow.isMobile ? 0 : Math.round((parent.height - height) / 2)
+
+                Overlay.modal: Rectangle {
+                    id: overlayModal
+
+                    readonly property bool hasHardwareAcceleration: Mixxx.Config.useAcceleration
+                    property real radius: 12
+
+                    anchors.fill: parent
+                    color: Qt.alpha('#00080808', hasHardwareAcceleration ? 1.0 : 0.6)
+
+                    Repeater {
+                        model: hasHardwareAcceleration ? 1 : 0
+
+                        GaussianBlur {
+                            anchors.fill: overlayModal
+                            deviation: 4
+                            radius: Math.max(0, overlayModal.radius)
+                            samples: 16
+                            source: content
+                        }
+                    }
+                }
         }
     }
 

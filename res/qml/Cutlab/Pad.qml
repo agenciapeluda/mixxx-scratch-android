@@ -9,6 +9,8 @@ Rectangle {
     property string detail: ""
     // 1.33.27: a second line centered under the name (the time of a hot cue) (AI-generated, Claude)
     property string sub: ""
+    // 1.33.32 (Lui): name and time in black (the orange hot cues) (AI-generated, Claude)
+    property bool darkText: false
     property string tag: ""
     property color padColor: "transparent"
     property bool active: false
@@ -71,14 +73,18 @@ Rectangle {
     // 1.33.29 (Lui): name and time as one block centered in the space
     // above the color bar (the bar takes the bottom 10), 2 apart; the time
     // used to sit on the bar (AI-generated, Claude)
-    readonly property real blockTop: (root.height - 10 - nameText.contentHeight - 2 - subText.implicitHeight) / 2
+    // 1.33.32: tight block like the prototype (line-height 1, 3 apart,
+    // time 10 px), it overflowed the 44 of the pad (AI-generated, Claude)
+    readonly property real blockTop: Math.max(2, (root.height - 10 - nameText.basePx - 3 - 10) / 2)
     Text {
         id: nameText
 
         anchors.centerIn: parent
-        anchors.verticalCenterOffset: root.sub !== "" ? root.blockTop + contentHeight / 2 - root.height / 2 : 0
+        anchors.verticalCenterOffset: root.sub !== "" ? root.blockTop + basePx / 2 - root.height / 2 : 0
+        lineHeightMode: root.sub !== "" ? Text.FixedHeight : Text.ProportionalHeight
+        lineHeight: root.sub !== "" ? basePx : 1.0
         width: parent.width - 12
-        color: root.active ? "#ffffff" : (root.dimmed ? Style.textDim : Style.text)
+        color: root.darkText ? "#111111" : (root.active ? "#ffffff" : (root.dimmed ? Style.textDim : Style.text))
         elide: Text.ElideRight
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
@@ -91,7 +97,7 @@ Rectangle {
         // 1.33.12: the 13-15 px of the pads of the prototype (shrinks to fit)
         // 1.33.31: the spacing from the base size, not font.pixelSize (reading
         // font inside font looped 285 times in Lui's log) (AI-generated, Claude)
-        readonly property int basePx: root.fontPx > 0 ? root.fontPx : (root.large ? 15 : (root.text.length > 7 ? 11 : 14))
+        readonly property real basePx: root.fontPx > 0 ? root.fontPx : (root.large ? 15 : (root.text.length > 7 ? 11 : 14))
         font.pixelSize: basePx
         font.letterSpacing: basePx * 0.02
         font.capitalization: Font.AllUppercase
@@ -113,11 +119,15 @@ Rectangle {
         id: subText
 
         anchors.horizontalCenter: parent.horizontalCenter
-        y: root.blockTop + nameText.contentHeight + 2
-        color: Qt.rgba(1, 1, 1, 0.8)
+        y: root.blockTop + nameText.basePx + 3
+        height: 10
+        lineHeightMode: Text.FixedHeight
+        lineHeight: 10
+        verticalAlignment: Text.AlignVCenter
+        color: root.darkText ? Qt.rgba(0.067, 0.067, 0.067, 0.85) : Qt.rgba(1, 1, 1, 0.8)
         font.family: Style.mono
-        font.weight: Font.DemiBold
-        font.pixelSize: 11
+        font.weight: Font.Bold
+        font.pixelSize: 10
         text: root.sub
         visible: text !== ""
     }
