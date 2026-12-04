@@ -45,7 +45,15 @@ Rectangle {
     // library that opens over everything.
     // 1.33.30 (Lui): from 560 high, so 8" tablets like the Galaxy Tab A9
     // (about 1005 x 600 dp) get it too (AI-generated, Claude)
-    readonly property bool tablet: !root.portrait && root.height >= 560 && root.width >= 900 &&
+    // 1.33.41 (Lui, A9): the A9 runs full screen at 1340 x 800 px, which at
+    // Samsung's usual density (1.5) is about 893 x 533 dp: under both 900 and
+    // 560, so it got the phone layout blown up (huge dials, thin vertical
+    // wave). The height tells them apart: phones sideways stay under ~480
+    // (the S23 Ultra is 412), so from 500 high and 800 wide (AI-generated, Claude)
+    // 1.33.41: if the keyboard ever shrinks the window, it still counts the
+    // height it had, so typing a search doesn't drop the tablet layout (AI-generated, Claude)
+    readonly property bool tablet: !root.portrait && root.width >= 800 &&
+            (root.height >= 500 || (Qt.inputMethod.visible && root.height + Qt.inputMethod.keyboardRectangle.height >= 500)) &&
             Mixxx.Application.configValue("[Cutlab]", "tablet_layout", "1") !== "0"
     readonly property real tabletLibraryHeight: Math.round(root.height * 0.38)
     onTabletChanged: {
@@ -1255,9 +1263,13 @@ Rectangle {
         anchors.right: root.tablet ? parent.right : undefined
         anchors.bottom: root.tablet ? parent.bottom : undefined
         // 1.33.30: right under the decks, all the rest of the height (AI-generated, Claude)
-        height: root.tablet ? root.height - mainLandscape.height : parent.height
+        // 1.33.41 (Lui): typing a search on the tablet the keyboard would
+        // cover the docked library, search box included; while typing it
+        // takes the whole screen (search on top, results above the keyboard,
+        // like the phone) and goes back under the decks after (AI-generated, Claude)
+        height: root.tablet ? (library.typing ? root.height : root.height - mainLandscape.height) : parent.height
         visible: false
-        z: root.tablet ? 1 : 10
+        z: root.tablet && !library.typing ? 1 : 10
         onCloseRequested: {
             if (root.tablet) {
                 // Docked: it stays, loading a track doesn't close it
