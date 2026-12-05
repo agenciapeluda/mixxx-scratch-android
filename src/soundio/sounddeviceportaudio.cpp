@@ -186,6 +186,14 @@ SoundDeviceStatus SoundDevicePortAudio::open(bool isClkRefDevice, int syncBuffer
     qDebug() << "SoundDevicePortAudio::open()" << m_deviceId;
     PaError err;
 
+    // Cutlab 1.33.49 (AI-generated, Claude): opening over a stream that is
+    // still open lost it, playing next to the new one. Close it first.
+    if (m_pStream.load(std::memory_order_acquire)) {
+        qWarning() << "SoundDevicePortAudio::open: the previous stream was still open, closing it"
+                   << m_deviceId;
+        close();
+    }
+
     if (m_audioOutputs.empty() && m_audioInputs.empty()) {
         m_lastError = QStringLiteral(
                 "No inputs or outputs in SDPA::open() "

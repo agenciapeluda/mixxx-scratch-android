@@ -360,6 +360,22 @@ SoundDeviceStatus SoundManager::setupDevices() {
     // here some network device conditions can be separated, currently simply
     // add it to the list of other devices
     devices.push_back(m_pNetworkDevice);
+
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.49 (Lui, S23, changing the latency): setupDevices() ran a
+    // second time 0.3 s after the first one with the speaker still open, and
+    // that stream was never closed: two streams on the speaker, crackling,
+    // worse with every change. A device that is still open here is closed
+    // first, before its outputs are touched, so there is only ever one.
+    for (const auto& pDevice : devices) {
+        if (pDevice->isOpen()) {
+            qWarning() << "SoundManager::setupDevices: closing"
+                       << pDevice->getDisplayName()
+                       << "that was still open";
+            pDevice->close();
+        }
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
     for (const auto& pDevice : devices) {
         DeviceMode mode = {pDevice, false, false};
         pDevice->clearInputs();
