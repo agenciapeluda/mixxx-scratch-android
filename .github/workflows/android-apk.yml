@@ -200,6 +200,43 @@ jobs:
             "$LRELEASE" -silent "$ts" -qm "${ts%.ts}.qm"
           done
 
+      # [AI-generated text, Claude (Anthropic) — start]
+      # 1.33.48: the Gradle step of the APK got 429 from Maven Central two
+      # runs in a row. Gradle does not fall back to the next repository on a
+      # 429, so Google's mirror of Maven Central goes FIRST, the downloads
+      # are kept in the cache and Gradle retries longer.
+      - name: Cache Gradle downloads
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper
+          key: android-gradle-${{ hashFiles('packaging/android/**/*.gradle', 'packaging/android/**/*.properties') }}
+          restore-keys: |
+            android-gradle-
+
+      - name: Gradle mirror of Maven Central
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/cutlab-mirror.gradle <<'GRADLE'
+          def mirrorUrl = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          def mirrorFirst = { handler ->
+              def mirror = handler.maven { url mirrorUrl; name 'googleMavenCentralMirror' }
+              handler.remove(mirror)
+              handler.addFirst(mirror)
+          }
+          allprojects {
+              buildscript { mirrorFirst(repositories) }
+              mirrorFirst(repositories)
+          }
+          GRADLE
+          {
+            echo 'systemProp.org.gradle.internal.repository.max.retries=6'
+            echo 'systemProp.org.gradle.internal.repository.initial.backoff=4000'
+          } >> ~/.gradle/gradle.properties
+          cat ~/.gradle/init.d/cutlab-mirror.gradle ~/.gradle/gradle.properties
+      # [AI-generated text, Claude (Anthropic) — end]
+
       - name: Build APK
         id: build
         shell: bash
