@@ -1098,9 +1098,20 @@ Item {
     // 1.33.39: built 10 s in, not 3: building it takes ~1.3 s of the UI
     // thread (controller mappings, sound devices) and at 3 s it froze the
     // screen just after it appeared (Lui's log) (AI-generated, Claude)
+    // 1.33.48: counted from when the whole screen is ready (main.qml calls
+    // startDeferred), not from when this item is created. On a slow start
+    // the 10 s ran out with the screen still being built, and building
+    // Ajustes on top of it took the splash from ~7 s to 38 s (Lui's log of
+    // 5/12). Built 6 s after the screen shows up (AI-generated, Claude)
+    function startDeferred() {
+        if (!settingsLoader.active) {
+            settingsTimer.start();
+        }
+    }
     Timer {
-        interval: 10000
-        running: true
+        id: settingsTimer
+
+        interval: 6000
         onTriggered: settingsLoader.active = true
     }
     Loader {

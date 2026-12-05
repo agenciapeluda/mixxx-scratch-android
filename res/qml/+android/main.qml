@@ -163,6 +163,10 @@ ApplicationWindow {
             console.info("CUTLAB-T skin status", status);
             if (status === Loader.Ready) {
                 root.applySkinTheme(item.skinTheme);
+                // 1.33.48: what waits for the screen starts now (AI-generated, Claude)
+                if (typeof item.startDeferred === "function") {
+                    item.startDeferred();
+                }
             }
             if (status === Loader.Error) {
                 if (Mixxx.MobileApp.skin !== "Classic") {

@@ -47,6 +47,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QSemaphore>
 #include <QThread>
 #include <QJniObject>
@@ -225,10 +226,40 @@ QmlApplication::QmlApplication(
         // share sheets of other apps, and stayed after uninstalling.
         // [AI-generated text, Claude (Anthropic) — end]
         const QString qmlDir = mixxx::android::privateQmlDirectory();
-        // Files of other versions would still be loaded (e.g. +android file
-        // selector folders), so start from an empty folder
-        QDir(qmlDir).removeRecursively();
-        copyAssetDir(QStringLiteral("assets:/qml"), qmlDir);
+        // Cutlab 1.33.48 (AI-generated, Claude): copied only when the app
+        // was installed or updated. Copied on every start, the files got a
+        // new date each time and Qt threw away its compiled cache of the
+        // interface (~290 files), compiling it all again on every start.
+        // The stamp is the version and the date of the installed APK, and it
+        // is written once the copy is complete (a copy cut halfway is redone).
+        const QString apkPath =
+                QNativeInterface::QAndroidApplication::context()
+                        .callObjectMethod("getPackageCodePath", "()Ljava/lang/String;")
+                        .toString();
+        const QString stamp = VersionStore::version() + QLatin1Char(' ') +
+                VersionStore::gitVersion() + QLatin1Char(' ') +
+                QString::number(QFileInfo(apkPath).lastModified().toMSecsSinceEpoch());
+        const QString stampPath = qmlDir + QStringLiteral("/.cutlab-copy");
+        QString copied;
+        {
+            QFile stampFile(stampPath);
+            if (stampFile.open(QIODevice::ReadOnly)) {
+                copied = QString::fromUtf8(stampFile.readAll());
+            }
+        }
+        if (copied != stamp || !QFileInfo::exists(qmlDir + QStringLiteral("/main.qml"))) {
+            // Files of other versions would still be loaded (e.g. +android file
+            // selector folders), so start from an empty folder
+            QDir(qmlDir).removeRecursively();
+            copyAssetDir(QStringLiteral("assets:/qml"), qmlDir);
+            QFile stampFile(stampPath);
+            if (stampFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+                stampFile.write(stamp.toUtf8());
+            }
+            qInfo() << "CUTLAB-T interface copied for" << stamp;
+        } else {
+            qInfo() << "CUTLAB-T interface already copied, compiled cache kept";
+        }
         m_mainFilePath = qmlDir + QStringLiteral("/main.qml");
     }
 #endif

@@ -358,7 +358,10 @@ Item {
             anchors.fill: parent
             enabled: false
             visible: root.diameter > 100
-            property real at: root.progress
+            // 1.33.48: in 1/400 steps of the track, not on every frame: it
+            // painted the whole platter each time and the arm moves a hair
+            // (AI-generated, Claude)
+            property real at: Math.round(root.progress * 400) / 400
             onAtChanged: requestPaint()
             onWidthChanged: requestPaint()
             onPaint: {

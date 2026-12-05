@@ -126,6 +126,16 @@ Rectangle {
     // djay: an effect is heard as soon as it is on, from the screen or from
     // a controller
     Component.onCompleted: {
+        // 1.33.48 (Lui): the waves follow the screen (120 fps on the S23, 60
+        // on the Tab A9: the display draws them at most at its own rate).
+        // Once: the old default (60) goes to the new one, and a rate
+        // picked later in Ajustes stays (AI-generated, Claude)
+        if (Mixxx.Application.configValue("[Cutlab]", "fps_follow_screen", "") === "") {
+            if (Mixxx.Config.waveformFrameRate <= 60) {
+                Mixxx.Config.waveformFrameRate = 120;
+            }
+            Mixxx.Application.setConfigValue("[Cutlab]", "fps_follow_screen", "1");
+        }
         // Cutlab 1.32.0: in show mode the analysis waits from the start
         Mixxx.Cutlab.setAnalysisHeld(root.holdAnalysis);
         // From here on the layout turns only through rotationSettle

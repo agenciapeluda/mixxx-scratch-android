@@ -258,19 +258,36 @@ Rectangle {
         root.refreshSuggestions();
         root.missing = Mixxx.Cutlab.missingAnalysis();
         root.failedAnalysis = Mixxx.Cutlab.analysisFailed;
-        root.folderRows = Mixxx.Cutlab.musicFolders();
-        root.genreRows = Mixxx.Cutlab.genres();
-        root.volumes = Mixxx.Cutlab.storageVolumes();
         queueCount.count = Mixxx.Cutlab.queueCount();
         root.queueSeconds = Mixxx.Cutlab.queueSeconds();
         root.focusColumn = 1;
         if (root.pages.length === 0) {
             root.pickSource(root.sourceRows[0]);
-        } else {
+        } else if (root.page !== root.shownPage || !root.tracklist
+                || root.queryText() !== root.shownQuery) {
             // Bring back the tracks of the page on top
             root.activatePage(root.page);
         }
+        // 1.33.48: the lists of other sources (folders, genres, volumes)
+        // after the panel is on screen (AI-generated, Claude)
+        Qt.callLater(() => {
+            root.folderRows = Mixxx.Cutlab.musicFolders();
+            root.genreRows = Mixxx.Cutlab.genres();
+            root.volumes = Mixxx.Cutlab.storageVolumes();
+        });
     }
+    // [AI-generated text, Claude (Anthropic) — start]
+    // 1.33.48 (Lui): the library was built again every time it opened to
+    // load a track: the page was activated once more and its query ran
+    // three times (now, a frame later and 250 ms later), and each time the
+    // list was emptied and filled again (rows and covers redrawn). What
+    // is on screen is remembered; opening again on the same page with the
+    // same query leaves the list as it is (it still updates by itself when
+    // tracks change).
+    // [AI-generated text, Claude (Anthropic) — end]
+    property var shownPage: null
+    property string shownQuery: "\u0000"
+
     function close() {
         searchField.text = "";
         root.closeRequested();
@@ -625,9 +642,12 @@ Rectangle {
         if (!root.tracklist) {
             return;
         }
-        root.tracklist.search(root.queryText());
+        const query = root.queryText();
+        root.tracklist.search(query);
         root.tracklist.sortById(root.sortId, root.sortAscending);
         root.selectedRow = -1;
+        root.shownPage = root.page;
+        root.shownQuery = query;
     }
     function setSort(id, ascending) {
         root.sortId = id;

@@ -58,7 +58,11 @@ Popup {
         }
         return qsTr("Auto DJ no arrancó: revisá que el tema siguiente de la cola no sea el que está sonando.");
     }
-    property int styleChoice: parseInt(Mixxx.Application.configValue("[Cutlab]", "transition_style", "0")) || 0
+    // 1.33.48: "Corte" is gone, a 3 saved before shows as Variado (AI-generated, Claude)
+    property int styleChoice: {
+        const saved = parseInt(Mixxx.Application.configValue("[Cutlab]", "transition_style", "0")) || 0;
+        return saved === 1 || saved === 2 ? saved : 0;
+    }
     // 1.32.4: the folder Auto DJ plays, "" for the whole library
     property string folder: Mixxx.Application.configValue("[Cutlab]", "autodj_folder", "")
     readonly property string folderName: root.folder.length > 0 ? root.folder.substring(root.folder.lastIndexOf("/") + 1) : ""
@@ -556,7 +560,7 @@ Popup {
             spacing: 6
 
             Repeater {
-                model: [qsTr("Variado"), qsTr("Mezcla de graves"), qsTr("Filtro"), qsTr("Corte")]
+                model: [qsTr("Variado"), qsTr("Mezcla de graves"), qsTr("Filtro")]
 
                 Cutlab.CLButton {
                     required property int index

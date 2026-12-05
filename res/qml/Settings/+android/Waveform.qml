@@ -63,9 +63,12 @@ Category {
     function load() {
         waveformEnabledInput.selected = Mixxx.Config.waveformEnabled ? "on" : "off";
         frameRateInput.value = Mixxx.Config.waveformFrameRate;
-        if (frameRateInput.value <= 60) frameRateRatio.selected = "60 fps ★";
+        // 1.33.48 (Lui): "Pantalla" is the default, 120 fps: the waves go
+        // as fast as the screen does (120 on the S23, 60 on the Tab A9)
+        // (AI-generated, Claude)
+        if (frameRateInput.value <= 60) frameRateRatio.selected = "60 fps";
         else if (frameRateInput.value <= 90) frameRateRatio.selected = "90 fps";
-        else frameRateRatio.selected = "120 fps";
+        else frameRateRatio.selected = "Pantalla ★";
         waveformTypeInput.currentIndex = root.waveformTypes.indexOf(Mixxx.Config.waveformType);
         if (waveformTypeInput.currentIndex < 0)
             waveformTypeInput.currentIndex = 3;
@@ -106,7 +109,7 @@ Category {
         stemLanesInput.selected = "3";
         zoomSynchronizationInput.selected = "on";
         waveformEnabledInput.selected = "on";
-        frameRateInput.value = 60;
+        frameRateInput.value = 120;
         splitStereoSignalInput.selected = "off";
         defaultZoomInput.value = 3;
         endOfTrackWarningInput.value = 30;
@@ -261,9 +264,9 @@ Category {
                 }
                 RatioChoice {
                     id: frameRateRatio
-                    options: ["60 fps ★", "90 fps", "120 fps"]
+                    options: ["60 fps", "90 fps", "Pantalla ★"]
                     onSelectedChanged: {
-                        if (selected === "60 fps ★") frameRateInput.value = 60;
+                        if (selected === "60 fps") frameRateInput.value = 60;
                         else if (selected === "90 fps") frameRateInput.value = 90;
                         else frameRateInput.value = 120;
                         root.markDirty();

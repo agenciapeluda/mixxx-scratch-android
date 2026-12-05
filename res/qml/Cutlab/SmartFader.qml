@@ -97,23 +97,24 @@ Item {
     //  - at the end it goes back to its own BPM, little by little, along 16
     //    bars, so a set does not stay on the tempo of its first track;
     //  - style ([Cutlab] transition_style): 1 blend (bass swap), 2 filter
-    //    (and the outgoing track sweeps up its high pass filter), 3 cut (at
-    //    the middle the outgoing track is cut on the spot), 0 varied (a
-    //    different one each time).
+    //    (and the outgoing track sweeps up its high pass filter), 0 varied
+    //    (a different one each time).
+    // 1.33.48 (Lui): the outgoing track is never cut. It plays at full up
+    // to the middle and fades with the crossfader up to the end; the
+    // "cut" style (3) is gone (a 3 saved before counts as varied), the
+    // filter sweeps along the whole way and never mutes it, and once the
+    // transition is over everything it touched on the outgoing track (bass,
+    // filter, effect) is put back.
     // [AI-generated text, Claude (Anthropic) — end]
     property int outDeck: 0
     property real targetBpm: 0
     property real ownBpm: 0
     property bool tempoDone: false
     property bool phaseDone: false
-    property bool cutDone: false
     property bool finished: true
     property int style: 1
     property int lastStyle: 0
     property real savedFilterOut: 0.5
-    property real savedMidOut: 1
-    property real savedHighOut: 1
-    property real savedLowOut: 1
 
     function deckBpm(deck) {
         return deck === 1 ? bpm1.value : bpm2.value;
@@ -169,10 +170,7 @@ Item {
         if (root.style === 2) {
             (d === 1 ? filter1 : filter2).value = root.savedFilterOut;
         }
-        if (root.style === 3 && root.cutDone) {
-            (d === 1 ? mid1 : mid2).value = root.savedMidOut;
-            (d === 1 ? high1 : high2).value = root.savedHighOut;
-        }
+        (d === 1 ? low1Control : low2Control).value = d === 1 ? root.low1 : root.low2;
         root.setFx(d, 0);
     }
     function begin(comingIn) {
@@ -185,25 +183,22 @@ Item {
         root.finished = false;
         root.tempoDone = false;
         root.phaseDone = false;
-        root.cutDone = false;
         const loadedIn = comingIn === 1 ? loaded1.value > 0 : loaded2.value > 0;
         const loadedOut = root.outDeck === 1 ? loaded1.value > 0 : loaded2.value > 0;
         const fileBpm = comingIn === 1 ? fileBpm1.value : fileBpm2.value;
         root.ownBpm = fileBpm > 0 ? fileBpm : root.deckBpm(comingIn);
         root.targetBpm = loadedIn && loadedOut ? root.matchBpm(root.deckBpm(comingIn), root.deckBpm(root.outDeck)) : 0;
         const choice = parseInt(Mixxx.Application.configValue("[Cutlab]", "transition_style", "0")) || 0;
-        if (choice >= 1 && choice <= 3) {
+        if (choice === 1 || choice === 2) {
             root.style = choice;
         } else {
             // Varied: any but the last one
-            const options = [1, 2, 3].filter(x => x !== root.lastStyle);
+            const options = [1, 2].filter(x => x !== root.lastStyle);
             root.style = options[Math.floor(Math.random() * options.length)];
         }
         root.lastStyle = root.style;
         const d = root.outDeck;
         root.savedFilterOut = (d === 1 ? filter1 : filter2).value;
-        root.savedMidOut = (d === 1 ? mid1 : mid2).value;
-        root.savedHighOut = (d === 1 ? high1 : high2).value;
     }
     function finish() {
         root.finished = true;
@@ -268,21 +263,11 @@ Item {
         root.setFx(comingIn, 0);
 
         if (root.style === 2) {
-            // Filter: the high pass of the outgoing track opens up to 0.95
-            const sweep = Math.min(1, p / 0.85);
-            (d === 1 ? filter1 : filter2).value = root.savedFilterOut + (0.95 - root.savedFilterOut) * sweep;
-        } else if (root.style === 3 && !root.cutDone && p >= 0.5) {
-            // Cut: the outgoing track goes silent on the spot
-            root.cutDone = true;
-            (d === 1 ? mid1 : mid2).value = 0;
-            (d === 1 ? high1 : high2).value = 0;
-            (d === 1 ? low1Control : low2Control).value = 0;
-            (comingIn === 1 ? low1Control : low2Control).value = comingIn === 1 ? root.low1 : root.low2;
-        }
-        if (root.style === 3 && root.cutDone) {
-            // The bass stays swapped after the cut
-            (d === 1 ? low1Control : low2Control).value = 0;
-            (comingIn === 1 ? low1Control : low2Control).value = comingIn === 1 ? root.low1 : root.low2;
+            // Filter: the high pass of the outgoing track opens little by
+            // little along the whole way, up to 0.8 at the end (thin, never
+            // mute: the crossfader is what takes it out)
+            const top = Math.max(root.savedFilterOut, 0.8);
+            (d === 1 ? filter1 : filter2).value = root.savedFilterOut + (top - root.savedFilterOut) * p;
         }
 
         if (p >= 0.999) {
@@ -432,18 +417,6 @@ Item {
         key: "super1"
     }
     Mixxx.ControlProxy {
-        id: mid1
-
-        group: "[EqualizerRack1_[Channel1]_Effect1]"
-        key: "parameter2"
-    }
-    Mixxx.ControlProxy {
-        id: high1
-
-        group: "[EqualizerRack1_[Channel1]_Effect1]"
-        key: "parameter3"
-    }
-    Mixxx.ControlProxy {
         id: play2
 
         group: "[Channel2]"
@@ -466,18 +439,6 @@ Item {
 
         group: "[QuickEffectRack1_[Channel2]]"
         key: "super1"
-    }
-    Mixxx.ControlProxy {
-        id: mid2
-
-        group: "[EqualizerRack1_[Channel2]_Effect1]"
-        key: "parameter2"
-    }
-    Mixxx.ControlProxy {
-        id: high2
-
-        group: "[EqualizerRack1_[Channel2]_Effect1]"
-        key: "parameter3"
     }
     Mixxx.ControlProxy {
         id: autoDj
