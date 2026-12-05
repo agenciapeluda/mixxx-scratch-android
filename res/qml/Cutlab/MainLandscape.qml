@@ -291,9 +291,6 @@ Rectangle {
                     width: area.dialPad + area.dialSize + fade
                     height: parent.height
                     layer.enabled: visible
-                    // 1.33.48: the blur is soft, half the pixels are enough (AI-generated, Claude)
-                    layer.textureSize: Qt.size(Math.ceil(width / 2), Math.ceil(height / 2))
-                    layer.smooth: true
                     layer.effect: OpacityMask {
                         maskSource: blurMask
                     }
@@ -309,31 +306,13 @@ Rectangle {
                         // very edge is dark, and the blur spread it as a dark
                         // band along the outer side (AI-generated, Claude)
                         sourceRect: Qt.rect(deckStage.x + blurBox.x - waves.x + (deckStage.mirrored ? -root.gu(16) : root.gu(16)), 0, blurBox.width, blurBox.height)
-                        // 1.33.48 (AI-generated, Claude): the waves are taken
-                        // at a quarter of the size and blurred there, then
-                        // drawn 4x bigger: the same blur (radius 10 at 1/4 is
-                        // 40 at full size) with 16 times fewer pixels per
-                        // frame. It went over the whole dial on every frame,
-                        // in three passes, which weighed on the tablet most.
-                        textureSize: Qt.size(blurSmall.width, blurSmall.height)
-                        smooth: true
                     }
-                    Item {
-                        id: blurSmall
-
-                        width: Math.max(1, Math.ceil(blurBox.width / 4))
-                        height: Math.max(1, Math.ceil(blurBox.height / 4))
-                        scale: blurBox.width / width
-                        transformOrigin: Item.TopLeft
-
-                        FastBlur {
-                            anchors.fill: parent
-                            source: blurSource
-                            // 1.33.26 (Lui): much stronger (was 10 and 0.38);
-                            // 10 here is 40 at full size
-                            radius: 10
-                            transparentBorder: false
-                        }
+                    FastBlur {
+                        anchors.fill: parent
+                        source: blurSource
+                        // 1.33.26 (Lui): much stronger (was 10 and 0.38)
+                        radius: 40
+                        transparentBorder: false
                     }
                     // 1.33.32 (Lui): only blur, no black layer on top (AI-generated, Claude)
                 }
