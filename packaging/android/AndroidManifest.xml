@@ -31,6 +31,12 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <!-- [AI-generated text, Claude (Anthropic)] Cutlab 1.33.48: MIDI
+         controllers over Bluetooth (BleMidi.java). Asked only when the user
+         taps BUSCAR; never used for location. -->
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
 
     <supports-screens
         android:anyDensity="true"
@@ -117,6 +123,9 @@
         android:required="false" />
     <uses-feature
         android:name="android.software.midi"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
         android:required="false" />
     <!-- Chromebooks may be operated with mouse and keyboard only. -->
     <uses-feature

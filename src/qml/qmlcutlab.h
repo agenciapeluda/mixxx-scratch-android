@@ -222,6 +222,12 @@ class QmlCutlab : public QObject {
     Q_INVOKABLE void showNowPlaying(const QString& group, bool canNext);
     /// Hides it (nothing loaded or playing)
     Q_INVOKABLE void hideNowPlaying();
+    // 1.33.48: MIDI controllers over Bluetooth (org.mixxx.BleMidi)
+    // (AI-generated, Claude)
+    Q_INVOKABLE QString bleMidiState() const;
+    Q_INVOKABLE void bleMidiScan();
+    Q_INVOKABLE void bleMidiConnect(const QString& address);
+    Q_INVOKABLE void bleMidiForget(const QString& address);
     // [AI-generated text, Claude (Anthropic) — end]
 
     /// Where the first beat of the grid of the track on `group` is, in

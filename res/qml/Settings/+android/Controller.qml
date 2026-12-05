@@ -19,6 +19,30 @@ Category {
     property var selectedController: null
     property bool isRescanning: false
     property bool showGuide: true
+    // 1.33.48: MIDI controllers over Bluetooth (AI-generated, Claude).
+    // Read from the Java side every second while this screen is shown.
+    property var ble: ({ scanning: false, available: true, error: "", devices: [] })
+    readonly property var bleNames: (ble.devices || []).filter(d => d.status === "connected").map(d => d.name)
+    function readBle() {
+        try {
+            const state = JSON.parse(Mixxx.Cutlab.bleMidiState());
+            if (JSON.stringify(state) !== JSON.stringify(root.ble)) {
+                root.ble = state;
+            }
+        } catch (e) {
+            // off Android the state is "{}"; keep the last one
+        }
+    }
+    function isBle(name) {
+        return !!name && root.bleNames.some(n => n.length > 0 && (name.startsWith(n) || n.startsWith(name)));
+    }
+    Timer {
+        interval: 1000
+        repeat: true
+        triggeredOnStart: true
+        running: root.visible
+        onTriggered: root.readBle()
+    }
     // MIDI controllers carry no product information, so they are never
     // "known" devices. Show every device with a mapping as a card and only
     // list the remaining ones as unmapped.
@@ -127,7 +151,7 @@ Category {
                             Layout.minimumWidth: 0
                             spacing: 2
                             Text { Layout.fillWidth: true; text: connRow.modelData.name || ""; color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
-                            Text { Layout.fillWidth: true; text: connRow.mapped ? qsTr("USB · mapeo %1").arg(connRow.modelData.mapping.name) : qsTr("USB · sin mapeo"); color: "#7c7f98"; font.pixelSize: 10; elide: Text.ElideRight }
+                            Text { Layout.fillWidth: true; text: (root.isBle(connRow.modelData.name) ? qsTr("Bluetooth") : qsTr("USB")) + " · " + (connRow.mapped ? qsTr("mapeo %1").arg(connRow.modelData.mapping.name) : qsTr("sin mapeo")); color: "#7c7f98"; font.pixelSize: 10; elide: Text.ElideRight }
                         }
                         Text {
                             text: connRow.mapped && connRow.modelData.enabled ? qsTr("● CONECTADA") : "—"
@@ -136,6 +160,122 @@ Category {
                             font.weight: Font.Bold
                         }
                     }
+                }
+            }
+            // [AI-generated text, Claude (Anthropic) — end]
+
+            // [AI-generated text, Claude (Anthropic) — start]
+            // Cutlab 1.33.48: CONTROLADORAS BLUETOOTH (MIDI) of the prototype.
+            // BUSCAR finds them, CONECTAR opens them (they then show up in
+            // CONECTADAS like a USB one), OLVIDAR stops reopening them.
+            ColumnLayout {
+                Layout.fillWidth: true
+                Layout.leftMargin: 12
+                Layout.rightMargin: 12
+                spacing: 12
+                visible: root.selectedController == null && root.ble.available !== false
+
+                Text {
+                    Layout.fillWidth: true
+                    Layout.topMargin: 8
+                    text: qsTr("CONTROLADORAS BLUETOOTH (MIDI)")
+                    color: "#7c7f98"
+                    font.pixelSize: 9
+                    font.weight: Font.ExtraBold
+                    font.letterSpacing: 0.8
+                    Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+                }
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 10
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        spacing: 2
+                        Text { Layout.fillWidth: true; text: qsTr("Buscar por Bluetooth"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                        Text {
+                            Layout.fillWidth: true
+                            text: root.ble.error ? root.ble.error
+                                : root.ble.scanning ? qsTr("Buscando…")
+                                : qsTr("Prendé la controladora en modo Bluetooth y dejala cerca")
+                            color: root.ble.error ? "#ff8a7a" : "#7c7f98"
+                            font.pixelSize: 10
+                            wrapMode: Text.WordWrap
+                        }
+                    }
+                    Rectangle {
+                        implicitWidth: bleScanLabel.implicitWidth + 24
+                        implicitHeight: 30
+                        radius: 6
+                        color: "transparent"
+                        border.color: "#2c2f45"
+                        opacity: root.ble.scanning ? 0.5 : 1
+                        Text { id: bleScanLabel; anchors.centerIn: parent; text: root.ble.scanning ? qsTr("BUSCANDO") : qsTr("BUSCAR"); color: "#f1f1f6"; font.pixelSize: 10; font.weight: Font.Bold; font.letterSpacing: 0.6 }
+                        MouseArea {
+                            anchors.fill: parent
+                            enabled: !root.ble.scanning
+                            onClicked: {
+                                Mixxx.Cutlab.bleMidiScan();
+                                Qt.callLater(root.readBle);
+                            }
+                        }
+                    }
+                }
+                Repeater {
+                    model: root.ble.devices || []
+
+                    RowLayout {
+                        id: bleRow
+
+                        required property var modelData
+                        readonly property string status: modelData.status
+                        readonly property bool known: status === "connected" || status === "connecting" || status === "saved"
+
+                        Layout.fillWidth: true
+                        spacing: 10
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            spacing: 2
+                            Text { Layout.fillWidth: true; text: bleRow.modelData.name || ""; color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                            Text {
+                                Layout.fillWidth: true
+                                text: bleRow.status === "connected" ? qsTr("Bluetooth · conectada · se reconecta sola")
+                                    : bleRow.status === "connecting" ? qsTr("Bluetooth · conectando…")
+                                    : bleRow.status === "saved" ? qsTr("Bluetooth · fuera de alcance · se reconecta sola")
+                                    : qsTr("Bluetooth · encontrada")
+                                color: bleRow.status === "connected" ? "#5fd38a" : "#7c7f98"
+                                font.pixelSize: 10
+                                elide: Text.ElideRight
+                            }
+                        }
+                        Rectangle {
+                            implicitWidth: bleRowLabel.implicitWidth + 24
+                            implicitHeight: 30
+                            radius: 6
+                            color: "transparent"
+                            border.color: "#2c2f45"
+                            Text { id: bleRowLabel; anchors.centerIn: parent; text: bleRow.known ? qsTr("OLVIDAR") : qsTr("CONECTAR"); color: "#f1f1f6"; font.pixelSize: 10; font.weight: Font.Bold; font.letterSpacing: 0.6 }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    if (bleRow.known) {
+                                        Mixxx.Cutlab.bleMidiForget(bleRow.modelData.address);
+                                    } else {
+                                        Mixxx.Cutlab.bleMidiConnect(bleRow.modelData.address);
+                                    }
+                                    Qt.callLater(root.readBle);
+                                }
+                            }
+                        }
+                    }
+                }
+                Text {
+                    Layout.fillWidth: true
+                    text: qsTr("Una vez conectada aparece arriba como cualquier controladora y usa su mapeo. Por Bluetooth suma ~10–15 ms: bien para perillas, pads y faders; para scratch, mejor USB.")
+                    color: "#7c7f98"
+                    font.pixelSize: 10
+                    wrapMode: Text.WordWrap
                 }
             }
             // [AI-generated text, Claude (Anthropic) — end]

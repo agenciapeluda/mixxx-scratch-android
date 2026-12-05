@@ -138,6 +138,8 @@ public class MainActivity extends QtActivityBase {
         registerReceiver(mUsbHotplugReceiver, usbFilter, Context.RECEIVER_NOT_EXPORTED);
 
         MidiHelper.init(this);
+        // 1.33.48: Bluetooth MIDI controllers remembered from before (AI-generated, Claude)
+        BleMidi.init(this);
 
         registerReceiver(mPowerSaveReceiver,
                 new IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),

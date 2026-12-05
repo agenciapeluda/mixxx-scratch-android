@@ -2344,6 +2344,70 @@ void QmlCutlab::hideNowPlaying() {
 }
 // [AI-generated text, Claude (Anthropic) — end]
 
+// [AI-generated text, Claude (Anthropic) — start]
+// 1.33.48: MIDI controllers over Bluetooth. The Java side finds and opens
+// them; once open they are ordinary MIDI devices for the controller list.
+// The state comes back as JSON for the screen ("{}" off Android).
+QString QmlCutlab::bleMidiState() const {
+#ifdef Q_OS_ANDROID
+    QJniObject context = QNativeInterface::QAndroidApplication::context();
+    const QJniObject state = QJniObject::callStaticObjectMethod("org/mixxx/BleMidi",
+            "state",
+            "(Landroid/content/Context;)Ljava/lang/String;",
+            context.object());
+    QJniEnvironment env;
+    if (env.checkAndClearExceptions() || !state.isValid()) {
+        return QStringLiteral("{}");
+    }
+    return state.toString();
+#else
+    return QStringLiteral("{}");
+#endif
+}
+
+void QmlCutlab::bleMidiScan() {
+#ifdef Q_OS_ANDROID
+    QJniObject context = QNativeInterface::QAndroidApplication::context();
+    QJniObject::callStaticMethod<void>("org/mixxx/BleMidi",
+            "scan",
+            "(Landroid/content/Context;)V",
+            context.object());
+    QJniEnvironment env;
+    env.checkAndClearExceptions();
+#endif
+}
+
+void QmlCutlab::bleMidiConnect(const QString& address) {
+#ifdef Q_OS_ANDROID
+    QJniObject context = QNativeInterface::QAndroidApplication::context();
+    QJniObject::callStaticMethod<void>("org/mixxx/BleMidi",
+            "connect",
+            "(Landroid/content/Context;Ljava/lang/String;)V",
+            context.object(),
+            QJniObject::fromString(address).object<jstring>());
+    QJniEnvironment env;
+    env.checkAndClearExceptions();
+#else
+    Q_UNUSED(address);
+#endif
+}
+
+void QmlCutlab::bleMidiForget(const QString& address) {
+#ifdef Q_OS_ANDROID
+    QJniObject context = QNativeInterface::QAndroidApplication::context();
+    QJniObject::callStaticMethod<void>("org/mixxx/BleMidi",
+            "forget",
+            "(Landroid/content/Context;Ljava/lang/String;)V",
+            context.object(),
+            QJniObject::fromString(address).object<jstring>());
+    QJniEnvironment env;
+    env.checkAndClearExceptions();
+#else
+    Q_UNUSED(address);
+#endif
+}
+// [AI-generated text, Claude (Anthropic) — end]
+
 QString QmlCutlab::camelot(const QString& keyText) const {
     if (keyText.trimmed().isEmpty()) {
         return QString();
