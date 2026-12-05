@@ -100,8 +100,11 @@ const QStringList kSkipQmlDirs = {
         QStringLiteral("Mixxx"),
 };
 
-void copyAssetDir(const QString& src, const QString& dst) {
-    QDir().mkpath(dst);
+// Cutlab 1.33.48: false when any file could not be copied whole, so the
+// copy is not marked as done and is tried again on the next start
+// (AI-generated, Claude)
+bool copyAssetDir(const QString& src, const QString& dst) {
+    bool ok = QDir().mkpath(dst);
 
     QDir srcDir(src);
     const QStringList files = srcDir.entryList(QDir::Files);
@@ -109,7 +112,12 @@ void copyAssetDir(const QString& src, const QString& dst) {
         QFile srcFile(srcDir.absoluteFilePath(file));
         QFile dstFile(dst + '/' + file);
         if (srcFile.open(QIODevice::ReadOnly) && dstFile.open(QIODevice::WriteOnly)) {
-            dstFile.write(srcFile.readAll());
+            const QByteArray data = srcFile.readAll();
+            if (dstFile.write(data) != data.size() || !dstFile.flush()) {
+                ok = false;
+            }
+        } else {
+            ok = false;
         }
     }
 
@@ -118,8 +126,11 @@ void copyAssetDir(const QString& src, const QString& dst) {
         if (kSkipQmlDirs.contains(dir)) {
             continue;
         }
-        copyAssetDir(src + '/' + dir, dst + '/' + dir);
+        if (!copyAssetDir(src + '/' + dir, dst + '/' + dir)) {
+            ok = false;
+        }
     }
+    return ok;
 }
 #endif
 #if defined(Q_OS_ANDROID)
@@ -251,12 +262,15 @@ QmlApplication::QmlApplication(
             // Files of other versions would still be loaded (e.g. +android file
             // selector folders), so start from an empty folder
             QDir(qmlDir).removeRecursively();
-            copyAssetDir(QStringLiteral("assets:/qml"), qmlDir);
-            QFile stampFile(stampPath);
-            if (stampFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
-                stampFile.write(stamp.toUtf8());
+            if (copyAssetDir(QStringLiteral("assets:/qml"), qmlDir)) {
+                QFile stampFile(stampPath);
+                if (stampFile.open(QIODevice::WriteOnly | QIODevice::Truncate)) {
+                    stampFile.write(stamp.toUtf8());
+                }
+                qInfo() << "CUTLAB-T interface copied for" << stamp;
+            } else {
+                qWarning() << "CUTLAB-T interface copy incomplete, again next start";
             }
-            qInfo() << "CUTLAB-T interface copied for" << stamp;
         } else {
             qInfo() << "CUTLAB-T interface already copied, compiled cache kept";
         }

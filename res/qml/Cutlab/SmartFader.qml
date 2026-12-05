@@ -176,6 +176,11 @@ Item {
     function begin(comingIn) {
         if (!root.finished) {
             root.restoreOutgoing();
+        } else {
+            // 1.33.48: the bass each deck has now, between transitions (an
+            // EQ moved by hand since engaging stays) (AI-generated, Claude)
+            root.low1 = low1Control.value;
+            root.low2 = low2Control.value;
         }
         returnTimer.stop();
         root.incoming = comingIn;
@@ -245,9 +250,12 @@ Item {
             root.alignPhase(comingIn);
         }
 
-        // Bass: from the outgoing track to the incoming one, in a line
-        const lowIn = (comingIn === 1 ? root.low1 : root.low2) * p;
-        const lowOut = (comingIn === 1 ? root.low2 : root.low1) * (1 - p);
+        // Bass: like the volume (1.33.48, Lui): the incoming one comes up
+        // to full by the middle, the outgoing one stays at full up to the
+        // middle and goes down to none at the end (was a straight line
+        // from the start, so the outgoing bass dropped from the first move)
+        const lowIn = (comingIn === 1 ? root.low1 : root.low2) * Math.min(1, p * 2);
+        const lowOut = (comingIn === 1 ? root.low2 : root.low1) * Math.min(1, (1 - p) * 2);
         if (comingIn === 1) {
             low1Control.value = lowIn;
             low2Control.value = lowOut;

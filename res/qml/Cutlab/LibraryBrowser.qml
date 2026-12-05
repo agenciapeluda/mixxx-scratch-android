@@ -270,10 +270,21 @@ Rectangle {
         }
         // 1.33.48: the lists of other sources (folders, genres, volumes)
         // after the panel is on screen (AI-generated, Claude)
+        // Set only when they changed: a new list rebuilds the source column
         Qt.callLater(() => {
-            root.folderRows = Mixxx.Cutlab.musicFolders();
-            root.genreRows = Mixxx.Cutlab.genres();
-            root.volumes = Mixxx.Cutlab.storageVolumes();
+            const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+            const folders = Mixxx.Cutlab.musicFolders();
+            if (!same(folders, root.folderRows)) {
+                root.folderRows = folders;
+            }
+            const genres = Mixxx.Cutlab.genres();
+            if (!same(genres, root.genreRows)) {
+                root.genreRows = genres;
+            }
+            const volumes = Mixxx.Cutlab.storageVolumes();
+            if (!same(volumes, root.volumes)) {
+                root.volumes = volumes;
+            }
         });
     }
     // [AI-generated text, Claude (Anthropic) — start]
@@ -287,6 +298,15 @@ Rectangle {
     // [AI-generated text, Claude (Anthropic) — end]
     property var shownPage: null
     property string shownQuery: "\u0000"
+    // A scan that ends may have brought tracks: the next open fills again
+    Connections {
+        target: Mixxx.Cutlab
+        function onScanChanged() {
+            if (!Mixxx.Cutlab.scanning) {
+                root.shownQuery = "\u0000";
+            }
+        }
+    }
 
     function close() {
         searchField.text = "";
@@ -338,8 +358,11 @@ Rectangle {
         }
     }
     function push(page) {
-        root.activatePage(page);
+        // 1.33.48: on the stack first, so the query that runs now already
+        // has this page's filter (it ran with the page below and only the
+        // run 250 ms later got it right) (AI-generated, Claude)
         root.pages = root.pages.concat([page]);
+        root.activatePage(page);
         trackView.positionViewAtBeginning();
     }
     function back() {

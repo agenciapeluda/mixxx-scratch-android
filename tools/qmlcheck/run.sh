@@ -52,3 +52,8 @@ PY
 # [AI-generated text, Claude (Anthropic) — end]
 # 1.33.37: properties set on local types must exist (AI-generated, Claude)
 python3 tools/qmlcheck/propcheck.py res/qml tools/qmlcheck/props-baseline.txt || exit 1
+# [AI-generated text, Claude (Anthropic)] 1.33.48: logic tests of QML
+# components run with node (tools/qmltest), when node is there.
+if command -v node >/dev/null 2>&1; then
+    for t in tools/qmltest/*.test.js; do node "$t" || exit 1; done
+fi
