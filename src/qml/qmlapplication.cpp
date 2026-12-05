@@ -232,9 +232,9 @@ QmlApplication::QmlApplication(
         // interface (~290 files), compiling it all again on every start.
         // The stamp is the version and the date of the installed APK, and it
         // is written once the copy is complete (a copy cut halfway is redone).
+        QJniObject context = QNativeInterface::QAndroidApplication::context();
         const QString apkPath =
-                QNativeInterface::QAndroidApplication::context()
-                        .callObjectMethod("getPackageCodePath", "()Ljava/lang/String;")
+                context.callObjectMethod("getPackageCodePath", "()Ljava/lang/String;")
                         .toString();
         const QString stamp = VersionStore::version() + QLatin1Char(' ') +
                 VersionStore::gitVersion() + QLatin1Char(' ') +
