@@ -44,6 +44,9 @@ Category {
         adjustmentButtonsPermanentCoarseInput.value = Mixxx.Config.controlRatePermCoarse * 100;
         adjustmentButtonsPermanentFineInput.value = Mixxx.Config.controlRatePermFine * 100;
         rampingSensitivityInput.value = Mixxx.Config.controlRateRampSensitivity;
+        // Cutlab 1.33.51: the brake of PLAY (AI-generated, Claude)
+        playBrakeInput.selected = playBrakeInput.options[parseInt(Mixxx.Application.configValue("[Cutlab]", "play_brake", "1"))] || playBrakeInput.options[1];
+        playRampInput.selected = Mixxx.Application.configValue("[Cutlab]", "play_ramp", "0") === "1" ? playRampInput.options[1] : playRampInput.options[0];
         decksTab.dirty = false;
     }
 
@@ -127,6 +130,9 @@ Category {
         Mixxx.Config.controlRatePermCoarse = adjustmentButtonsPermanentCoarseInput.value / 100;
         Mixxx.Config.controlRatePermFine = adjustmentButtonsPermanentFineInput.value / 100;
         Mixxx.Config.controlRateRampSensitivity = rampingSensitivityInput.value;
+        // Cutlab 1.33.51: the brake of PLAY (AI-generated, Claude)
+        Mixxx.Application.setConfigValue("[Cutlab]", "play_brake", String(Math.max(0, playBrakeInput.options.indexOf(playBrakeInput.selected))));
+        Mixxx.Application.setConfigValue("[Cutlab]", "play_ramp", playRampInput.selected === playRampInput.options[1] ? "1" : "0");
         loadDeck();
     }
 
@@ -463,6 +469,54 @@ Category {
                                 value: 250
                                 wheelStep: 50
                                 onValueChanged: decksTab.dirty = true
+                            }
+                        }
+                    }
+                    // [AI-generated text, Claude (Anthropic) — end]
+
+                    // [AI-generated text, Claude (Anthropic) — start]
+                    // Cutlab 1.33.51 (Lui): the brake of PLAY like a record, optional
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.leftMargin: 12
+                        Layout.rightMargin: 12
+                        spacing: 10
+
+                        Text {
+                            Layout.fillWidth: true
+                            Layout.topMargin: 8
+                            elide: Text.ElideRight
+                            text: qsTr("PLAY Y FRENO")
+                            color: "#7c7f98"
+                            font.pixelSize: 9
+                            font.weight: Font.ExtraBold
+                            font.letterSpacing: 0.8
+                            Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Frenado al parar"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            RatioChoice {
+                                id: playBrakeInput
+                                options: [qsTr("No"), qsTr("Corto"), qsTr("Medio"), qsTr("Largo")]
+                                onSelectedChanged: decksTab.dirty = true
+                            }
+                        }
+                        Text {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            wrapMode: Text.WordWrap
+                            color: "#6e7390"
+                            font.pixelSize: 10
+                            text: qsTr("Como un plato de vinilo: PLAY frena el tema en vez de cortarlo. No: corta seco. Corto: ~0,35 s. Medio: ~0,8 s. Largo: ~1,5 s. El freno solo gasta procesador mientras frena. Vale para el PLAY de la pantalla.")
+                        }
+                        FormRow {
+                            Layout.fillWidth: true
+                            Text { Layout.fillWidth: true; text: qsTr("Arranque con rampa"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight; Layout.minimumWidth: 0 }
+                            RatioChoice {
+                                id: playRampInput
+                                options: [qsTr("No"), qsTr("Sí")]
+                                onSelectedChanged: decksTab.dirty = true
                             }
                         }
                     }

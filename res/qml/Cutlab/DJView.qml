@@ -421,6 +421,7 @@ Rectangle {
             }
         }
         onLoadSelectedTrack: (group, play) => {
+            console.info("CUTLAB-LOAD deck view", group, "library visible", library.visible, "may open", root.knobMayOpenLibrary());
             if (mainMenu.opened) {
                 mainMenu.close();
             } else if (folderSetup.visible) {

@@ -130,7 +130,16 @@ Row {
     // Stopping slows the deck down to a halt in stopMs, instead of cutting
     // the audio. Starting is immediate, with no ramp. A tap while it brakes
     // cancels the stop and the deck goes on at full speed.
-    readonly property int stopMs: 350
+    // Cutlab 1.33.51 (Lui): optional and settable, Ajustes > Interfaz y decks
+    // ([Cutlab] play_brake: 0 none, 1 short, 2 medium, 3 long; play_ramp: the
+    // start spins up too). Read on each press: it costs nothing between them.
+    function brakeMs() {
+        const idx = parseInt(Mixxx.Application.configValue("[Cutlab]", "play_brake", "1"));
+        return [0, 350, 800, 1500][isNaN(idx) ? 1 : Math.max(0, Math.min(3, idx))];
+    }
+    function rampOnStart() {
+        return Mixxx.Application.configValue("[Cutlab]", "play_ramp", "0") === "1";
+    }
     property real rampElapsed: 0
     property real rampMs: 0
     property real rampFrom: 0
@@ -155,9 +164,17 @@ Row {
             return;
         }
         if (root.playing) {
-            root.startRamp(Math.max(0.1, rateRatio.value), 0, root.stopMs, true);
+            const ms = root.brakeMs();
+            if (ms > 0) {
+                root.startRamp(Math.max(0.1, rateRatio.value), 0, ms, true);
+            } else {
+                play.value = 0;
+            }
         } else {
             play.value = 1;
+            if (root.rampOnStart()) {
+                root.startRamp(0.05, Math.max(0.1, rateRatio.value), Math.max(250, root.brakeMs()), false);
+            }
         }
     }
     function startRamp(from, to, ms, stopping) {

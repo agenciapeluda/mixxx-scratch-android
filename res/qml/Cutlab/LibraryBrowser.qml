@@ -222,7 +222,25 @@ Rectangle {
     }
     // [AI-generated text, Claude (Anthropic) — end]
 
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.51 (Lui, REV1): the LOAD of a controller that opens the
+    // library must not also load the pick. The library only loads from
+    // LOAD once it has been on screen this long.
+    property double shownAt: 0
+    readonly property int loadArmMs: 500
+    function loadArmed(what) {
+        const age = Date.now() - root.shownAt;
+        const armed = root.visible && root.shownAt > 0 && age >= root.loadArmMs;
+        console.info("CUTLAB-LOAD", what, "visible", root.visible, "shown ms ago", root.visible ? age : -1, armed ? "-> loads" : "-> ignored");
+        return armed;
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
     onVisibleChanged: {
+        if (visible) {
+            root.shownAt = Date.now();
+        } else {
+            root.shownAt = 0;
+        }
         if (!visible) {
             searchField.focus = false;
             Qt.inputMethod.hide();
@@ -961,6 +979,9 @@ Rectangle {
                 Mixxx.Cutlab.sendKey(Qt.Key_Return);
                 return;
             }
+            if (!root.loadArmed("LOAD " + group)) {
+                return;
+            }
             if (root.focusColumn === 0) {
                 root.browsePress();
             } else if (root.focusColumn === 2 && root.suggestions.length > 0) {
@@ -972,6 +993,9 @@ Rectangle {
         onLoadSelectedTrackIntoNextAvailableDeck: play => {
             if (root.menuOpen) {
                 Mixxx.Cutlab.sendKey(Qt.Key_Return);
+                return;
+            }
+            if (!root.loadArmed("LOAD next deck")) {
                 return;
             }
             if (root.focusColumn === 2 && root.suggestions.length > 0) {

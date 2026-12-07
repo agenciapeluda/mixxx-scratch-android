@@ -29,7 +29,7 @@ Popup {
     readonly property bool grid: width > height && height < 520 && width >= 760
     readonly property real dp: width / 891
     // 1.33.14: names and subtitles as in the prototype
-    readonly property var gridSections: [[qsTr("Audio y salidas"), qsTr("Salida, auriculares, latencia")], [qsTr("Controladoras"), qsTr("DDJ-REV1, Mixtour, MIDI")], [qsTr("Bandejas y crossfader"), qsTr("Timecode, modo, curva")], [qsTr("Biblioteca"), qsTr("Carpetas, análisis, lista")], [qsTr("Formas de onda"), qsTr("Colores, fluidez, zoom")], [qsTr("Interfaz y decks"), qsTr("Idioma, pantalla, pitch, cue")], [qsTr("Stems"), qsTr("Separar voz, batería, bajo")], [qsTr("Acerca de"), qsTr("Versión y créditos")]]
+    readonly property var gridSections: [[qsTr("Audio y salidas"), qsTr("Salida, auriculares, latencia")], [qsTr("Controladoras"), qsTr("DDJ-REV1, Mixtour, MIDI")], [qsTr("Bandejas (DVS)"), qsTr("Timecode, modo, señal")], [qsTr("Crossfader"), qsTr("Curva, corte, Smart Fader")], [qsTr("Biblioteca"), qsTr("Carpetas, análisis, lista")], [qsTr("Formas de onda"), qsTr("Colores, fluidez, zoom")], [qsTr("Interfaz y decks"), qsTr("Idioma, pantalla, pitch, cue")], [qsTr("Stems"), qsTr("Separar voz, batería, bajo")], [qsTr("Acerca de"), qsTr("Versión y créditos")]]
     function gu(v) {
         return v * dp;
     }
@@ -393,7 +393,7 @@ Popup {
                 font.family: Cutlab.Style.font
                 font.pixelSize: 11
                 textFormat: Text.StyledText
-                text: "<font color='#5fd38a'><b>✓</b></font>  " + qsTr("Cada cambio se aplica al tocarlo.") + (categoryList.currentIndex === 4 ? " " + qsTr("Las ondas se redibujan al instante.") : "")
+                text: "<font color='#5fd38a'><b>✓</b></font>  " + qsTr("Cada cambio se aplica al tocarlo.") + (categoryList.currentIndex === 5 ? " " + qsTr("Las ondas se redibujan al instante.") : "")
             }
         }
         Cutlab.CLButton {
@@ -872,13 +872,24 @@ Popup {
                         gridShell: root.grid
                     }
 
+                    Settings.Crossfader {
+                        id: crossfaderSection
+                        x: 0
+                        y: 0
+                        width: managerItem.width
+                        height: managerItem.height
+                        visible: categoryList.currentIndex === 3
+                        enabled: visible
+                        gridShell: root.grid
+                    }
+
                     Settings.Library {
                         id: librarySection
                         x: 0
                         y: 0
                         width: managerItem.width
                         height: managerItem.height
-                        visible: categoryList.currentIndex === 3
+                        visible: categoryList.currentIndex === 4
                         enabled: visible
                         gridShell: root.grid
                     }
@@ -889,7 +900,7 @@ Popup {
                         y: 0
                         width: managerItem.width
                         height: managerItem.height
-                        visible: categoryList.currentIndex === 4
+                        visible: categoryList.currentIndex === 5
                         enabled: visible
                         gridShell: root.grid
                     }
@@ -900,7 +911,7 @@ Popup {
                         y: 0
                         width: managerItem.width
                         height: managerItem.height
-                        visible: categoryList.currentIndex === 5
+                        visible: categoryList.currentIndex === 6
                         enabled: visible
                         gridShell: root.grid
                     }
@@ -911,7 +922,7 @@ Popup {
                         y: 0
                         width: managerItem.width
                         height: managerItem.height
-                        visible: categoryList.currentIndex === 6
+                        visible: categoryList.currentIndex === 7
                         enabled: visible
                         gridShell: root.grid
                     }
@@ -922,7 +933,7 @@ Popup {
                         y: 0
                         width: managerItem.width
                         height: managerItem.height
-                        visible: categoryList.currentIndex === 7
+                        visible: categoryList.currentIndex === 8
                         enabled: visible
                         gridShell: root.grid
                     }
@@ -932,6 +943,7 @@ Popup {
                             soundHardwareSection,
                             controllerSection,
                             turntablesSection,
+                            crossfaderSection,
                             librarySection,
                             waveformSection,
                             interfaceSection,
@@ -942,11 +954,12 @@ Popup {
                         controllerSection.activated.connect(function() { categoryList.currentIndex = 1; });
                         controllerSection.requestNavigateToAudio.connect(function() { categoryList.currentIndex = 0; });
                         turntablesSection.activated.connect(function() { categoryList.currentIndex = 2; });
-                        librarySection.activated.connect(function() { categoryList.currentIndex = 3; });
-                        waveformSection.activated.connect(function() { categoryList.currentIndex = 4; });
-                        interfaceSection.activated.connect(function() { categoryList.currentIndex = 5; });
-                        stemsSection.activated.connect(function() { categoryList.currentIndex = 6; });
-                        aboutSection.activated.connect(function() { categoryList.currentIndex = 7; });
+                        crossfaderSection.activated.connect(function() { categoryList.currentIndex = 3; });
+                        librarySection.activated.connect(function() { categoryList.currentIndex = 4; });
+                        waveformSection.activated.connect(function() { categoryList.currentIndex = 5; });
+                        interfaceSection.activated.connect(function() { categoryList.currentIndex = 6; });
+                        stemsSection.activated.connect(function() { categoryList.currentIndex = 7; });
+                        aboutSection.activated.connect(function() { categoryList.currentIndex = 8; });
                         root.updateActiveCategory();
                     }
                 }
@@ -972,9 +985,14 @@ Popup {
             subtext: "MIDI / HID USB"
         }
         ListElement {
-            label: QT_TR_NOOP("Turntables & Crossfader")
+            label: QT_TR_NOOP("Turntables (DVS)")
             iconGlyph: ""
-            subtext: QT_TR_NOOP("DVS timecode, crossfader curve")
+            subtext: QT_TR_NOOP("DVS timecode, mode, signal")
+        }
+        ListElement {
+            label: QT_TR_NOOP("Crossfader")
+            iconGlyph: ""
+            subtext: QT_TR_NOOP("Curve, cut, Smart Fader")
         }
         ListElement {
             label: QT_TR_NOOP("Music Library")
