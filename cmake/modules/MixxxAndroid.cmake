@@ -160,6 +160,8 @@ if(STEM)
   target_sources(
     mixxx-lib
     PRIVATE
+      src/analyzer/plugins/analyzerbeatthis.cpp
+      src/analyzer/plugins/beatthismodels.cpp
       src/stems/htdemucsseparator.cpp
       src/stems/onnxruntimeloader.cpp
       src/stems/spleeterseparator.cpp

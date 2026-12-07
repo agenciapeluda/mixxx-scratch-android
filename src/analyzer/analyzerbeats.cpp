@@ -7,6 +7,9 @@
 
 #include "analyzer/analyzertrack.h"
 #include "analyzer/constants.h"
+#ifdef __STEM_SEPARATION__
+#include "analyzer/plugins/analyzerbeatthis.h"
+#endif
 #include "analyzer/plugins/analyzerqueenmarybeats.h"
 #include "analyzer/plugins/analyzersoundtouchbeats.h"
 #include "library/rekordbox/rekordboxconstants.h"
@@ -19,6 +22,12 @@ QList<mixxx::AnalyzerPluginInfo> AnalyzerBeats::availablePlugins() {
     // First one below is the default
     plugins.append(mixxx::AnalyzerQueenMaryBeats::pluginInfo());
     plugins.append(mixxx::AnalyzerSoundTouchBeats::pluginInfo());
+#ifdef __STEM_SEPARATION__
+    // Only when its models are installed (opt-in, see Settings > Library)
+    if (mixxx::AnalyzerBeatThis::isAvailable()) {
+        plugins.append(mixxx::AnalyzerBeatThis::pluginInfo());
+    }
+#endif
     return plugins;
 }
 
@@ -117,12 +126,26 @@ bool AnalyzerBeats::initialize(const AnalyzerTrack& track,
             m_pPlugin = std::make_unique<mixxx::AnalyzerQueenMaryBeats>();
         } else if (m_pluginId == mixxx::AnalyzerSoundTouchBeats::pluginInfo().id()) {
             m_pPlugin = std::make_unique<mixxx::AnalyzerSoundTouchBeats>();
+#ifdef __STEM_SEPARATION__
+        } else if (m_pluginId == mixxx::AnalyzerBeatThis::pluginInfo().id()) {
+            m_pPlugin = std::make_unique<mixxx::AnalyzerBeatThis>();
+#endif
         } else {
             // This must not happen, because we have already verified above
             // that the PlugInId is valid
             DEBUG_ASSERT(false);
         }
 
+#ifdef __STEM_SEPARATION__
+        // Beat This! needs its models and ONNX Runtime: if it cannot start,
+        // the classic tracker analyzes the track instead
+        if (m_pPlugin && m_pluginId == mixxx::AnalyzerBeatThis::pluginInfo().id() &&
+                !m_pPlugin->initialize(m_sampleRate)) {
+            qWarning() << "Beat This is not available, using the classic beat tracker";
+            m_pluginId = mixxx::AnalyzerQueenMaryBeats::pluginInfo().id();
+            m_pPlugin = std::make_unique<mixxx::AnalyzerQueenMaryBeats>();
+        }
+#endif
         if (m_pPlugin) {
             if (m_pPlugin->initialize(m_sampleRate)) {
                 qDebug() << "Beat calculation started with plugin" << m_pluginId;
@@ -280,16 +303,32 @@ void AnalyzerBeats::storeResults(TrackPointer pTrack) {
         QVector<mixxx::audio::FramePos> beats = m_pPlugin->getBeats();
         QHash<QString, QString> extraVersionInfo = getExtraVersionInfo(
                 m_pluginId, m_bPreferencesFastAnalysis);
-        pBeats = BeatFactory::makePreferredBeats(
-                beats,
-                extraVersionInfo,
-                m_bPreferencesFixedTempo,
-                m_sampleRate);
-#ifdef Q_OS_ANDROID
-        if (m_bPreferencesFixedTempo) {
-            pBeats = m_kickGrid.correct(pBeats);
-        }
+#ifdef __STEM_SEPARATION__
+        if (m_pluginId == mixxx::AnalyzerBeatThis::pluginInfo().id()) {
+            // Beat This follows the tempo of the track: a constant grid
+            // when it is steady, a dynamic one when it drifts
+            bool isConstant = false;
+            pBeats = mixxx::AnalyzerBeatThis::makeBeats(beats,
+                    m_sampleRate,
+                    BeatFactory::getPreferredSubVersion(extraVersionInfo),
+                    &isConstant);
+            if (isConstant) {
+                pBeats = m_kickGrid.correct(pBeats);
+            }
+        } else
 #endif
+        {
+            pBeats = BeatFactory::makePreferredBeats(
+                    beats,
+                    extraVersionInfo,
+                    m_bPreferencesFixedTempo,
+                    m_sampleRate);
+#ifdef Q_OS_ANDROID
+            if (m_bPreferencesFixedTempo) {
+                pBeats = m_kickGrid.correct(pBeats);
+            }
+#endif
+        }
         qDebug() << "AnalyzerBeats plugin detected" << beats.size()
                  << "beats. Predominant BPM:"
                  << (pBeats ? pBeats->getBpmInRange(
