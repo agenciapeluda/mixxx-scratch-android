@@ -141,6 +141,9 @@ void BeatThisModels::downloadNextFile() {
             QNetworkRequest::NoLessSafeRedirectPolicy);
     m_pReply = m_pNetwork->get(request);
     connect(m_pReply, &QNetworkReply::readyRead, this, [this]() {
+        if (!m_pReply) {
+            return;
+        }
         const QByteArray data = m_pReply->readAll();
         m_file.write(data);
         m_hash.addData(data);

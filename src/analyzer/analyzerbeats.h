@@ -32,9 +32,13 @@ class AnalyzerBeats : public Analyzer {
 
   private:
     bool shouldAnalyze(TrackPointer pTrack) const;
+    /// The AI beat tracker is chosen but only runs plugged in, and the phone
+    /// is on battery: the classic tracker is used and the grids kept
+    bool beatAiHeldBack(const QString& pluginId) const;
     static QHash<QString, QString> getExtraVersionInfo(
             const QString& pluginId, bool bPreferencesFastAnalysis);
 
+    UserSettingsPointer m_pConfig;
     BeatDetectionSettings m_bpmSettings;
     std::unique_ptr<mixxx::AnalyzerBeatsPlugin> m_pPlugin;
     const bool m_enforceBpmDetection;

@@ -38,8 +38,22 @@ mixxx::AnalyzerPluginInfo AnalyzerBeats::defaultPlugin() {
     return plugins.at(0);
 }
 
+bool AnalyzerBeats::beatAiHeldBack(const QString& pluginId) const {
+#ifdef __STEM_SEPARATION__
+    return pluginId == mixxx::AnalyzerBeatThis::pluginInfo().id() &&
+            m_pConfig->getValue(ConfigKey(QStringLiteral("[BeatAI]"),
+                                        QStringLiteral("ChargingOnly")),
+                    true) &&
+            !mixxx::AnalyzerBeatThis::isCharging();
+#else
+    Q_UNUSED(pluginId);
+    return false;
+#endif
+}
+
 AnalyzerBeats::AnalyzerBeats(UserSettingsPointer pConfig, bool enforceBpmDetection)
-        : m_bpmSettings(pConfig),
+        : m_pConfig(pConfig),
+          m_bpmSettings(pConfig),
           m_enforceBpmDetection(enforceBpmDetection),
           m_bPreferencesReanalyzeOldBpm(false),
           m_bPreferencesReanalyzeImported(false),
@@ -85,6 +99,10 @@ bool AnalyzerBeats::initialize(const AnalyzerTrack& track,
                 m_pluginId = pluginId; // configured Plug-In available
                 break;
             }
+        }
+        if (beatAiHeldBack(m_pluginId)) {
+            qDebug() << "Beat This waits for the charger: classic beat tracker for now";
+            m_pluginId = defaultPlugin().id();
         }
     }
 
@@ -136,18 +154,22 @@ bool AnalyzerBeats::initialize(const AnalyzerTrack& track,
             DEBUG_ASSERT(false);
         }
 
+        bool pluginStarted = false;
 #ifdef __STEM_SEPARATION__
         // Beat This! needs its models and ONNX Runtime: if it cannot start,
         // the classic tracker analyzes the track instead
-        if (m_pPlugin && m_pluginId == mixxx::AnalyzerBeatThis::pluginInfo().id() &&
-                !m_pPlugin->initialize(m_sampleRate)) {
-            qWarning() << "Beat This is not available, using the classic beat tracker";
-            m_pluginId = mixxx::AnalyzerQueenMaryBeats::pluginInfo().id();
-            m_pPlugin = std::make_unique<mixxx::AnalyzerQueenMaryBeats>();
+        if (m_pPlugin && m_pluginId == mixxx::AnalyzerBeatThis::pluginInfo().id()) {
+            if (m_pPlugin->initialize(m_sampleRate)) {
+                pluginStarted = true;
+            } else {
+                qWarning() << "Beat This is not available, using the classic beat tracker";
+                m_pluginId = mixxx::AnalyzerQueenMaryBeats::pluginInfo().id();
+                m_pPlugin = std::make_unique<mixxx::AnalyzerQueenMaryBeats>();
+            }
         }
 #endif
         if (m_pPlugin) {
-            if (m_pPlugin->initialize(m_sampleRate)) {
+            if (pluginStarted || m_pPlugin->initialize(m_sampleRate)) {
                 qDebug() << "Beat calculation started with plugin" << m_pluginId;
 #ifdef Q_OS_ANDROID
                 m_kickGrid.initialize(m_sampleRate);
@@ -175,6 +197,9 @@ bool AnalyzerBeats::shouldAnalyze(TrackPointer pTrack) const {
     if (pluginID.isEmpty()) {
         pluginID = defaultPlugin().id();
     }
+    // The AI waits for the charger: a track that has a grid keeps it (it is
+    // not analyzed again with the classic tracker), one without gets one
+    const bool aiHeldBack = beatAiHeldBack(pluginID);
 
     // If the track already has a Beats object then we need to decide whether to
     // analyze this track or not.
@@ -207,6 +232,10 @@ bool AnalyzerBeats::shouldAnalyze(TrackPointer pTrack) const {
         return true;
     }
 
+    if (aiHeldBack) {
+        return false;
+    }
+
     QString version = pBeats->getVersion();
     QHash<QString, QString> extraVersionInfo = getExtraVersionInfo(
             pluginID,
@@ -216,7 +245,15 @@ bool AnalyzerBeats::shouldAnalyze(TrackPointer pTrack) const {
     QString newSubVersion = BeatFactory::getPreferredSubVersion(
             extraVersionInfo);
 
-    if (version == newVersion && subVersion == newSubVersion) {
+    // Beat This! makes a constant grid or a beat map by track, so either
+    // version is right for it as long as the plugin is the same
+    const bool aiPlugin =
+#ifdef __STEM_SEPARATION__
+            pluginID == mixxx::AnalyzerBeatThis::pluginInfo().id();
+#else
+            false;
+#endif
+    if ((version == newVersion || aiPlugin) && subVersion == newSubVersion) {
         // If the version and settings have not changed then if the world is
         // sane, re-analyzing will do nothing.
         return false;

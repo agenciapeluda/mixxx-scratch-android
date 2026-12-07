@@ -1,8 +1,10 @@
 #include "analyzer/plugins/analyzerbeatthis.h"
 
 // [AI-generated, Claude (Anthropic)]
+#include <QCoreApplication>
 #include <QElapsedTimer>
 #include <QFile>
+#include <QJniObject>
 #include <algorithm>
 #include <cmath>
 
@@ -187,6 +189,14 @@ class AnalyzerBeatThis::Resampler {
 // static
 bool AnalyzerBeatThis::isAvailable() {
     return BeatThisModels::isInstalled();
+}
+
+// static
+bool AnalyzerBeatThis::isCharging() {
+    return QJniObject::callStaticMethod<jboolean>("org/mixxx/StemsService",
+            "isCharging",
+            "(Landroid/content/Context;)Z",
+            QNativeInterface::QAndroidApplication::context().object<jobject>());
 }
 
 AnalyzerBeatThis::AnalyzerBeatThis() = default;

@@ -31,6 +31,10 @@ class AnalyzerBeatThis : public AnalyzerBeatsPlugin {
     /// The plugin can run: the models are installed
     static bool isAvailable();
 
+    /// The phone is plugged in (the analysis with the AI can be limited to
+    /// that, see Settings > Library)
+    static bool isCharging();
+
     /// Builds the beatgrid from the detected beats: a constant grid when the
     /// tempo of the track is steady, a beat map when it drifts.
     /// isConstant tells which one it was.

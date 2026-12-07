@@ -721,6 +721,262 @@ Category {
             }
 
             // [AI-generated text, Claude (Anthropic) — start]
+            // Cutlab 1.33.51 (Lui): "Análisis con IA · grilla dinámica" as in
+            // the prototype. Beat This! (small, MIT) follows the tempo of the
+            // track; its models (11 MB) are downloaded once and checked with a
+            // sha256. Off or failing, the classic analysis runs as always.
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: aiCol.implicitHeight + 24
+                color: "transparent"
+                border.width: 0
+
+                ColumnLayout {
+                    id: aiCol
+
+                    property string errorText: ""
+
+                    anchors.fill: parent
+                    anchors.margins: 12
+                    spacing: 12
+
+                    Connections {
+                        target: Mixxx.BeatAI
+
+                        function onDownloadFailed(message) {
+                            aiCol.errorText = message;
+                        }
+                    }
+
+                    Text {
+                        font.capitalization: Font.AllUppercase
+                        font.letterSpacing: 0.8
+                        elide: Text.ElideRight
+                        Layout.minimumWidth: 0
+                        text: qsTr("ANÁLISIS CON IA · GRILLA DINÁMICA")
+                        font.weight: Font.ExtraBold
+                        font.pixelSize: 9
+                        color: "#7c7f98"
+                        Layout.fillWidth: true
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+                    }
+
+                    // The model: download, cancel, delete
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 10
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            spacing: 3
+
+                            Text {
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
+                                textFormat: Text.StyledText
+                                wrapMode: Text.WordWrap
+                                font.pixelSize: 12
+                                font.weight: Font.ExtraBold
+                                color: Mixxx.BeatAI.installed ? "#5fd38a" : "#f1f1f6"
+                                text: "Beat This!" + (Mixxx.BeatAI.installed ? " ✓" : "") + "  <font size='1' color='" + (Mixxx.BeatAI.downloading ? "#8f84f5" : "#7c7f98") + "'>" + (Mixxx.BeatAI.installed ? qsTr("DESCARGADO") : (Mixxx.BeatAI.downloading ? qsTr("DESCARGANDO %1%").arg(Math.round(Mixxx.BeatAI.downloadProgress * 100)) : qsTr("SIN DESCARGAR"))) + "</font>"
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
+                                wrapMode: Text.WordWrap
+                                font.pixelSize: 10
+                                color: "#c9cbe0"
+                                text: Mixxx.BeatAI.installed
+                                      ? qsTr("Listo: los temas que analices usan la grilla dinámica.")
+                                      : qsTr("Modelo chico de IA (licencia MIT) que sigue el tempo del tema. Se descarga una sola vez y trabaja sin internet.")
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
+                                wrapMode: Text.WordWrap
+                                font.pixelSize: 10
+                                color: "#7c7f98"
+                                text: qsTr("%1 MB en la app").arg(Mixxx.BeatAI.modelSizeMb)
+                            }
+                            Rectangle {
+                                visible: Mixxx.BeatAI.downloading
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: 5
+                                radius: 3
+                                color: "#262842"
+
+                                Rectangle {
+                                    width: parent.width * Mixxx.BeatAI.downloadProgress
+                                    height: parent.height
+                                    radius: 3
+                                    color: "#8f84f5"
+                                }
+                            }
+                            Text {
+                                visible: aiCol.errorText !== ""
+                                Layout.fillWidth: true
+                                Layout.minimumWidth: 0
+                                wrapMode: Text.WordWrap
+                                font.pixelSize: 10
+                                color: "#e0485c"
+                                text: qsTr("No se pudo descargar: %1").arg(aiCol.errorText)
+                            }
+                        }
+                        Skin.Button {
+                            Layout.preferredHeight: 38
+                            Layout.preferredWidth: 130
+                            activeColor: Cutlab.Style.activeBorder
+                            backgroundColor: Mixxx.BeatAI.installed || Mixxx.BeatAI.downloading ? Cutlab.Style.raised : Cutlab.Style.activeFill
+                            normalColor: Mixxx.BeatAI.installed ? Cutlab.Style.warning : Cutlab.Style.white
+                            font.weight: Cutlab.Style.weightStrong
+                            font.pixelSize: Cutlab.Style.textLabel
+                            text: Mixxx.BeatAI.installed ? qsTr("BORRAR") : (Mixxx.BeatAI.downloading ? qsTr("CANCELAR") : qsTr("DESCARGAR"))
+                            onClicked: {
+                                aiCol.errorText = "";
+                                if (Mixxx.BeatAI.installed) {
+                                    Mixxx.BeatAI.remove();
+                                } else if (Mixxx.BeatAI.downloading) {
+                                    Mixxx.BeatAI.cancelDownload();
+                                } else {
+                                    Mixxx.BeatAI.download();
+                                }
+                            }
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 10
+                        opacity: Mixxx.BeatAI.installed ? 1 : 0.4
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            spacing: 2
+                            Text { Layout.fillWidth: true; text: qsTr("Usar la IA para la grilla"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                            Text { Layout.fillWidth: true; text: qsTr("Si no está activada, o falla, se usa el análisis de siempre"); color: "#6e7390"; font.pixelSize: 10; wrapMode: Text.WordWrap }
+                        }
+                        Cutlab.ProtoSeg {
+                            enabled: Mixxx.BeatAI.installed
+                            labels: [qsTr("No"), qsTr("Sí")]
+                            current: Mixxx.BeatAI.enabled ? 1 : 0
+                            onPicked: index => Mixxx.BeatAI.enabled = index === 1
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 10
+                        opacity: Mixxx.BeatAI.installed ? 1 : 0.4
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            spacing: 2
+                            Text { Layout.fillWidth: true; text: qsTr("Solo con el cargador"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                            Text { Layout.fillWidth: true; text: qsTr("Analizar con IA gasta batería"); color: "#6e7390"; font.pixelSize: 10; wrapMode: Text.WordWrap }
+                        }
+                        Cutlab.ProtoSeg {
+                            enabled: Mixxx.BeatAI.installed
+                            labels: [qsTr("No"), qsTr("Sí")]
+                            current: Mixxx.BeatAI.chargingOnly ? 1 : 0
+                            onPicked: index => Mixxx.BeatAI.chargingOnly = index === 1
+                        }
+                    }
+
+                    // Fixed grid against dynamic grid, on an example of a live band
+                    Canvas {
+                        id: gridPreview
+
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 132
+                        onWidthChanged: requestPaint()
+                        onPaint: {
+                            const ctx = getContext("2d");
+                            ctx.reset();
+                            const w = width;
+                            const n = 14;
+                            const real = [];
+                            let x = 24;
+                            const step = (w - 40) / n;
+                            for (let i = 0; i < n; i++) {
+                                real.push(x);
+                                x += step * (1 + 0.09 * Math.sin(i / 2.2) + 0.0035 * i);
+                            }
+                            const scale = (w - 24) / (real[n - 1] + step);
+                            for (let i = 0; i < n; i++) {
+                                real[i] = 24 + (real[i] - 24) * scale;
+                            }
+                            const fixed = real.map((v, i) => 24 + i * (real[n - 1] - 24) / (n - 1));
+                            function strip(top, title, lines, ok, tag) {
+                                ctx.fillStyle = "#0b0c16";
+                                ctx.fillRect(0, top, w, 46);
+                                ctx.font = "bold 8px sans-serif";
+                                ctx.textBaseline = "top";
+                                ctx.fillStyle = "#8b8da6";
+                                ctx.textAlign = "left";
+                                ctx.fillText(title, 6, top + 4);
+                                ctx.fillStyle = ok ? "#5fd38a" : "#e0485c";
+                                ctx.textAlign = "right";
+                                ctx.fillText(tag, w - 6, top + 4);
+                                ctx.fillStyle = "rgba(241,241,246,0.85)";
+                                for (let i = 0; i < real.length; i++) {
+                                    ctx.fillRect(real[i], top + 16, 3, 26);
+                                }
+                                ctx.fillStyle = ok ? "#8f84f5" : "#e0485c";
+                                for (let i = 0; i < lines.length; i++) {
+                                    ctx.fillRect(lines[i] - 0.5, top + 12, 1.5, 34);
+                                }
+                            }
+                            strip(0, qsTr("GRILLA FIJA · LA DE SIEMPRE"), fixed, false, qsTr("SE VA CORRIENDO"));
+                            strip(52, qsTr("GRILLA DINÁMICA · CON IA"), real, true, qsTr("SIGUE AL TEMA"));
+                            ctx.fillStyle = "#7c7f98";
+                            ctx.font = "9px sans-serif";
+                            ctx.textAlign = "left";
+                            ctx.fillText(qsTr("Las barras blancas son los golpes del tema; las líneas, la grilla. Ejemplo de un tema de banda en vivo."), 0, 108);
+                        }
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        Layout.minimumWidth: 0
+                        wrapMode: Text.WordWrap
+                        color: "#6e7390"
+                        font.pixelSize: 10
+                        text: qsTr("Si el tempo del tema es parejo, queda una grilla fija como hasta ahora. Si el tempo se mueve (bandas en vivo, funk, soul), la grilla sigue al tema beat por beat. Se aplica a los temas que analices desde ahora; los que ya tienen grilla no se tocan hasta que los re-analices.")
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 10
+                        opacity: Mixxx.BeatAI.installed && Mixxx.BeatAI.enabled ? 1 : 0.4
+
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            spacing: 2
+                            Text { Layout.fillWidth: true; text: qsTr("Re-analizar la biblioteca con IA"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                            Text { Layout.fillWidth: true; text: qsTr("Solo los temas sin grilla bloqueada"); color: "#6e7390"; font.pixelSize: 10; wrapMode: Text.WordWrap }
+                        }
+                        Skin.Button {
+                            Layout.preferredHeight: 38
+                            Layout.preferredWidth: 150
+                            enabled: Mixxx.BeatAI.installed && Mixxx.BeatAI.enabled
+                            activeColor: Cutlab.Style.warning
+                            backgroundColor: Cutlab.Style.raised
+                            normalColor: Cutlab.Style.warning
+                            font.weight: Cutlab.Style.weightStrong
+                            font.pixelSize: Cutlab.Style.textLabel
+                            text: qsTr("RE-ANALIZAR")
+                            onClicked: reanalyzePopup.open()
+                        }
+                    }
+                }
+            }
+            // [AI-generated text, Claude (Anthropic) — end]
+
+            // [AI-generated text, Claude (Anthropic) — start]
             // Cutlab 1.32.0: where the genre comes from and what the
             // suggestions come from
             // [AI-generated text, Claude (Anthropic) — end]

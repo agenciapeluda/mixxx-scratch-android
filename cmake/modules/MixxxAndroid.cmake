@@ -188,6 +188,9 @@ if(STEM)
       SYSTEM
       PRIVATE "${MIXXX_ONNXRUNTIME_DIR}/headers"
     )
-    target_sources(mixxx-qml-lib PRIVATE src/qml/qmlstemsproxy.cpp)
+    target_sources(
+      mixxx-qml-lib
+      PRIVATE src/qml/qmlbeataiproxy.cpp src/qml/qmlstemsproxy.cpp
+    )
   endif()
 endif()
