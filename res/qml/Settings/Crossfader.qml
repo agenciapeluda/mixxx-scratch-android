@@ -102,6 +102,10 @@ Category {
             anchors.top: parent.top
             spacing: 14
 
+            // [AI-generated text, Claude (Anthropic) — start]
+            // Cutlab 1.33.51 (Lui): the page as the prototype ("Crossfader"):
+            // the three curves drawn, the choice, Hamster; then the settings
+            // of the cut. All in Spanish, no card, no row twice.
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 12
@@ -116,6 +120,91 @@ Category {
                     font.letterSpacing: 0.8
                     Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                 }
+                // The three curves drawn: A (purple) falls, B (cyan) rises.
+                // Touching one chooses it, like the control below.
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 8
+
+                    Repeater {
+                        model: [
+                            { name: qsTr("SUAVE"), curve: 0, shape: 0 },
+                            { name: qsTr("MEZCLA"), curve: 1, shape: 1 },
+                            { name: qsTr("CORTE"), curve: 3, shape: 2 }
+                        ]
+
+                        Rectangle {
+                            id: curveCard
+
+                            required property var modelData
+                            readonly property bool chosen: root.curveNow === modelData.curve
+
+                            Layout.fillWidth: true
+                            Layout.preferredWidth: 1
+                            Layout.minimumWidth: 0
+                            implicitHeight: 92
+                            radius: 7
+                            color: "#0b0c16"
+                            border.width: 1
+                            border.color: chosen ? "#8f84f5" : "#262842"
+
+                            Text {
+                                x: 8
+                                y: 5
+                                text: curveCard.modelData.name
+                                color: curveCard.chosen ? "#ffffff" : "#8b8da6"
+                                font.pixelSize: 9
+                                font.weight: Font.ExtraBold
+                                font.letterSpacing: 0.8
+                            }
+                            Text {
+                                anchors.right: parent.right
+                                anchors.rightMargin: 8
+                                y: 5
+                                text: "A  ━  B  ━"
+                                color: "#7c7f98"
+                                font.pixelSize: 8
+                            }
+                            Canvas {
+                                id: curveCanvas
+
+                                x: 8
+                                y: 22
+                                width: parent.width - 16
+                                height: parent.height - 30
+                                onWidthChanged: requestPaint()
+                                onPaint: {
+                                    const ctx = getContext("2d");
+                                    ctx.reset();
+                                    const w = width, h = height;
+                                    const kind = curveCard.modelData.shape;
+                                    function line(color, fn) {
+                                        ctx.beginPath();
+                                        for (let i = 0; i <= 40; i++) {
+                                            const x = i / 40;
+                                            const y = h - 2 - fn(x) * (h - 4);
+                                            if (i === 0) ctx.moveTo(x * w, y); else ctx.lineTo(x * w, y);
+                                        }
+                                        ctx.lineWidth = 2;
+                                        ctx.strokeStyle = color;
+                                        ctx.stroke();
+                                    }
+                                    const A = x => kind === 0 ? Math.cos(x * Math.PI / 2) : (kind === 1 ? (x < 0.5 ? 1 : 2 * (1 - x)) : (x < 0.97 ? 1 : (1 - x) / 0.03));
+                                    const B = x => kind === 0 ? Math.sin(x * Math.PI / 2) : (kind === 1 ? (x > 0.5 ? 1 : 2 * x) : (x > 0.03 ? 1 : x / 0.03));
+                                    line("#7f71f6", A);
+                                    line("#3fc3d8", B);
+                                }
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                onClicked: {
+                                    root.applyCurve(curveCard.modelData.curve);
+                                    root.curveNow = curveCard.modelData.curve;
+                                }
+                            }
+                        }
+                    }
+                }
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 10
@@ -124,9 +213,10 @@ Category {
                         Layout.minimumWidth: 0
                         spacing: 2
                         Text { Layout.fillWidth: true; text: qsTr("Curva"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                        Text { Layout.fillWidth: true; text: qsTr("Suave mezcla despacio; Corte corta de golpe (scratch)"); color: "#6e7390"; font.pixelSize: 10; wrapMode: Text.WordWrap }
                     }
                     Cutlab.ProtoSeg {
-                        // Suave, Mezcla and Corte; Scratch stays in the Crossfader card below
+                        // Suave, Mezcla and Corte (curves 0, 1 and 3 of the list)
                         readonly property var picks: [0, 1, 3]
                         labels: [qsTr("Suave"), qsTr("Mezcla"), qsTr("Corte")]
                         current: picks.indexOf(root.curveNow)
@@ -144,6 +234,7 @@ Category {
                         Layout.minimumWidth: 0
                         spacing: 2
                         Text { Layout.fillWidth: true; text: qsTr("Hamster (invertido)"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                        Text { Layout.fillWidth: true; text: qsTr("Invierte los lados del crossfader"); color: "#6e7390"; font.pixelSize: 10; wrapMode: Text.WordWrap }
                     }
                     Cutlab.ProtoSeg {
                         labels: [qsTr("No"), qsTr("Sí")]
@@ -156,56 +247,35 @@ Category {
                 }
             }
 
-            // ---------------- Crossfader ----------------
-            Card {
-                title: qsTr("Crossfader")
-                subtitle: qsTr("Scratch and Hard cut open the channel fully in the first millimetres, like a battle mixer.")
+            ColumnLayout {
+                Layout.fillWidth: true
+                spacing: 12
 
-                FormRow {
+                Text {
                     Layout.fillWidth: true
-                    spacing: 12
-
-                    Text {
-                        elide: Text.ElideRight
-                        Layout.minimumWidth: 0
-                        Layout.preferredWidth: 90
-                        color: "#7c7f98"
-                        font.pixelSize: 11
-                        text: qsTr("Curve")
-                    }
-                    Setting.RatioChoice {
-                        id: curveChoice
-
-                        options: root.curves.map(c => c[0])
-                        selected: root.curves[root.curveNow][0]
-
-                        onSelectedChanged: {
-                            const i = options.indexOf(selected);
-                            if (i >= 0 && i !== root.curveIndex()) {
-                                root.applyCurve(i);
-                            }
-                            root.curveNow = Math.max(0, i);
-                        }
-                    }
+                    Layout.topMargin: 8
+                    text: qsTr("AJUSTES DEL CORTE")
+                    color: "#7c7f98"
+                    font.pixelSize: 9
+                    font.weight: Font.ExtraBold
+                    font.letterSpacing: 0.8
+                    Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
                 }
-                // Fine tuning of the cut: how far the fader travels before
-                // the channel is fully open (sharp for scratch)
-                FormRow {
+                // Cut edge: how far the fader travels before the channel is
+                // fully open (0 soft … 1 razor sharp)
+                RowLayout {
                     Layout.fillWidth: true
-                    spacing: 12
-
-                    Text {
-                        elide: Text.ElideRight
+                    spacing: 10
+                    ColumnLayout {
+                        Layout.preferredWidth: 220
                         Layout.minimumWidth: 0
-                        Layout.preferredWidth: 90
-                        color: "#7c7f98"
-                        font.pixelSize: 11
-                        text: qsTr("Cut edge")
+                        spacing: 2
+                        Text { Layout.fillWidth: true; text: qsTr("Borde de corte"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                        Text { Layout.fillWidth: true; text: qsTr("Qué tan pegado al borde empieza a cortar"); color: "#6e7390"; font.pixelSize: 10; wrapMode: Text.WordWrap }
                     }
                     Slider {
                         id: cutSlider
 
-                        // 0 soft (curve 2) … 1 razor sharp (curve 1000)
                         readonly property real minLog: Math.log(2)
                         readonly property real maxLog: Math.log(1000)
 
@@ -219,6 +289,7 @@ Category {
                             xfaderCurve.value = curve;
                             Mixxx.Application.setConfigValue("[Mixer Profile]", "xFaderMode", "0");
                             Mixxx.Application.setConfigValue("[Mixer Profile]", "xFaderCurve", String(curve));
+                            root.curveNow = root.curveIndex();
                         }
 
                         background: Rectangle {
@@ -248,161 +319,52 @@ Category {
                         }
                     }
                     Text {
-                        Layout.minimumWidth: 0
-                        Layout.preferredWidth: 70
+                        Layout.preferredWidth: 44
+                        horizontalAlignment: Text.AlignRight
                         color: "#d1d1d6"
                         font.pixelSize: 11
-                        elide: Text.ElideRight
-                        text: cutSlider.value > 0.85 ? qsTr("Razor") : (cutSlider.value > 0.5 ? qsTr("Sharp") : qsTr("Soft"))
+                        text: Math.round(cutSlider.value * 100) + " %"
                     }
                 }
-                FormRow {
+                // Smart Fader (1.31): on, the crossfader of the controller in
+                // use mixes by itself. Kept by the app ([Cutlab] smart_fader).
+                RowLayout {
                     Layout.fillWidth: true
-                    spacing: 12
-
-                    Text {
-                        elide: Text.ElideRight
+                    spacing: 10
+                    ColumnLayout {
+                        Layout.fillWidth: true
                         Layout.minimumWidth: 0
-                        Layout.preferredWidth: 90
-                        color: "#7c7f98"
-                        font.pixelSize: 11
-                        text: qsTr("Hamster")
+                        spacing: 2
+                        Text { Layout.fillWidth: true; text: qsTr("Smart Fader"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                        Text { Layout.fillWidth: true; text: qsTr("Al mover el crossfader, el tema que entra acerca su BPM al que sale, los bajos pasan de un tema al otro y el volumen va en línea recta. Funciona con el crossfader de cualquier controladora."); color: "#6e7390"; font.pixelSize: 10; wrapMode: Text.WordWrap }
                     }
-                    Setting.RatioChoice {
-                        options: [qsTr("off"), qsTr("on")]
-                        selected: xfaderReverse.value > 0 ? options[1] : options[0]
-
-                        onSelectedChanged: {
-                            const on = selected === options[1];
-                            if (on !== (xfaderReverse.value > 0)) {
-                                xfaderReverse.value = on ? 1 : 0;
-                                Mixxx.Application.setConfigValue("[Mixer Profile]", "xFaderReverse", on ? "1" : "0");
-                            }
-                        }
+                    Cutlab.ProtoSeg {
+                        labels: [qsTr("off"), qsTr("on")]
+                        current: smartFaderControl.value > 0 ? 1 : 0
+                        onPicked: index => smartFaderControl.value = index
                     }
                 }
-                // [AI-generated text, Claude (Anthropic) — start]
-                // Cutlab 1.31: Smart Fader, at the bottom of the crossfader.
-                // On, the crossfader of the controller in use (or of the
-                // screen) mixes by itself: the incoming track moves its BPM
-                // to the outgoing one, the bass goes from one track to the
-                // other and the volume curve is linear. Kept by the app
-                // ([Cutlab] smart_fader, see CutlabBridge.qml).
-                FormRow {
+                // Smart CFX (1.33.6): the choice is shared by both decks.
+                RowLayout {
                     Layout.fillWidth: true
-                    spacing: 12
-
-                    Text {
-                        elide: Text.ElideRight
+                    spacing: 10
+                    ColumnLayout {
+                        Layout.fillWidth: true
                         Layout.minimumWidth: 0
-                        Layout.preferredWidth: 90
-                        color: "#7c7f98"
-                        font.pixelSize: 11
-                        text: qsTr("Smart Fader")
+                        spacing: 2
+                        Text { Layout.fillWidth: true; text: qsTr("Smart CFX"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                        Text { Layout.fillWidth: true; text: qsTr("La perilla de filtro suma el efecto elegido cuanto más se aleja del centro. Vale para los dos decks."); color: "#6e7390"; font.pixelSize: 10; wrapMode: Text.WordWrap }
                     }
-                    Setting.RatioChoice {
-                        options: [qsTr("off"), qsTr("on")]
-                        selected: smartFaderControl.value > 0 ? options[1] : options[0]
-
-                        onSelectedChanged: {
-                            const on = selected === options[1];
-                            if (on !== (smartFaderControl.value > 0)) {
-                                smartFaderControl.value = on ? 1 : 0;
-                            }
-                        }
+                    Cutlab.ProtoSeg {
+                        labels: [qsTr("solo filtro"), qsTr("eco"), qsTr("reverb"), qsTr("flanger")]
+                        current: Math.max(0, Math.min(3, Math.round(smartCfxControl.value)))
+                        onPicked: index => smartCfxControl.value = index
                     }
                 }
-                Text {
-                    Layout.fillWidth: true
-                    Layout.minimumWidth: 0
-                    wrapMode: Text.WordWrap
-                    color: "#6e7390"
-                    font.pixelSize: 10
-                    text: qsTr("Smart Fader: al mover el crossfader, el tema que entra acerca su BPM al que sale, los bajos pasan de un tema al otro y el volumen va en línea recta. Funciona con el crossfader de cualquier controladora.")
-                }
-                // Cutlab 1.33.6: Smart CFX moved here from the tools panel of
-                // the decks (its tab is gone). The choice is shared by both
-                // decks: the filter alone or the effect that goes with the knob.
-                FormRow {
-                    Layout.fillWidth: true
-                    spacing: 12
-
-                    Text {
-                        elide: Text.ElideRight
-                        Layout.minimumWidth: 0
-                        Layout.preferredWidth: 90
-                        color: "#7c7f98"
-                        font.pixelSize: 11
-                        text: qsTr("Smart CFX")
-                    }
-                    Setting.RatioChoice {
-                        options: [qsTr("solo filtro"), qsTr("eco"), qsTr("reverb"), qsTr("flanger")]
-                        selected: options[Math.max(0, Math.min(3, Math.round(smartCfxControl.value)))]
-
-                        onSelectedChanged: {
-                            const i = options.indexOf(selected);
-                            if (i >= 0 && i !== Math.round(smartCfxControl.value)) {
-                                smartCfxControl.value = i;
-                            }
-                        }
-                    }
-                }
-                Text {
-                    Layout.fillWidth: true
-                    Layout.minimumWidth: 0
-                    wrapMode: Text.WordWrap
-                    color: "#6e7390"
-                    font.pixelSize: 10
-                    text: qsTr("Smart CFX: la perilla de filtro suma el efecto elegido cuanto más se aleja del centro. Vale para los dos decks.")
-                }
-                // [AI-generated text, Claude (Anthropic) — end]
             }
+            // [AI-generated text, Claude (Anthropic) — end]
         }
     }
 
-    component Card: Rectangle {
-        id: card
-
-        default property alias content: cardColumn.data
-        property string subtitle
-        property string title
-
-        Layout.fillWidth: true
-        // 1.33.20: no card, as the groups of the prototype (AI-generated, Claude)
-        border.width: 0
-        color: "transparent"
-        implicitHeight: cardColumn.implicitHeight + 16
-        radius: 0
-
-        ColumnLayout {
-            id: cardColumn
-
-            anchors.fill: parent
-            anchors.margins: 2
-            spacing: 10
-
-            Text {
-                elide: Text.ElideRight
-                Layout.minimumWidth: 0
-                Layout.fillWidth: true
-                color: "#7c7f98"
-                font.pixelSize: 9
-                font.weight: Font.ExtraBold
-                font.letterSpacing: 0.8
-                font.capitalization: Font.AllUppercase
-                text: card.title
-                Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
-            }
-            Text {
-                Layout.minimumWidth: 0
-                Layout.fillWidth: true
-                color: "#7c7f98"
-                font.pixelSize: 10
-                text: card.subtitle
-                visible: text !== ""
-                wrapMode: Text.WordWrap
-            }
-        }
-    }
 }
 // [AI-generated text, Claude (Anthropic) — end]
