@@ -304,6 +304,21 @@ void AnalyzerBeats::storeResults(TrackPointer pTrack) {
         pBeats = mixxx::Beats::fromConstTempo(m_sampleRate, mixxx::audio::kStartFramePos, bpm);
     }
 
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.50: what the analysis decided for each track, to compare
+    // it with other apps (djay 102.8 vs 101.8 in Funky President)
+    if (pBeats) {
+        const mixxx::audio::FramePos first = pBeats->firstBeat();
+        const double rate = pBeats->getSampleRate();
+        const mixxx::Bpm trackBpm = pBeats->getBpmInRange(
+                mixxx::audio::kStartFramePos,
+                mixxx::audio::FramePos{pTrack->getDuration() * rate});
+        qInfo() << "AnalyzerBeats result:" << pTrack->getFileInfo().fileName()
+                << "bpm" << trackBpm.value() << "first beat"
+                << (first.isValid() && rate > 0 ? first.value() / rate : -1.0) << "s"
+                << "fixed tempo" << m_bPreferencesFixedTempo << "plugin" << m_pluginId;
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
     pTrack->trySetBeats(pBeats);
 }
 

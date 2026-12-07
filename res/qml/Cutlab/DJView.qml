@@ -980,6 +980,9 @@ Rectangle {
         letsktchToast.opacity = 1;
         letsktchToastTimer.restart();
     }
+    // 1.33.50: a controller that drops or comes back (prototype)
+    ControllerNotice {
+    }
     Rectangle {
         id: letsktchToast
 

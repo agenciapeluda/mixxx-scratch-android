@@ -1,5 +1,7 @@
 #include "controllers/midi/androidmidicontroller.h"
 
+#include <QDateTime>
+
 #include <dlfcn.h>
 #include <jni.h>
 
@@ -567,13 +569,21 @@ void AndroidUsbMidiController::sendShortMsg(
         unsigned char status, unsigned char byte1, unsigned char byte2) {
     const uint8_t packet[4] = {codeIndexNumber(status), status, byte1, byte2};
     if (!m_pDevice->sendMidi(packet, sizeof(packet))) {
-        qCWarning(m_logOutput) << "Error sending short message"
-                               << MidiUtils::formatMidiOpCode(getName(),
-                                          status,
-                                          byte1,
-                                          byte2,
-                                          MidiUtils::channelFromStatus(status),
-                                          MidiUtils::opCodeFromStatus(status));
+        ++m_lostMessages;
+        const qint64 now = QDateTime::currentMSecsSinceEpoch();
+        if (now - m_lastSendWarningMillis >= 2000) {
+            m_lastSendWarningMillis = now;
+            qCWarning(m_logOutput) << "Error sending short message"
+                                   << MidiUtils::formatMidiOpCode(getName(),
+                                              status,
+                                              byte1,
+                                              byte2,
+                                              MidiUtils::channelFromStatus(status),
+                                              MidiUtils::opCodeFromStatus(status))
+                                   << "(" << m_lostMessages << "messages lost so far)";
+        }
+    } else {
+        m_lostMessages = 0;
     }
 }
 

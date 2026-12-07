@@ -162,7 +162,8 @@ class AndroidUsbAudioDevice {
 
     void fillOutputTransfer(libusb_transfer* pTransfer, bool silent);
     int nextPacketFrames();
-    void cancelAndFree(std::vector<libusb_transfer*>* pTransfers, std::atomic<int>* pPending);
+    // false when some transfers did not finish and were left behind
+    bool cancelAndFree(std::vector<libusb_transfer*>* pTransfers, std::atomic<int>* pPending);
     static void outputTransferCallback(libusb_transfer* pTransfer);
     static void feedbackTransferCallback(libusb_transfer* pTransfer);
     static void implicitTransferCallback(libusb_transfer* pTransfer);

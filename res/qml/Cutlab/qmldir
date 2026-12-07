@@ -39,6 +39,7 @@ MainLandscape 1.0 MainLandscape.qml
 HintsBar 1.0 HintsBar.qml
 LibTrackRow 1.0 LibTrackRow.qml
 HotcueColors 1.0 HotcueColors.qml
+ControllerNotice 1.0 ControllerNotice.qml
 DropRadar 1.0 DropRadar.qml
 UprightWaves 1.0 UprightWaves.qml
 MainMenu 1.0 MainMenu.qml

@@ -367,8 +367,13 @@ SoundDeviceStatus SoundManager::setupDevices() {
     // that stream was never closed: two streams on the speaker, crackling,
     // worse with every change. A device that is still open here is closed
     // first, before its outputs are touched, so there is only ever one.
+    // 1.33.50: only the PortAudio/Oboe streams of the phone. The direct USB
+    // device and the network stream are left as they were (closing the REV1
+    // here made its USB event thread, which runs the engine, race with the
+    // reopening: see SoundDeviceAndroidUsb::open)
     for (const auto& pDevice : devices) {
-        if (pDevice->isOpen()) {
+        if (pDevice->isOpen() &&
+                dynamic_cast<SoundDevicePortAudio*>(pDevice.data()) != nullptr) {
             qWarning() << "SoundManager::setupDevices: closing"
                        << pDevice->getDisplayName()
                        << "that was still open";

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstring>
 
 #include "control/controlobject.h"
 #include "soundio/androidusbaudiodevice.h"
@@ -16,6 +17,9 @@ const QString kAppGroup = QStringLiteral("[App]");
 constexpr int kUpdatesPerSecond = 30;
 // Each USB transfer carries this much audio
 constexpr int kTransferMillis = 2;
+// The FIFOs and buffers are made once for this (the largest audio buffer
+// the settings offer), see open()
+constexpr int kMaxFramesPerBuffer = 4096;
 // Lower bound of the audio queued at the USB controller
 constexpr int kMinQueuedMillis = 8;
 
@@ -121,19 +125,51 @@ SoundDeviceStatus SoundDeviceAndroidUsb::open(bool isClkRefDevice, int syncBuffe
     }
     m_framesPerBuffer = m_configFramesPerBuffer > 0 ? m_configFramesPerBuffer : 512;
     const int channels = m_pDevice->outputFormat().channels;
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.50 (Lui, S23): changing the output from the speaker to the
+    // REV1 closed the app. The USB event thread runs the whole engine here
+    // (this device is the clock) and, when a stop took longer than its
+    // timeout, it was still inside render()/readProcess() while the main
+    // thread opened the device again and replaced the FIFOs and the buffers
+    // under it. Now they are made once, big enough for any buffer size
+    // (kMaxFramesPerBuffer), and only emptied when the device opens again:
+    // no memory the event thread may be using is ever freed or moved.
+    if (m_engineBuffer.capacity() < static_cast<size_t>(kMaxFramesPerBuffer * channels)) {
+        m_engineBuffer.reserve(kMaxFramesPerBuffer * channels);
+    }
     m_engineBuffer.assign(m_framesPerBuffer * channels, 0);
     // Enough for one transfer at up to 192 kHz
-    m_renderBuffer.assign((192 * kTransferMillis + 64) * channels, 0);
-    m_pFifo = std::make_unique<FIFO<CSAMPLE>>(
-            nextPowerOfTwo((m_framesPerBuffer * 4 + 1024) * channels));
+    const size_t renderSamples = (192 * kTransferMillis + 64) * channels;
+    if (m_renderBuffer.capacity() < renderSamples) {
+        m_renderBuffer.reserve(renderSamples);
+    }
+    m_renderBuffer.assign(renderSamples, 0);
+    if (!m_pFifo) {
+        m_pFifo = std::make_unique<FIFO<CSAMPLE>>(
+                nextPowerOfTwo((kMaxFramesPerBuffer * 4 + 1024) * channels));
+    } else {
+        m_pFifo->flushReadData(m_pFifo->readAvailable());
+    }
     m_isClkRef = isClkRefDevice;
+    // [AI-generated text, Claude (Anthropic) — end]
 
     // Cutlab: the inputs of the sound card, filled on the USB event thread
     if (m_pDevice->hasCapture()) {
         const int inChannels = m_pDevice->captureFormat().channels;
-        m_pInputFifo = std::make_unique<FIFO<CSAMPLE>>(
-                nextPowerOfTwo((m_framesPerBuffer * 8 + 4096) * inChannels));
-        m_captureScratch.assign((192 * kTransferMillis + 64) * inChannels, 0);
+        if (!m_pInputFifo) {
+            m_pInputFifo = std::make_unique<FIFO<CSAMPLE>>(
+                    nextPowerOfTwo((kMaxFramesPerBuffer * 8 + 4096) * inChannels));
+        } else {
+            m_pInputFifo->flushReadData(m_pInputFifo->readAvailable());
+        }
+        const size_t scratchSamples = (192 * kTransferMillis + 64) * inChannels;
+        if (m_captureScratch.capacity() < scratchSamples) {
+            m_captureScratch.reserve(scratchSamples);
+        }
+        m_captureScratch.assign(scratchSamples, 0);
+        if (m_inputBuffer.capacity() < static_cast<size_t>(kMaxFramesPerBuffer * inChannels)) {
+            m_inputBuffer.reserve(kMaxFramesPerBuffer * inChannels);
+        }
         m_inputBuffer.assign(m_framesPerBuffer * inChannels, 0);
         m_pDevice->setCaptureCallback([this](const uint8_t* pData, int frames) {
             capture(pData, frames);
@@ -347,6 +383,12 @@ void SoundDeviceAndroidUsb::render(uint8_t* pDestination, int frames) {
     const int channels = m_pDevice->outputFormat().channels;
     const int subframeBytes = m_pDevice->outputFormat().subframeBytes;
     const int samples = frames * channels;
+    // Cutlab 1.33.50: closing or closed (a stop that timed out): silence,
+    // and the engine is not run from a device that is going away
+    if (!m_open || !m_pFifo) {
+        std::memset(pDestination, 0, static_cast<size_t>(samples) * subframeBytes);
+        return;
+    }
     if (static_cast<int>(m_renderBuffer.size()) < samples) {
         m_renderBuffer.resize(samples);
     }

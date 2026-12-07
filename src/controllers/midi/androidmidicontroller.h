@@ -157,6 +157,12 @@ class AndroidUsbMidiController : public AndroidMidiControllerBase {
 
     bool sendBytes(const QByteArray& data) override;
 
+    // Cutlab 1.33.50: the lights of a controller that is gone failed one by
+    // one (1,000+ warnings in a log): a warning with how many were lost at
+    // most every 2 s
+    qint64 m_lastSendWarningMillis = 0;
+    int m_lostMessages = 0;
+
     bool isPolling() const override {
         return true;
     }

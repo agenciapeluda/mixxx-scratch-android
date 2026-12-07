@@ -135,6 +135,18 @@ Item {
             const mode = Mixxx.Application.configValue("[Mixer Profile]", "xFaderMode", "");
             const curve = Mixxx.Application.configValue("[Mixer Profile]", "xFaderCurve", "");
             const reverse = Mixxx.Application.configValue("[Mixer Profile]", "xFaderReverse", "");
+            // [AI-generated text, Claude (Anthropic) — start]
+            // Cutlab 1.33.50 (Lui): with nothing chosen yet the crossfader is
+            // constant power ("Smooth" in Ajustes): in the middle each deck
+            // is at -3 dB, so the sum of two tracks does not get louder (the
+            // stock additive mode puts both at full there)
+            if (mode === "" && curve === "") {
+                Mixxx.Application.setConfigValue("[Mixer Profile]", "xFaderMode", "1");
+                Mixxx.Application.setConfigValue("[Mixer Profile]", "xFaderCurve", "1.0");
+                startupXfaderMode.value = 1;
+                startupXfaderCurve.value = 1.0;
+            }
+            // [AI-generated text, Claude (Anthropic) — end]
             if (mode !== "")
                 startupXfaderMode.value = parseInt(mode);
             if (curve !== "")

@@ -929,7 +929,8 @@ void AndroidUsbAudioDevice::fillOutputTransfer(libusb_transfer* pTransfer, bool 
         totalFrames += frames;
     }
     pTransfer->length = totalFrames * frameBytes;
-    if (silent) {
+    // Cutlab 1.33.50: with no callback (stopped) or no output running, silence
+    if (silent || !m_outputRunning || !m_renderCallback) {
         std::memset(pTransfer->buffer, 0, pTransfer->length);
     } else {
         m_renderCallback(pTransfer->buffer, totalFrames);
@@ -1069,10 +1070,10 @@ void AndroidUsbAudioDevice::captureTransferCallback(libusb_transfer* pTransfer) 
     --pThis->m_captureTransfersPending;
 }
 
-void AndroidUsbAudioDevice::cancelAndFree(
+bool AndroidUsbAudioDevice::cancelAndFree(
         std::vector<libusb_transfer*>* pTransfers, std::atomic<int>* pPending) {
     if (pTransfers->empty()) {
-        return;
+        return true;
     }
     for (libusb_transfer* pTransfer : *pTransfers) {
         libusb_cancel_transfer(pTransfer);
@@ -1091,7 +1092,8 @@ void AndroidUsbAudioDevice::cancelAndFree(
             libusb_handle_events_timeout_completed(m_pContext, &timeout, nullptr);
         }
     }
-    if (*pPending > 0) {
+    const bool finished = *pPending == 0;
+    if (!finished) {
         qWarning() << "USB transfers of" << m_productName << "did not finish, leaking them";
     } else {
         for (libusb_transfer* pTransfer : *pTransfers) {
@@ -1100,6 +1102,7 @@ void AndroidUsbAudioDevice::cancelAndFree(
     }
     pTransfers->clear();
     *pPending = 0;
+    return finished;
 }
 
 void AndroidUsbAudioDevice::stopOutput() {
@@ -1108,9 +1111,15 @@ void AndroidUsbAudioDevice::stopOutput() {
         return;
     }
     m_outputRunning = false;
-    cancelAndFree(&m_outputTransfers, &m_outputTransfersPending);
+    const bool outputFinished = cancelAndFree(&m_outputTransfers, &m_outputTransfersPending);
     cancelAndFree(&m_feedbackTransfers, &m_feedbackTransfersPending);
     cancelAndFree(&m_captureTransfers, &m_captureTransfersPending);
+    // Cutlab 1.33.50: with every output transfer finished nobody can call it
+    // again; when some were left behind (they still point here) it stays, and
+    // m_outputRunning = false keeps it from being called
+    if (outputFinished) {
+        m_renderCallback = nullptr;
+    }
     m_framesInFlight = 0;
     if (!m_disconnected) {
         // Zero bandwidth altsettings
