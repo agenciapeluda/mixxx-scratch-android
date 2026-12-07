@@ -235,6 +235,13 @@ Rectangle {
         return armed;
     }
     // [AI-generated text, Claude (Anthropic) — end]
+    // [AI-generated text, Claude (Anthropic)] if it is already on screen when
+    // it is created, onVisibleChanged never fires: arm it from the start.
+    Component.onCompleted: {
+        if (root.visible) {
+            root.shownAt = Date.now() - root.loadArmMs;
+        }
+    }
     onVisibleChanged: {
         if (visible) {
             root.shownAt = Date.now();

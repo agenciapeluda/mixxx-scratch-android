@@ -405,5 +405,4 @@ Category {
         }
     }
 }
-}
 // [AI-generated text, Claude (Anthropic) — end]
