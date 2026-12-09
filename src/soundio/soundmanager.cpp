@@ -1,5 +1,6 @@
 #include "soundio/soundmanager.h"
 
+#include <QDateTime>
 #include <QTimer>
 
 #include <qlogging.h>
@@ -745,6 +746,23 @@ void SoundManager::logUnderflows() {
             return QStringLiteral("code");
         }
     };
+    // Cutlab 1.33.52: holes and steps in the main output, even with no late buffer
+    if (m_pEngineMixer) {
+        const GlitchDetector::Summary g = m_pEngineMixer->glitchDetector()->take();
+        if (g.holes > 0 || g.steps > 0) {
+            qInfo().noquote()
+                    << QStringLiteral(
+                               "CUTLAB-GLITCH main output in the last 5 s: holes x%1 "
+                               "(worst %2 frames = %3 ms), steps x%4 (worst %5), last at %6")
+                               .arg(g.holes)
+                               .arg(g.worstHoleFrames)
+                               .arg(g.worstHoleFrames * 1000.0 / 48000.0, 0, 'f', 2)
+                               .arg(g.steps)
+                               .arg(g.worstStep, 0, 'f', 2)
+                               .arg(QDateTime::fromMSecsSinceEpoch(g.lastAtMs)
+                                               .toString(QStringLiteral("HH:mm:ss.zzz")));
+        }
+    }
     QStringList parts;
     for (int code = 0; code < kUnderflowCodes; ++code) {
         const int count = m_underflowCodes[code].loadRelaxed();

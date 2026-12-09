@@ -14,6 +14,7 @@
 #include "engine/channels/enginechannel.h"
 #include "engine/effects/groupfeaturestate.h"
 #include "engine/engineobject.h"
+#include "engine/glitchdetector.h"
 #include "preferences/usersettings.h"
 #include "recording/recordingmanager.h"
 #include "soundio/soundmanager.h"
@@ -96,6 +97,10 @@ class EngineMixer : public QObject, public AudioSource {
     }
 
     // Provide access to the sync lock so enginebuffers can know what their rate controller is.
+    GlitchDetector* glitchDetector() {
+        return &m_glitchDetector;
+    }
+
     EngineSync* getEngineSync() const{
         return m_pEngineSync.get();
     }
@@ -245,6 +250,7 @@ class EngineMixer : public QObject, public AudioSource {
 
   protected:
     // The main buffer is protected so it can be accessed by test subclasses.
+    GlitchDetector m_glitchDetector;
     mixxx::SampleBuffer m_main;
 
     // ControlObjects for switching off unnecessary processing

@@ -785,6 +785,8 @@ void EngineMixer::process(const std::size_t bufferSize) {
             }
         }
         m_pMainDelay->process(m_main.data(), bufferSize);
+        // Cutlab 1.33.52: counts holes and steps of what leaves the main output
+        m_glitchDetector.process(m_main.data(), bufferSize);
 
         if (boothEnabled) {
             m_pBoothDelay->process(m_booth.data(), bufferSize);

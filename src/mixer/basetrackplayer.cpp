@@ -621,6 +621,11 @@ void BaseTrackPlayerImpl::slotLoadFailed(TrackPointer pTrack, const QString& rea
 void BaseTrackPlayerImpl::slotTrackLoaded(TrackPointer pNewTrack,
                                           TrackPointer pOldTrack) {
     //qDebug() << "BaseTrackPlayerImpl::slotTrackLoaded" << pNewTrack.get() << pOldTrack.get();
+    // Cutlab 1.33.52: a trace with the time, to line up with audio cuts
+    if (pNewTrack) {
+        qInfo().noquote() << QStringLiteral("CUTLAB-EV track loaded in %1: %2")
+                                     .arg(getGroup(), pNewTrack->getFileInfo().fileName());
+    }
     if (!pNewTrack &&
             pOldTrack &&
             pOldTrack == m_pLoadedTrack) {

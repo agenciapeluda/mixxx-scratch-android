@@ -200,6 +200,9 @@ void QmlApplicationProxy::setConfigValue(
     VERIFY_OR_DEBUG_ASSERT(s_pConfig) {
         return;
     }
+    // Cutlab 1.33.52: a trace with the time, to line up with audio cuts
+    qInfo().noquote() << QStringLiteral("CUTLAB-EV pref %1 %2 = %3")
+                                 .arg(group, key, value.left(60));
     s_pConfig->set(ConfigKey(group, key), ConfigValue(value));
     s_pConfig->save();
 }

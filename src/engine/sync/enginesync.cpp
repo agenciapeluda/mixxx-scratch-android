@@ -1,6 +1,7 @@
 #include "engine/sync/enginesync.h"
 
 #include <QMetaType>
+#include <QThread>
 
 #include "engine/channels/enginechannel.h"
 #include "engine/enginebuffer.h"
@@ -31,6 +32,13 @@ EngineSync::~EngineSync() {
 }
 
 void EngineSync::requestSyncMode(Syncable* pSyncable, SyncMode mode) {
+    // Cutlab 1.33.52: a trace with the time, to line up with audio cuts
+    // (never from the audio thread: a log call takes a lock)
+    if (pSyncable && QThread::currentThread()->objectName() != QLatin1String("Engine")) {
+        qInfo().noquote() << QStringLiteral("CUTLAB-EV sync request %1 mode %2")
+                                     .arg(pSyncable->getGroup())
+                                     .arg(static_cast<int>(mode));
+    }
     if (kLogger.traceEnabled()) {
         kLogger.trace() << "requestSyncMode" << pSyncable->getGroup() << mode;
     }

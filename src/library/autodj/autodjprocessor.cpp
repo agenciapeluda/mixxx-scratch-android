@@ -266,6 +266,8 @@ void AutoDJProcessor::fadeNow() {
         return;
     }
 
+    qInfo() << "CUTLAB-EV autodj fade now";
+
     double crossfader = getCrossfader();
     DeckAttributes* pLeftDeck = getLeftDeck();
     DeckAttributes* pRightDeck = getRightDeck();
@@ -901,6 +903,8 @@ void AutoDJProcessor::playerPositionChanged(DeckAttributes* pAttributes,
             if (thisDeckPlaying || thisPlayPosition >= 1.0 || fromDeckAtFadeOrEnd) {
                 // Set the state as FADING.
                 m_eState = thisDeck->isLeft() ? ADJ_LEFT_FADING : ADJ_RIGHT_FADING;
+                qInfo().noquote() << QStringLiteral("CUTLAB-EV autodj fade start from %1 (%2)")
+                                             .arg(thisDeck->group, QString::fromLatin1(autoDJStateName(m_eState)));
                 if (kLogger.debugEnabled()) {
                     kLogger.debug() << "playerPositionChanged" << thisDeck->group
                                     << "start fade" << autoDJStateName(m_eState)
