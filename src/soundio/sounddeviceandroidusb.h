@@ -79,4 +79,5 @@ class SoundDeviceAndroidUsb : public SoundDevice {
     PerformanceTimer m_clkRefTimer;
     mixxx::Duration m_timeInAudioCallback;
     SINT m_framesSinceAudioLatencyUsageUpdate;
+    SINT m_renderedFrames = 0;
 };

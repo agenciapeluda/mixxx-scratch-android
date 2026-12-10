@@ -151,6 +151,7 @@ SoundDeviceStatus SoundDeviceAndroidUsb::open(bool isClkRefDevice, int syncBuffe
         m_pFifo->flushReadData(m_pFifo->readAvailable());
     }
     m_isClkRef = isClkRefDevice;
+    m_renderedFrames = 0;
     if (!m_isClkRef) {
         m_secondaryFeed.reset(sampleRate,
                 channels,
@@ -382,6 +383,13 @@ void SoundDeviceAndroidUsb::processEngine() {
     m_pSoundManager->processUnderflowHappened(m_framesPerBuffer);
 
     m_pFifo->write(m_engineBuffer.data(), m_framesPerBuffer * channels);
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.52: a callback that used most of its time is the one that
+    // makes the next one late; counted so the log says how often
+    if (m_clkRefTimer.elapsed().toDoubleSeconds() > 0.8 * m_framesPerBuffer / sampleRate) {
+        m_pSoundManager->underflowHappened(30);
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
     updateAudioLatencyUsage(m_framesPerBuffer);
 }
 
@@ -400,6 +408,14 @@ void SoundDeviceAndroidUsb::render(uint8_t* pDestination, int frames) {
     }
 
     if (m_isClkRef) {
+        // Cutlab 1.33.52: no other transfer queued when one is refilled: the
+        // card has nothing to play from now until this one is submitted, a
+        // hole that the engine counters could not see. Not the first second.
+        m_renderedFrames += frames;
+        if (m_renderedFrames > static_cast<SINT>(m_sampleRate.value()) &&
+                m_pDevice->framesInFlight() <= 0) {
+            m_pSoundManager->underflowHappened(29);
+        }
         while (m_pFifo->readAvailable() < samples) {
             processEngine();
         }

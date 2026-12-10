@@ -1373,4 +1373,12 @@ void SoundDevicePortAudio::updateAudioLatencyUsage(
     }
     // measure time in Audio callback at the very last
     m_timeInAudioCallback += m_clkRefTimer.elapsed();
+#ifdef __ANDROID__
+    // Cutlab 1.33.52: a callback that used most of its time is the one that
+    // makes the next one late (counted as code 30 in the audio log)
+    if (m_clkRefTimer.elapsed().toDoubleSeconds() >
+            0.8 * framesPerBuffer / m_sampleRate.toDouble()) {
+        m_pSoundManager->underflowHappened(30);
+    }
+#endif
 }

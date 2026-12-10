@@ -742,6 +742,10 @@ void SoundManager::logUnderflows() {
         case 27:
         case 28:
             return QStringLiteral("direct USB audio");
+        case 29:
+            return QStringLiteral("USB card ran out of queued audio");
+        case 30:
+            return QStringLiteral("engine callback took over 80% of its time");
         default:
             return QStringLiteral("code");
         }
