@@ -882,7 +882,17 @@ void EngineBuffer::applyKeylockEngine(int index) {
     if (m_bScalerOverride) {
         return;
     }
-    const KeylockEngine engine = static_cast<KeylockEngine>(index);
+    KeylockEngine engine = static_cast<KeylockEngine>(index);
+#if defined(__ANDROID__)
+    // Cutlab 1.33.53: the hidden decks of letsktch! (3 and 4) play the beat
+    // while the voice is scratched. They always use the light scaler (like
+    // the default of the phone), even when Rubber Band 3 is picked for the
+    // rest: R3 on a stem deck stretches 8 channels and, next to the scratched
+    // deck, took the engine over its time (code 30 x500 per 5 s).
+    if (m_group == QLatin1String("[Channel3]") || m_group == QLatin1String("[Channel4]")) {
+        engine = KeylockEngine::SoundTouch;
+    }
+#endif
     switch (engine) {
     case KeylockEngine::SoundTouch:
         m_pScaleKeylock = m_pScaleST;

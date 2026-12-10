@@ -1,5 +1,7 @@
 #include "engine/enginemixer.h"
 
+#include "engine/enginecost.h"
+
 #include <algorithm>
 #include <memory>
 
@@ -328,7 +330,11 @@ void EngineMixer::processChannels(std::size_t bufferSize) {
         ChannelInfo* pChannelInfo = m_activeChannels[i];
         auto& pChannel = pChannelInfo->m_pChannel;
         DEBUG_ASSERT(pChannelInfo->m_pBuffer.size() >= static_cast<SINT>(bufferSize));
+        // Cutlab 1.33.53: the time of each deck, read by the audio log
+        const auto costStart = std::chrono::steady_clock::now();
         pChannel->process(pChannelInfo->m_pBuffer.data(), bufferSize);
+        mixxx::enginecost::add(mixxx::enginecost::slotOf(pChannel->getGroup()),
+                std::chrono::steady_clock::now() - costStart);
 
         // Collect metadata for effects
         if (m_pEngineEffectsManager) {

@@ -1,5 +1,7 @@
 #include "soundio/soundmanager.h"
 
+#include "engine/enginecost.h"
+
 #include <QDateTime>
 #include <QTimer>
 
@@ -776,8 +778,26 @@ void SoundManager::logUnderflows() {
             m_underflowCodesLogged[code] = count;
         }
     }
+    // Cutlab 1.33.53: the time each deck took in the engine callback (avg/worst
+    // ms), read and cleared every 5 s; printed only with a late buffer
+    QStringList decks;
+    for (int slot = 0; slot < mixxx::enginecost::kSlots; ++slot) {
+        auto& s = mixxx::enginecost::slots()[slot];
+        const int count = s.count.exchange(0, std::memory_order_relaxed);
+        const int sumUs = s.sumUs.exchange(0, std::memory_order_relaxed);
+        const int worstUs = s.worstUs.exchange(0, std::memory_order_relaxed);
+        if (count > 0 && slot > 0) {
+            decks << QStringLiteral("%1 %2/%3")
+                             .arg(slot)
+                             .arg(sumUs / 1000.0 / count, 0, 'f', 2)
+                             .arg(worstUs / 1000.0, 0, 'f', 2);
+        }
+    }
     if (parts.isEmpty()) {
         return;
+    }
+    if (!decks.isEmpty()) {
+        parts << QStringLiteral("deck ms avg/worst: %1").arg(decks.join(QStringLiteral(", ")));
     }
     QStringList outputs;
     for (const auto& pDevice : std::as_const(m_devices)) {

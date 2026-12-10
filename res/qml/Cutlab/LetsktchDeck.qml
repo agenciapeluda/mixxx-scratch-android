@@ -249,7 +249,9 @@ Item {
         helperDeck.pfl.value = 0;
         helperDeck.sync.value = 0;
         helperStems.muteOnly(root.scratchStem);
-        helperDeck.play.value = main.play.value > 0 ? 1 : 0;
+        // 1.33.53: the beat always starts with the pad, like a loop. Tied to
+        // the play of the deck it did not sound when the record was held (DVS)
+        helperDeck.play.value = 1;
     }
 
     function exit() {
@@ -416,11 +418,15 @@ Item {
             root.followTempo();
         }
     }
-    // The beat plays and stops with the deck
+    // The beat starts with the deck if it was held; it never stops with it
+    // (a DVS record held by hand or a stopped platter used to cut the beat).
+    // The Scratch pad ends it.
     Connections {
         target: root.active && !root.beatPending ? main.play : null
         function onValueChanged() {
-            helperDeck.play.value = main.play.value > 0 ? 1 : 0;
+            if (main.play.value > 0) {
+                helperDeck.play.value = 1;
+            }
         }
     }
 
