@@ -96,6 +96,12 @@ void AnalyzerThread::doRun() {
     if (!(m_modeFlags & AnalyzerModeFlags::LowPriority)) {
         mixxx::setCurrentThreadNice(mixxx::kNiceLoadedTrackAnalysis);
     }
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.52: both kinds of analysis stay on the efficiency cores, so
+    // the fast ones are left to the audio engine, the USB audio thread and
+    // the interface
+    mixxx::keepCurrentThreadOnSlowCores();
+    // [AI-generated text, Claude (Anthropic) — end]
 #endif
     std::unique_ptr<AnalysisDao> pAnalysisDao;
     // The thread-local database connection  must not be closed

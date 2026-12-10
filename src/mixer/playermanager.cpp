@@ -32,7 +32,13 @@ const QString kAppGroup = QStringLiteral("[App]");
 const QString kLegacyGroup = QStringLiteral("[Master]");
 
 // Utilize half of the available cores for adhoc analysis of tracks
+// Cutlab 1.33.52: two threads on the efficiency cores are enough for the tracks
+// loaded on the decks; four of them took the CPU of the audio on loading
+#ifdef __ANDROID__
+const int kNumberOfAnalyzerThreads = 2;
+#else
 const int kNumberOfAnalyzerThreads = math_max(1, QThread::idealThreadCount() / 2);
+#endif
 
 const QRegularExpression kDeckRegex(QStringLiteral("^\\[Channel(\\d+)\\]$"));
 const QRegularExpression kSamplerRegex(QStringLiteral("^\\[Sampler(\\d+)\\]$"));

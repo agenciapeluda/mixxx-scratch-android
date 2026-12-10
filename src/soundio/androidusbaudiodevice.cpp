@@ -15,6 +15,7 @@
 #include <cstring>
 
 #include "controllers/android.h"
+#include "util/threadnice.h"
 
 namespace mixxx {
 namespace androidusb {
@@ -86,6 +87,20 @@ void raiseThreadPriority() {
     if (setpriority(PRIO_PROCESS, gettid(), -19) != 0) {
         setpriority(PRIO_PROCESS, gettid(), -16);
     }
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.52: this thread runs the whole engine when the sound card is
+    // the clock (and the DVS decoding with it), but unlike the Oboe callback
+    // it was never kept off the efficiency cores. On the S23 the scheduler
+    // put it on the 2.0 GHz Cortex-A510 most of the time, where a busy mix
+    // crackles. Only the fast cores now.
+    {
+        const int fastCores = mixxx::keepCurrentThreadOnFastCores();
+        qInfo() << "USB audio thread" << gettid()
+                << (fastCores > 0
+                                   ? QStringLiteral("kept on %1 fast cores").arg(fastCores)
+                                   : QStringLiteral("may run on any core"));
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
 #if defined(__aarch64__)
     // The audio engine runs on this thread: enable flush-to-zero (FPCR bit
     // 24) to avoid the denormal performance penalty, like the other sound

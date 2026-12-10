@@ -53,6 +53,8 @@ constexpr int kDriftCompensationStart = 3;
 // Is rounded up to the next power of 2 (4 in this case)
 constexpr int kFifoSize = 2 * kDriftReserve + 1;
 
+// Cutlab 1.33.52: smallest buffer of a Bluetooth output (frames)
+constexpr SINT kBluetoothMinFrames = 2048;
 constexpr int kCpuUsageUpdateRate = 30; // in 1/s, fits to display frame rate
 
 // We warn only at invalid timing 3, since the first two
@@ -265,6 +267,23 @@ SoundDeviceStatus SoundDevicePortAudio::open(bool isClkRefDevice, int syncBuffer
     }
 
     SINT framesPerBuffer = m_configFramesPerBuffer;
+#ifdef __ANDROID__
+    // [AI-generated text, Claude (Anthropic) — start]
+    // Cutlab 1.33.52: a Bluetooth output already plays 150-250 ms late, so
+    // the 10 ms buffer asked for a wired output buys nothing there, and costs:
+    // the callback thread has to be on time every 10 ms, which loading a
+    // track (decoding, database, analysis) or any other burst of work
+    // breaks, and a cut is heard. A music player keeps a deep buffer for
+    // that. Here at least 2048 frames (43 ms at 48 kHz, the top of the
+    // latency setting); the setting itself is not changed.
+    if (m_strDisplayName.endsWith(QStringLiteral(": Bluetooth")) &&
+            framesPerBuffer < kBluetoothMinFrames) {
+        qInfo() << "Bluetooth output" << m_strDisplayName << "opened with"
+                << kBluetoothMinFrames << "frames instead of" << framesPerBuffer;
+        framesPerBuffer = kBluetoothMinFrames;
+    }
+    // [AI-generated text, Claude (Anthropic) — end]
+#endif
     if (m_deviceTypeId == paJACK && framesPerBuffer <= 1024) {
         // Up to a Jack buffer size of 1024 frames/period, PortAudio is able to
         // follow the Jack buffer size dynamically.

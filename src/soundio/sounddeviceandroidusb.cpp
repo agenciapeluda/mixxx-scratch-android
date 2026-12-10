@@ -151,6 +151,12 @@ SoundDeviceStatus SoundDeviceAndroidUsb::open(bool isClkRefDevice, int syncBuffe
         m_pFifo->flushReadData(m_pFifo->readAvailable());
     }
     m_isClkRef = isClkRefDevice;
+    if (!m_isClkRef) {
+        m_secondaryFeed.reset(sampleRate,
+                channels,
+                kTransferMillis * sampleRate / 1000,
+                static_cast<int>(m_framesPerBuffer));
+    }
     // [AI-generated text, Claude (Anthropic) — end]
 
     // Cutlab: the inputs of the sound card, filled on the USB event thread
@@ -397,13 +403,21 @@ void SoundDeviceAndroidUsb::render(uint8_t* pDestination, int frames) {
         while (m_pFifo->readAvailable() < samples) {
             processEngine();
         }
-    }
-    int read = m_pFifo->read(m_renderBuffer.data(), samples);
-    if (read < samples) {
-        if (m_open) {
+        const int read = m_pFifo->read(m_renderBuffer.data(), samples);
+        if (read < samples) {
+            if (m_open) {
+                m_pSoundManager->underflowHappened(28);
+            }
+            std::fill(m_renderBuffer.begin() + read, m_renderBuffer.begin() + samples, 0.0f);
+        }
+    } else {
+        // Cutlab 1.33.52: another device is the clock; a cushion against the
+        // delays of the engine thread and a follow-up of the drift between the
+        // two clocks (see UsbSecondaryFeed)
+        const auto result = m_secondaryFeed.process(m_pFifo.get(), m_renderBuffer.data(), frames);
+        if (result == UsbSecondaryFeed<FIFO<CSAMPLE>>::Result::RanDry && m_open) {
             m_pSoundManager->underflowHappened(28);
         }
-        std::fill(m_renderBuffer.begin() + read, m_renderBuffer.begin() + samples, 0.0f);
     }
 
     // Float to little endian signed integers

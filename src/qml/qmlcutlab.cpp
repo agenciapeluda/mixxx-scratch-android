@@ -3326,7 +3326,12 @@ bool QmlCutlab::shareLog() const {
 #ifdef Q_OS_ANDROID
     QStringList files;
     const QString settingsPath = CmdlineArgs::Instance().getSettingsPath();
-    for (const QString& name : {QStringLiteral("mixxx.log"), QStringLiteral("mixxx.log.1")}) {
+    // Cutlab 1.33.52: every run that is kept (6), not only this one and the
+    // one before: a long session was lost when two launches later pushed it
+    // out of what the button sent
+    for (int run = 0; run <= 5; ++run) {
+        const QString name = run == 0 ? QStringLiteral("mixxx.log")
+                                      : QStringLiteral("mixxx.log.%1").arg(run);
         const QString path = QDir(settingsPath).filePath(name);
         if (QFileInfo::exists(path)) {
             files.append(path);
@@ -3335,7 +3340,7 @@ bool QmlCutlab::shareLog() const {
     // The crash reports
     const QDir crashes(mixxx::android::logsDirectory());
     for (const QFileInfo& info : crashes.entryInfoList(QDir::Files, QDir::Time)) {
-        if (files.size() >= 8) {
+        if (files.size() >= 12) {
             break;
         }
         if (info.fileName() != QStringLiteral("mixxx-previous.log")) {

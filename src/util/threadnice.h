@@ -25,9 +25,9 @@ namespace mixxx {
 constexpr int kNiceUrgentAudio = -19;
 constexpr int kNiceAudio = -16;
 constexpr int kNiceBackground = 10;
-/// The analysis of a track loaded on a deck: before the library's batch,
-/// after the interface
-constexpr int kNiceLoadedTrackAnalysis = 5;
+/// The analysis of a track loaded on a deck (1.33.52: background, like the
+/// library's batch, but on its own two threads)
+constexpr int kNiceLoadedTrackAnalysis = 10;
 
 /// Sets the nice value of the calling thread (Android only, best effort)
 inline void setCurrentThreadNice(int nice) {
@@ -78,6 +78,59 @@ inline int keepCurrentThreadOnFastCores() {
             ++allowed;
         }
     }
+    if (allowed == 0 || allowed == count) {
+        return 0;
+    }
+    if (sched_setaffinity(gettid(), sizeof(set), &set) != 0) {
+        return 0;
+    }
+    return allowed;
+#else
+    return 0;
+#endif
+}
+
+/// Keeps the calling thread on the efficiency cores only (Android only, best
+/// effort), for background work such as the analysis of tracks. The audio
+/// engine and the interface get the fast cores to themselves instead of
+/// sharing them with four decoding threads. Returns the number of cores it
+/// may run on, 0 when unchanged (all cores alike, or the call failed).
+///
+/// [AI-generated text, Claude (Anthropic) — start]
+/// Cutlab 1.33.52: before, the analysis of a loaded track ran on up to four
+/// threads that the scheduler was free to put on the same fast cores that
+/// run the audio callback, the USB audio thread and the interface.
+/// [AI-generated text, Claude (Anthropic) — end]
+inline int keepCurrentThreadOnSlowCores() {
+#ifdef __ANDROID__
+    const int count = static_cast<int>(sysconf(_SC_NPROCESSORS_CONF));
+    if (count <= 1 || count > CPU_SETSIZE) {
+        return 0;
+    }
+    QList<qint64> maxFreq;
+    qint64 lowest = -1;
+    for (int cpu = 0; cpu < count; ++cpu) {
+        QFile file(QStringLiteral("/sys/devices/system/cpu/cpu%1/cpufreq/cpuinfo_max_freq")
+                        .arg(cpu));
+        qint64 freq = -1;
+        if (file.open(QIODevice::ReadOnly)) {
+            freq = file.readAll().trimmed().toLongLong();
+        }
+        maxFreq.append(freq);
+        if (freq > 0 && (lowest < 0 || freq < lowest)) {
+            lowest = freq;
+        }
+    }
+    cpu_set_t set;
+    CPU_ZERO(&set);
+    int allowed = 0;
+    for (int cpu = 0; cpu < count; ++cpu) {
+        if (maxFreq[cpu] > 0 && maxFreq[cpu] == lowest) {
+            CPU_SET(cpu, &set);
+            ++allowed;
+        }
+    }
+    // Unreadable frequencies or every core alike: leave the thread alone
     if (allowed == 0 || allowed == count) {
         return 0;
     }

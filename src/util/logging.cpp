@@ -237,9 +237,10 @@ QString rotateLogFilesAndGetFilePath(const QString& logDirPath) {
 
     QString logFilePath;
     // Rotate old logfiles.
-    // Cutlab 1.32.8: on Android 3 runs are kept (mixxx.log, .1, .2), not 11
+    // Cutlab 1.32.8: on Android 3 runs are kept (mixxx.log, .1, .2), not 11;
+    // 1.33.52: 6 (up to .5), a long session survives a few more launches
 #ifdef __ANDROID__
-    constexpr int kOldestLog = 1;
+    constexpr int kOldestLog = 4;
 #else
     constexpr int kOldestLog = 9;
 #endif

@@ -8,6 +8,7 @@
 
 #include "control/pollingcontrolproxy.h"
 #include "soundio/sounddevice.h"
+#include "soundio/usbsecondaryfeed.h"
 #include "util/duration.h"
 #include "util/fifo.h"
 #include "util/performancetimer.h"
@@ -50,6 +51,8 @@ class SoundDeviceAndroidUsb : public SoundDevice {
 
     std::shared_ptr<mixxx::androidusb::AndroidUsbAudioDevice> m_pDevice;
     std::unique_ptr<FIFO<CSAMPLE>> m_pFifo;
+    // Cutlab 1.33.52: the feed when another device is the clock
+    UsbSecondaryFeed<FIFO<CSAMPLE>> m_secondaryFeed;
     std::vector<CSAMPLE> m_engineBuffer;
     std::vector<CSAMPLE> m_renderBuffer;
     // Cutlab: audio input (vinyl control, microphone) of the sound card
