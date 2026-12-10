@@ -782,7 +782,7 @@ void SoundManager::logUnderflows() {
     // ms), read and cleared every 5 s; printed only with a late buffer
     QStringList decks;
     for (int slot = 0; slot < mixxx::enginecost::kSlots; ++slot) {
-        auto& s = mixxx::enginecost::slots()[slot];
+        auto& s = mixxx::enginecost::table()[slot];
         const int count = s.count.exchange(0, std::memory_order_relaxed);
         const int sumUs = s.sumUs.exchange(0, std::memory_order_relaxed);
         const int worstUs = s.worstUs.exchange(0, std::memory_order_relaxed);

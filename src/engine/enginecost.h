@@ -21,7 +21,7 @@ struct Slot {
     std::atomic<int> count{0};
 };
 
-inline std::array<Slot, kSlots>& slots() {
+inline std::array<Slot, kSlots>& table() {
     static std::array<Slot, kSlots> s;
     return s;
 }
@@ -41,7 +41,7 @@ inline int slotOf(const QString& group) {
 inline void add(int slot, std::chrono::steady_clock::duration took) {
     const int us = static_cast<int>(
             std::chrono::duration_cast<std::chrono::microseconds>(took).count());
-    Slot& s = slots()[slot];
+    Slot& s = table()[slot];
     s.sumUs.fetch_add(us, std::memory_order_relaxed);
     s.count.fetch_add(1, std::memory_order_relaxed);
     int worst = s.worstUs.load(std::memory_order_relaxed);
