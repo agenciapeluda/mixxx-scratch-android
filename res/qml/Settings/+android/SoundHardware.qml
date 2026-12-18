@@ -60,6 +60,17 @@ Category {
     property var customMain: null
     property var customHead: null
     property var outputChoices: []
+    // 1.33.54: the dropdowns show what is really configured (nothing if it
+    // is not in the list) and follow the list when a device is plugged in
+    property int knownDeviceCount: -1
+    function indexOfMain() {
+        const c = root.customMain;
+        return c ? root.outputChoices.indexOf(c) : -1;
+    }
+    function indexOfHead() {
+        const c = root.customHead;
+        return c ? root.outputChoices.indexOf(c) + 1 : 0;
+    }
     function updateOutputChoices() {
         let list = [];
         let devices = Mixxx.SoundManager.availableOutputDevices(soundApi.selected) || [];
@@ -71,6 +82,7 @@ Category {
             }
         }
         root.outputChoices = list;
+        root.knownDeviceCount = devices.length;
         // What is configured now
         root.customMain = null;
         root.customHead = null;
@@ -532,13 +544,12 @@ Category {
                             Layout.preferredWidth: 260
                             textRole: "label"
                             model: (root.outputChoices)
-                            currentIndex: {
-                                const c = root.customMain;
-                                const i = c ? root.outputChoices.indexOf(c) : -1;
-                                return Math.max(0, i);
-                            }
+                            currentIndex: root.indexOfMain()
+                            // A new list resets the index of a ComboBox: bind it again
+                            onModelChanged: currentIndex = Qt.binding(() => root.indexOfMain())
                             onActivated: index => {
                                 root.customMain = root.outputChoices[index];
+                                currentIndex = Qt.binding(() => root.indexOfMain());
                                 root.activePreset = "custom";
                                 root.presetChosen = true;
                                 root.presetMessage = "";
@@ -560,13 +571,11 @@ Category {
                             Layout.preferredWidth: 260
                             textRole: "label"
                             model: [{"label": qsTr("Ninguna")}].concat(root.outputChoices)
-                            currentIndex: {
-                                const c = root.customHead;
-                                const i = c ? root.outputChoices.indexOf(c) : -1;
-                                return i + 1;
-                            }
+                            currentIndex: root.indexOfHead()
+                            onModelChanged: currentIndex = Qt.binding(() => root.indexOfHead())
                             onActivated: index => {
                                 root.customHead = index > 0 ? root.outputChoices[index - 1] : null;
+                                currentIndex = Qt.binding(() => root.indexOfHead());
                                 root.activePreset = "custom";
                                 root.presetChosen = true;
                                 root.presetMessage = "";
@@ -1664,6 +1673,19 @@ Category {
                         root.save();
                     }
                 }
+            }
+        }
+    }
+
+    // 1.33.54: a controller plugged in with this page open shows up by itself
+    Timer {
+        interval: 2000
+        repeat: true
+        running: root.visible && !root.committing && !root.hasChanges && !root.loading
+        onTriggered: {
+            const devices = Mixxx.SoundManager.availableOutputDevices(soundApi.selected) || [];
+            if (root.knownDeviceCount >= 0 && devices.length !== root.knownDeviceCount) {
+                root.load();
             }
         }
     }

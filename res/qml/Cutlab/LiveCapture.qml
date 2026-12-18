@@ -54,6 +54,7 @@ Item {
     // open its own (English) dialog, so say it here and do nothing
     property bool needsInput: false
     function toggle() {
+        console.log("CUTLAB-EV live toggle asked by the screen:", root.group);
         if (!root.live && inputConfigured.value <= 0) {
             root.needsInput = true;
             needsInputTimer.restart();

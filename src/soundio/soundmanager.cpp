@@ -515,6 +515,16 @@ SoundDeviceStatus SoundManager::setupDevices() {
 #ifdef Q_OS_ANDROID
     m_pAndroid->finishSetup(devices, &pNewMainClockRef, &outputDevicesOpened, &devicesNotFound);
 #endif
+    {
+        // Cutlab 1.33.54: where each output goes, to read the routing in the log
+        QStringList routes;
+        const auto outs = m_config.getOutputs();
+        for (auto it = outs.constBegin(); it != outs.constEnd(); ++it) {
+            routes << QStringLiteral("%1 -> %2").arg(it.value().getString(), it.key().name);
+        }
+        qInfo() << "CUTLAB-EV outputs:" << routes.join(QStringLiteral("; "))
+                << "| clock:" << (pNewMainClockRef ? pNewMainClockRef->getDisplayName() : QStringLiteral("none"));
+    }
     if (pNewMainClockRef) {
         qDebug() << "Using" << pNewMainClockRef->getDisplayName()
                  << "as output sound device clock reference";

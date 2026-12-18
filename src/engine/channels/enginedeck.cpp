@@ -459,6 +459,8 @@ void EngineDeck::slotPassthroughToggle(double v) {
 }
 
 void EngineDeck::slotPassthroughChangeRequest(double v) {
+    // Cutlab 1.33.54: who turns EN VIVO on: the screen logs its own tap
+    qInfo() << "CUTLAB-EV passthrough request" << getGroup() << v;
     if (v <= 0 || m_pInputConfigured->get() > 0) {
         m_pPassing->setAndConfirm(v);
 
