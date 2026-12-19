@@ -63,9 +63,17 @@ Category {
     // 1.33.54: the dropdowns show what is really configured (nothing if it
     // is not in the list) and follow the list when a device is plugged in
     property int knownDeviceCount: -1
+    // 1.33.55: Deck 1 / Deck 2 straight to their own pair (without the mixer)
+    property var customDeck1: null
+    property var customDeck2: null
+    function indexOfDeck(c) {
+        return c ? root.outputChoices.indexOf(c) + 1 : 0;
+    }
+    // 1.33.55: "Ninguna" first, so the master can be left out when the decks
+    // go out alone
     function indexOfMain() {
         const c = root.customMain;
-        return c ? root.outputChoices.indexOf(c) : -1;
+        return c ? root.outputChoices.indexOf(c) + 1 : 0;
     }
     function indexOfHead() {
         const c = root.customHead;
@@ -86,6 +94,8 @@ Category {
         // What is configured now
         root.customMain = null;
         root.customHead = null;
+        root.customDeck1 = null;
+        root.customDeck2 = null;
         for (let c of list) {
             const conns = c.device.connections(Mixxx.SoundManager) || [];
             for (let i = 0; i < conns.length; i++) {
@@ -93,6 +103,8 @@ Category {
                 if (k.channelGroup === c.channel || k.channelGroup === c.channel / 2) {
                     if (k.type === 0 && !root.customMain) root.customMain = c;
                     if (k.type === 1 && !root.customHead) root.customHead = c;
+                    if (k.type === 4 && k.index === 0 && !root.customDeck1) root.customDeck1 = c;
+                    if (k.type === 4 && k.index === 1 && !root.customDeck2) root.customDeck2 = c;
                 }
             }
         }
@@ -120,17 +132,21 @@ Category {
         // 1.33.20: the two outputs of the prototype, chosen by hand
         if (presetType === "custom") {
             const m = root.customMain, h = root.customHead;
-            if (!m) {
+            const d1 = root.customDeck1, d2 = root.customDeck2;
+            if (!m && !d1 && !d2) {
                 plan.error = true;
                 plan.message = qsTr("No audio output was found.");
                 return plan;
             }
-            plan.outputs.push({ device: m.device, type: 0, channel: m.channel });
-            if (h) {
-                plan.outputs.push({ device: h.device, type: 1, channel: h.channel });
-                if (h.device.displayName !== m.device.displayName) {
-                    plan.syncBuffers = 2;
-                }
+            if (m) plan.outputs.push({ device: m.device, type: 0, channel: m.channel, index: 0 });
+            if (h) plan.outputs.push({ device: h.device, type: 1, channel: h.channel, index: 0 });
+            if (d1) plan.outputs.push({ device: d1.device, type: 4, channel: d1.channel, index: 0 });
+            if (d2) plan.outputs.push({ device: d2.device, type: 4, channel: d2.channel, index: 1 });
+            // Two sound cards: the second one follows the first one's clock
+            const names = {};
+            for (let o of plan.outputs) names[o.device.displayName] = true;
+            if (Object.keys(names).length > 1) {
+                plan.syncBuffers = 2;
             }
             return plan;
         }
@@ -407,10 +423,14 @@ Category {
             if (!plan.error) {
                 manager.clearOutputs();
                 for (let output of plan.outputs) {
-                    manager.addOutput(output.device, output.type, output.channel, 0);
+                    manager.addOutput(output.device, output.type, output.channel, output.index || 0);
                 }
                 headSplit.value = plan.headSplit;
                 monoMix.value = 0;
+                // 1.33.55: outputs on two sound cards follow one clock
+                if (plan.syncBuffers >= 0) {
+                    manager.setSyncBuffers(plan.syncBuffers);
+                }
             }
         }
 
@@ -543,12 +563,12 @@ Category {
                         Skin.ComboBox {
                             Layout.preferredWidth: 260
                             textRole: "label"
-                            model: (root.outputChoices)
+                            model: [{"label": qsTr("Ninguna")}].concat(root.outputChoices)
                             currentIndex: root.indexOfMain()
                             // A new list resets the index of a ComboBox: bind it again
                             onModelChanged: currentIndex = Qt.binding(() => root.indexOfMain())
                             onActivated: index => {
-                                root.customMain = root.outputChoices[index];
+                                root.customMain = index > 0 ? root.outputChoices[index - 1] : null;
                                 currentIndex = Qt.binding(() => root.indexOfMain());
                                 root.activePreset = "custom";
                                 root.presetChosen = true;
@@ -576,6 +596,68 @@ Category {
                             onActivated: index => {
                                 root.customHead = index > 0 ? root.outputChoices[index - 1] : null;
                                 currentIndex = Qt.binding(() => root.indexOfHead());
+                                root.activePreset = "custom";
+                                root.presetChosen = true;
+                                root.presetMessage = "";
+                                root.presetError = false;
+                                root.hasChanges = true;
+                            }
+                        }
+                    }
+                    Text {
+                        Layout.fillWidth: true
+                        Layout.topMargin: 8
+                        text: qsTr("DECKS SEPARADOS")
+                        color: "#7c7f98"
+                        font.pixelSize: 9
+                        font.weight: Font.ExtraBold
+                        font.letterSpacing: 0.8
+                        Rectangle { anchors.top: parent.bottom; anchors.topMargin: 4; width: parent.width; height: 1; color: "#1d1f30" }
+                    }
+                    FormRow {
+                        Layout.fillWidth: true
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            spacing: 2
+                            Text { Layout.fillWidth: true; text: qsTr("Deck 1"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                            Text { visible: text.length > 0; Layout.fillWidth: true; text: qsTr("Sale solo, sin pasar por el mixer"); color: "#7c7f98"; font.pixelSize: 10; elide: Text.ElideRight }
+                        }
+                        Skin.ComboBox {
+                            Layout.preferredWidth: 260
+                            textRole: "label"
+                            model: [{"label": qsTr("Ninguno")}].concat(root.outputChoices)
+                            currentIndex: root.indexOfDeck(root.customDeck1)
+                            onModelChanged: currentIndex = Qt.binding(() => root.indexOfDeck(root.customDeck1))
+                            onActivated: index => {
+                                root.customDeck1 = index > 0 ? root.outputChoices[index - 1] : null;
+                                currentIndex = Qt.binding(() => root.indexOfDeck(root.customDeck1));
+                                root.activePreset = "custom";
+                                root.presetChosen = true;
+                                root.presetMessage = "";
+                                root.presetError = false;
+                                root.hasChanges = true;
+                            }
+                        }
+                    }
+                    FormRow {
+                        Layout.fillWidth: true
+                        ColumnLayout {
+                            Layout.fillWidth: true
+                            Layout.minimumWidth: 0
+                            spacing: 2
+                            Text { Layout.fillWidth: true; text: qsTr("Deck 2"); color: "#f1f1f6"; font.pixelSize: 12; font.weight: Font.DemiBold; elide: Text.ElideRight }
+                            Text { visible: text.length > 0; Layout.fillWidth: true; text: qsTr("Sale solo, sin pasar por el mixer"); color: "#7c7f98"; font.pixelSize: 10; elide: Text.ElideRight }
+                        }
+                        Skin.ComboBox {
+                            Layout.preferredWidth: 260
+                            textRole: "label"
+                            model: [{"label": qsTr("Ninguno")}].concat(root.outputChoices)
+                            currentIndex: root.indexOfDeck(root.customDeck2)
+                            onModelChanged: currentIndex = Qt.binding(() => root.indexOfDeck(root.customDeck2))
+                            onActivated: index => {
+                                root.customDeck2 = index > 0 ? root.outputChoices[index - 1] : null;
+                                currentIndex = Qt.binding(() => root.indexOfDeck(root.customDeck2));
                                 root.activePreset = "custom";
                                 root.presetChosen = true;
                                 root.presetMessage = "";
